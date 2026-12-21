@@ -1,0 +1,1630 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>化学 演習解説シミュレーター集 | 共通テスト対策ポータル</title>
+  <style>
+    /* ==========================================================================
+       デザイントークン・ベーススタイル（完全オフライン・アカデミックモダン）
+       ========================================================================== */
+    :root {
+      --bg-body: #f4f7fb;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --text-main: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --border-light: #e2e8f0;
+      --border-medium: #cbd5e1;
+      --brand-primary: #2563eb;
+      --brand-dark: #1e293b;
+      --shadow-sm: 0 1px 2px 0 rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px -2px rgba(15, 23, 42, 0.08), 0 2px 6px -2px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 12px 24px -4px rgba(15, 23, 42, 0.12), 0 4px 10px -2px rgba(15, 23, 42, 0.05);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-full: 9999px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg-body);
+      background-image: radial-gradient(circle at 15% 0%, rgba(37, 99, 235, 0.04) 0%, transparent 40%),
+                        radial-gradient(circle at 85% 10%, rgba(79, 70, 229, 0.04) 0%, transparent 35%);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* コンテナ（1366x768で美しく収まる最大幅1280px） */
+    .container {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* ==========================================================================
+       ポータルヘッダー
+       ========================================================================== */
+    .portal-header {
+      background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+      border-bottom: 1px solid var(--border-light);
+      box-shadow: var(--shadow-sm);
+      padding: 20px 0;
+      position: relative;
+    }
+
+    .portal-header::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #4f46e5, #2563eb, #059669, #d97706, #ea580c);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .brand-area {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .brand-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #eff6ff 0%, #e0e7ff 100%);
+      border: 1px solid #c7d2fe;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #2563eb;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+      line-height: 1.25;
+    }
+
+    .brand-text p {
+      margin: 4px 0 0;
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .header-stats {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .stat-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-medium);
+      border-radius: var(--radius-md);
+      padding: 8px 16px;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .stat-value {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--brand-primary);
+      line-height: 1;
+    }
+
+    .stat-unit {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-left: 2px;
+    }
+
+    /* ==========================================================================
+       操作バー（グループ切替・回数フィルター・検索・新規タブトグル）
+       ========================================================================== */
+    .controls-section {
+      margin-top: 24px;
+      margin-bottom: 28px;
+    }
+
+    .controls-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 16px 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    /* セグメントコントロール（表示グループ切替） */
+    .segmented-control {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      padding: 4px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-light);
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .segment-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .segment-btn:hover {
+      color: var(--text-main);
+    }
+
+    .segment-btn.active {
+      background: var(--bg-surface);
+      color: var(--brand-primary);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
+    }
+
+    /* 検索ボックス */
+    .search-wrapper {
+      position: relative;
+      flex: 1;
+      min-width: 240px;
+      max-width: 420px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+      display: flex;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 9px 36px 9px 38px;
+      border: 1px solid var(--border-medium);
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-size: 0.9rem;
+      color: var(--text-main);
+      background: #f8fafc;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+    }
+
+    .search-input:focus {
+      outline: none;
+      background: var(--bg-surface);
+      border-color: var(--brand-primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    .search-clear-btn {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 24px;
+      height: 24px;
+      border: none;
+      background: #e2e8f0;
+      color: var(--text-secondary);
+      border-radius: var(--radius-full);
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      line-height: 1;
+      transition: background-color 0.15s ease;
+    }
+
+    .search-clear-btn:hover {
+      background: #cbd5e1;
+      color: var(--text-main);
+    }
+
+    .search-clear-btn.visible {
+      display: flex;
+    }
+
+    /* 回数フィルターピル */
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .filter-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-right: 4px;
+    }
+
+    .filter-pill {
+      appearance: none;
+      border: 1px solid var(--border-medium);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 5px 14px;
+      border-radius: var(--radius-full);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .filter-pill:hover {
+      border-color: #94a3b8;
+      background: var(--bg-subtle);
+      color: var(--text-main);
+    }
+
+    .filter-pill.active {
+      background: var(--brand-dark);
+      border-color: var(--brand-dark);
+      color: #ffffff;
+    }
+
+    /* トグルスイッチ（新しいタブで開く） */
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .toggle-switch {
+      position: relative;
+      width: 42px;
+      height: 24px;
+    }
+
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+      position: absolute;
+    }
+
+    .toggle-slider {
+      position: absolute;
+      inset: 0;
+      background-color: #cbd5e1;
+      border-radius: var(--radius-full);
+      transition: background-color 0.2s ease;
+    }
+
+    .toggle-slider::before {
+      content: "";
+      position: absolute;
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background-color: #ffffff;
+      border-radius: 50%;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+      transition: transform 0.2s ease;
+    }
+
+    .toggle-switch input:checked + .toggle-slider {
+      background-color: var(--brand-primary);
+    }
+
+    .toggle-switch input:checked + .toggle-slider::before {
+      transform: translateX(18px);
+    }
+
+    .toggle-switch input:focus-visible + .toggle-slider {
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25);
+    }
+
+    /* ==========================================================================
+       メインコンテンツ・セクション見出し・カードグリッド
+       ========================================================================== */
+    .main-content {
+      padding-bottom: 48px;
+    }
+
+    .category-section {
+      margin-bottom: 36px;
+    }
+
+    .category-section:last-child {
+      margin-bottom: 0;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 10px;
+      margin-bottom: 18px;
+      border-bottom: 2px solid var(--border-light);
+      position: relative;
+    }
+
+    .section-header::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -2px;
+      width: 72px;
+      height: 2px;
+      background-color: var(--section-accent, var(--brand-primary));
+      border-radius: 2px;
+    }
+
+    .section-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background-color: var(--section-bg, #eff6ff);
+      color: var(--section-accent, var(--brand-primary));
+      flex-shrink: 0;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--text-main);
+      letter-spacing: -0.01em;
+    }
+
+    .section-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-medium);
+      color: var(--text-secondary);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: var(--radius-full);
+    }
+
+    /* レスポンシブ 3カラムグリッド（PC:3列、タブレット:2列、スマホ:1列） */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    @media (max-width: 1024px) {
+      .cards-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .cards-grid {
+        grid-template-columns: 1fr;
+      }
+      .container {
+        padding: 0 16px;
+      }
+      .brand-text h1 {
+        font-size: 1.2rem;
+      }
+      .controls-panel {
+        padding: 14px;
+      }
+    }
+
+    /* ==========================================================================
+       シミュレーターカード
+       ========================================================================== */
+    .sim-card {
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      text-decoration: none;
+      color: inherit;
+      overflow: hidden;
+      position: relative;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.2s ease,
+                  border-color 0.2s ease;
+    }
+
+    /* カード上部の4pxアクセントライン */
+    .sim-card::before {
+      content: "";
+      display: block;
+      height: 4px;
+      width: 100%;
+      background-color: var(--theme-accent, #2563eb);
+    }
+
+    .sim-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-lg);
+      border-color: var(--theme-accent, #2563eb);
+    }
+
+    .sim-card:focus-visible {
+      outline: none;
+      border-color: var(--theme-accent, #2563eb);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2), var(--shadow-md);
+    }
+
+    .card-body {
+      padding: 18px 20px 16px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    /* 上段：アイコン＋バッジ群 */
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .card-icon-box {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background-color: var(--theme-bg, #eff6ff);
+      color: var(--theme-accent, #2563eb);
+      border: 1px solid var(--theme-border, #bfdbfe);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .card-badges {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 5px;
+    }
+
+    .badge-problem {
+      display: inline-flex;
+      align-items: center;
+      background-color: var(--brand-dark);
+      color: #ffffff;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: var(--radius-full);
+      letter-spacing: 0.02em;
+    }
+
+    .badge-answer {
+      display: inline-flex;
+      align-items: center;
+      background-color: var(--theme-bg, #eff6ff);
+      color: var(--theme-accent, #2563eb);
+      border: 1px solid var(--theme-border, #bfdbfe);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: var(--radius-full);
+    }
+
+    /* 中段：タイトル・説明文・タグ */
+    .card-title {
+      margin: 0 0 8px;
+      font-size: 1.06rem;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.4;
+      transition: color 0.15s ease;
+    }
+
+    .sim-card:hover .card-title {
+      color: var(--theme-accent, #2563eb);
+    }
+
+    .card-desc {
+      margin: 0 0 14px;
+      font-size: 0.855rem;
+      color: var(--text-secondary);
+      line-height: 1.62;
+      flex: 1;
+    }
+
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: auto;
+    }
+
+    .tag-pill {
+      display: inline-block;
+      background-color: var(--bg-subtle);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-light);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: var(--radius-full);
+    }
+
+    /* 下段（フッター）：ファイル名＋開くアクション */
+    .card-footer {
+      padding: 11px 20px;
+      border-top: 1px solid var(--border-light);
+      background-color: #fafcff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .card-filename {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .card-action {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--theme-accent, #2563eb);
+      white-space: nowrap;
+      transition: transform 0.18s ease;
+    }
+
+    .sim-card:hover .card-action {
+      transform: translateX(3px);
+    }
+
+    /* ==========================================================================
+       エンプティステート（検索結果0件）
+       ========================================================================== */
+    .empty-state {
+      background: var(--bg-surface);
+      border: 1px dashed var(--border-medium);
+      border-radius: var(--radius-lg);
+      padding: 48px 24px;
+      text-align: center;
+      color: var(--text-secondary);
+    }
+
+    .empty-icon {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .empty-title {
+      margin: 0 0 6px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .empty-desc {
+      margin: 0 0 18px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .btn-reset {
+      appearance: none;
+      border: 1px solid var(--brand-primary);
+      background: var(--brand-primary);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 8px 18px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-reset:hover {
+      background: #1d4ed8;
+    }
+
+    /* ==========================================================================
+       フッター
+       ========================================================================== */
+    .portal-footer {
+      border-top: 1px solid var(--border-light);
+      background: var(--bg-surface);
+      padding: 20px 0;
+      margin-top: 16px;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .footer-guide {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+
+    .kbd {
+      display: inline-block;
+      padding: 2px 7px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-main);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-medium);
+      border-bottom-width: 2px;
+      border-radius: 5px;
+    }
+
+    .btn-add-guide {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-medium);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-add-guide:hover {
+      background: #e2e8f0;
+      border-color: #94a3b8;
+    }
+
+    /* ==========================================================================
+       モーダル（新しい教材を追加する方法）
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      background: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 640px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.25);
+      overflow: hidden;
+      animation: modalIn 0.18s ease-out;
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-header {
+      padding: 16px 22px;
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .modal-close {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 1.4rem;
+      line-height: 1;
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-close:hover {
+      background: var(--bg-subtle);
+      color: var(--text-main);
+    }
+
+    .modal-body {
+      padding: 18px 22px;
+      overflow-y: auto;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    .modal-body p {
+      margin: 0 0 12px;
+    }
+
+    .code-block-wrapper {
+      position: relative;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      line-height: 1.55;
+      margin-bottom: 12px;
+    }
+
+    .code-block-wrapper pre {
+      margin: 0;
+    }
+
+    .modal-footer {
+      padding: 14px 22px;
+      border-top: 1px solid var(--border-light);
+      background: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .copy-feedback {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #059669;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .copy-feedback.visible {
+      opacity: 1;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-copy {
+      appearance: none;
+      border: none;
+      background: var(--brand-primary);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-copy:hover {
+      background: #1d4ed8;
+    }
+
+    .btn-secondary {
+      appearance: none;
+      border: 1px solid var(--border-medium);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-subtle);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ポータルヘッダー -->
+  <header class="portal-header">
+    <div class="container header-inner">
+      <div class="brand-area">
+        <div class="brand-icon" aria-hidden="true">
+          <!-- 化学フラスコのSVGアイコン -->
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 3h6"></path>
+            <path d="M10 3v6.5L4.5 18.5A2 2 0 0 0 6.2 21.5h11.6a2 2 0 0 0 1.7-3L14 9.5V3"></path>
+            <path d="M7.5 15h9"></path>
+            <circle cx="10.5" cy="18" r="0.8" fill="currentColor"></circle>
+            <circle cx="14" cy="17.5" r="1" fill="currentColor"></circle>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>化学 演習解説シミュレーター集</h1>
+          <p>共通テスト対策・授業解説のためのインタラクティブ教材ポータル</p>
+        </div>
+      </div>
+
+      <div class="header-stats">
+        <div class="stat-badge" aria-live="polite">
+          <span class="stat-label">収録教材数</span>
+          <div>
+            <span class="stat-value" id="totalCount">0</span><span class="stat-unit">教材</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 操作バー -->
+  <section class="controls-section" aria-label="表示切替・検索ツール">
+    <div class="container">
+      <div class="controls-panel">
+        <!-- 上段：表示グループ切替 ＋ 検索ボックス -->
+        <div class="controls-row">
+          <div class="segmented-control" role="tablist" aria-label="表示グループ切替">
+            <button type="button" class="segment-btn active" data-group="category" role="tab" aria-selected="true">単元別で表示</button>
+            <button type="button" class="segment-btn" data-group="round" role="tab" aria-selected="false">回数別で表示</button>
+            <button type="button" class="segment-btn" data-group="all" role="tab" aria-selected="false">すべて一覧で表示</button>
+          </div>
+
+          <div class="search-wrapper">
+            <span class="search-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+            </span>
+            <input
+              type="text"
+              id="searchInput"
+              class="search-input"
+              placeholder="タイトル・問題番号・タグ・ファイル名で検索..."
+              aria-label="教材を検索"
+              autocomplete="off"
+            >
+            <button type="button" id="searchClearBtn" class="search-clear-btn" aria-label="検索をクリア" title="クリア">×</button>
+          </div>
+        </div>
+
+        <!-- 下段：回数フィルター ＋ 新しいタブで開くトグル -->
+        <div class="controls-row">
+          <div class="filter-group" id="roundFilterContainer" role="group" aria-label="回数フィルター">
+            <span class="filter-label">回数で絞り込み:</span>
+            <!-- JSによりSIMULATORS配列から自動生成 -->
+          </div>
+
+          <label class="toggle-label">
+            <span class="toggle-switch">
+              <input type="checkbox" id="newTabToggle" checked>
+              <span class="toggle-slider"></span>
+            </span>
+            <span>新しいタブで開く</span>
+          </label>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- メイン領域：セクション別カードグリッド -->
+  <main class="main-content">
+    <div class="container" id="cardsContainer">
+      <!-- JSにより動的にレンダリング -->
+    </div>
+  </main>
+
+  <!-- フッター -->
+  <footer class="portal-footer">
+    <div class="container footer-inner">
+      <div class="footer-guide">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="16" x2="12" y2="12"></line>
+          <line x1="12" y1="8" x2="12.01" y2="8"></line>
+        </svg>
+        <span>操作ヒント：各シミュレーター内ではキーボードの <span class="kbd">←</span> <span class="kbd">→</span> キーでページ切替ができます</span>
+      </div>
+
+      <button type="button" id="openAddModalBtn" class="btn-add-guide">
+        <span>＋ 新しい教材を追加する方法</span>
+      </button>
+    </div>
+  </footer>
+
+  <!-- モーダル：教材の追加方法 -->
+  <div class="modal-backdrop" id="addModal" role="dialog" aria-modal="true" aria-labelledby="addModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 class="modal-title" id="addModalTitle">新しい教材を追加する方法</h2>
+        <button type="button" class="modal-close" id="closeAddModalBtn" aria-label="閉じる">×</button>
+      </div>
+      <div class="modal-body">
+        <p>この <code>index.html</code> をテキストエディタで開き、冒頭の <code>const SIMULATORS = [...]</code> 配列に以下のテンプレートを1オブジェクト追記するだけで、セクション・回数フィルター・件数・検索がすべて自動更新されます。</p>
+        <div class="code-block-wrapper">
+          <pre id="templateCodeBlock"></pre>
+        </div>
+        <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0;">
+          ※ 利用可能な <code>theme</code>：<code>indigo</code> / <code>blue</code> / <code>amber</code> / <code>emerald</code> / <code>orange</code> / <code>rose</code> / <code>purple</code><br>
+          ※ 利用可能な <code>iconType</code>：<code>partition</code> / <code>gasCompare</code> / <code>mixture</code> / <code>crystal</code> / <code>calorimeter</code> / <code>default</code>
+        </p>
+      </div>
+      <div class="modal-footer">
+        <span class="copy-feedback" id="copyFeedback">✓ クリップボードにコピーしました</span>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" id="closeAddModalBtn2">閉じる</button>
+          <button type="button" class="btn-copy" id="copyTemplateBtn">テンプレートをコピー</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       1. 教材データ定義（ここに追加するだけでポータル全体が自動更新されます）
+       ========================================================================== */
+    const SIMULATORS = [
+      {
+        file: "exercises-p3-3-4.html",
+        round: "第3回",
+        problem: "第1問 問3",
+        answerNums: "解答番号 3・4",
+        title: "仕切り板付き容器と飽和蒸気圧",
+        category: "気体と飽和蒸気圧",
+        theme: "indigo",
+        iconType: "partition",
+        description: "自由に動く仕切り板で分かれたA室(エタノール)とB室(水)の圧縮を再現。P-Vグラフと完全連動し、2段の圧力一定区間や体積比の決め手を直感的に理解できます。",
+        tags: ["P-Vグラフ連動", "気液平衡", "2室容器"]
+      },
+      {
+        file: "exercises-p4-28-29.html",
+        round: "第4回",
+        problem: "第5問 問1",
+        answerNums: "解答番号 28・29",
+        title: "ボイルの法則と飽和蒸気圧",
+        category: "気体と飽和蒸気圧",
+        theme: "blue",
+        iconType: "gasCompare",
+        description: "42℃の恒温槽内でヘリウムとエタノールを100→20 mLへ等温圧縮。分子の凝縮・気液平衡の違いをリアルタイムP-Vグラフと6択グラフクイズで比較できます。",
+        tags: ["分子運動", "P-Vグラフ", "6択クイズ"]
+      },
+      {
+        file: "exercises-p4-32.html",
+        round: "第4回",
+        problem: "第5問 問4",
+        answerNums: "解答番号 32",
+        title: "混合気体と飽和蒸気圧",
+        category: "気体と飽和蒸気圧",
+        theme: "amber",
+        iconType: "mixture",
+        description: "アルゴン(Ar)と水(H₂O)の混合気体を全圧500〜1600 hPaで膨張・圧縮。分圧積み上げ棒グラフと「数値検証／文字x解説」切替で解法の鍵を整理できます。",
+        tags: ["分圧積み上げ", "文字x解説", "3状態比較"]
+      },
+      {
+        file: "exercises-p5-3-5.html",
+        round: "第5回",
+        problem: "第1問 問3",
+        answerNums: "解答番号 3〜5",
+        title: "イオン結晶と限界半径比",
+        category: "結晶格子と固体",
+        theme: "emerald",
+        iconType: "crystal",
+        description: "ドラッグで360°回転するNaCl型単位格子3Dビューアでイオン数と配位数を体験。イオン間距離 l = L/2 の断面図や、4物質の限界半径比ラボを収録しています。",
+        tags: ["3D回転ビューア", "三平方の定理", "限界半径比"]
+      },
+      {
+        file: "exercises-p5-8-9.html",
+        round: "第5回",
+        problem: "第2問 問3",
+        answerNums: "解答番号 8・9",
+        title: "溶解エンタルピーの測定とグラフ外挿",
+        category: "化学反応と熱",
+        theme: "orange",
+        iconType: "calorimeter",
+        description: "発泡ポリスチレン断熱容器での溶解実験を再現。手動定規で「0秒への外挿」を体験し、よくある計算ミスのワナ検証とアルカリ金属Mの特定まで学べます。",
+        tags: ["グラフ外挿定規", "ワナ検証", "金属M特定"]
+      }
+
+      /* --- 新しい教材を追加する際のテンプレート（カンマを忘れずに追記） ---
+      ,
+      {
+        file: "exercises-p6-1-2.html",
+        round: "第6回",
+        problem: "第1問 問1",
+        answerNums: "解答番号 1・2",
+        title: "新しいシミュレーターのタイトル",
+        category: "化学平衡",
+        theme: "purple",          // indigo, blue, amber, emerald, orange, rose, purple
+        iconType: "default",      // partition, gasCompare, mixture, crystal, calorimeter, default
+        description: "ここに教材の概要を2〜3行で記載します。",
+        tags: ["タグ1", "タグ2", "タグ3"]
+      }
+      */
+    ];
+
+    /* ==========================================================================
+       2. テーマカラー・SVGアイコン定義
+       ========================================================================== */
+    const THEMES = {
+      indigo:  { accent: "#4f46e5", bg: "#eef2ff", border: "#c7d2fe" },
+      blue:    { accent: "#2563eb", bg: "#eff6ff", border: "#bfdbfe" },
+      amber:   { accent: "#d97706", bg: "#fffbeb", border: "#fde68a" },
+      emerald: { accent: "#059669", bg: "#ecfdf5", border: "#a7f3d0" },
+      orange:  { accent: "#ea580c", bg: "#fff7ed", border: "#fed7aa" },
+      rose:    { accent: "#e11d48", bg: "#fff1f2", border: "#fecdd3" },
+      purple:  { accent: "#7c3aed", bg: "#f5f3ff", border: "#ddd6fe" }
+    };
+
+    /**
+     * カード用のSVGアイコンを返す
+     */
+    function getCardIconSVG(type) {
+      const icons = {
+        // 2室ピストン容器
+        partition: `
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2.5" y="5" width="19" height="14" rx="2"></rect>
+            <line x1="12" y1="5" x2="12" y2="19" stroke-width="2.4"></line>
+            <path d="M9.5 12h-3m0 0l1.5-1.5M6.5 12l1.5 1.5"></path>
+            <path d="M14.5 12h3m0 0l-1.5-1.5m1.5 1.5l-1.5 1.5"></path>
+          </svg>`,
+        // 2つのシリンダーと分子
+        gasCompare: `
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="7.5" height="16" rx="1.5"></rect>
+            <line x1="3" y1="8.5" x2="10.5" y2="8.5"></line>
+            <circle cx="6.75" cy="13" r="1" fill="currentColor"></circle>
+            <circle cx="5.5" cy="16.5" r="1" fill="currentColor"></circle>
+            <rect x="13.5" y="4" width="7.5" height="16" rx="1.5"></rect>
+            <line x1="13.5" y1="12" x2="21" y2="12"></line>
+            <path d="M13.5 16.5h7.5" stroke-dasharray="2 1.5"></path>
+          </svg>`,
+        // 分圧積み上げグラフ
+        mixture: `
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="3" y1="20" x2="21" y2="20"></line>
+            <rect x="5" y="13" width="4" height="7" rx="0.5"></rect>
+            <rect x="5" y="8" width="4" height="5" rx="0.5" fill="currentColor" fill-opacity="0.2"></rect>
+            <rect x="10.5" y="10" width="4" height="10" rx="0.5"></rect>
+            <rect x="10.5" y="5" width="4" height="5" rx="0.5" fill="currentColor" fill-opacity="0.2"></rect>
+            <rect x="16" y="14" width="4" height="6" rx="0.5"></rect>
+            <rect x="16" y="11" width="4" height="3" rx="0.5" fill="currentColor" fill-opacity="0.2"></rect>
+          </svg>`,
+        // 立方体の結晶格子
+        crystal: `
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2.8l7.8 4.5v9.4L12 21.2l-7.8-4.5V7.3L12 2.8z"></path>
+            <path d="M12 21.2V12"></path>
+            <path d="M19.8 7.3L12 12 4.2 7.3"></path>
+            <circle cx="12" cy="12" r="1.8" fill="currentColor"></circle>
+            <circle cx="12" cy="2.8" r="1.3" fill="currentColor"></circle>
+            <circle cx="4.2" cy="16.7" r="1.3" fill="currentColor"></circle>
+            <circle cx="19.8" cy="16.7" r="1.3" fill="currentColor"></circle>
+          </svg>`,
+        // 温度計と外挿グラフ
+        calorimeter: `
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19h16"></path>
+            <path d="M5 19V5"></path>
+            <path d="M5 8l14 4.5" stroke-dasharray="2.5 2"></path>
+            <path d="M10 9.6l9 2.9"></path>
+            <circle cx="5" cy="8" r="1.8" fill="currentColor"></circle>
+            <path d="M18 4v4m0 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"></path>
+          </svg>`,
+        // デフォルト（フラスコ）
+        default: `
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 3h6"></path>
+            <path d="M10 3v6.5L4.5 18.5A2 2 0 0 0 6.2 21.5h11.6a2 2 0 0 0 1.7-3L14 9.5V3"></path>
+            <path d="M7.5 15h9"></path>
+          </svg>`
+      };
+      return icons[type] || icons.default;
+    }
+
+    /**
+     * セクション見出し用の小さなアイコンを返す
+     */
+    function getSectionIconSVG(groupMode) {
+      if (groupMode === "round") {
+        return `
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>`;
+      }
+      if (groupMode === "all") {
+        return `
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+          </svg>`;
+      }
+      return `
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+        </svg>`;
+    }
+
+    /* ==========================================================================
+       3. アプリケーション状態とDOM要素
+       ========================================================================== */
+    const state = {
+      groupBy: "category",  // "category" | "round" | "all"
+      selectedRound: "all", // "all" | "第3回" | ...
+      searchQuery: "",
+      openInNewTab: true
+    };
+
+    const els = {
+      totalCount: document.getElementById("totalCount"),
+      segmentBtns: document.querySelectorAll(".segment-btn"),
+      roundFilterContainer: document.getElementById("roundFilterContainer"),
+      searchInput: document.getElementById("searchInput"),
+      searchClearBtn: document.getElementById("searchClearBtn"),
+      newTabToggle: document.getElementById("newTabToggle"),
+      cardsContainer: document.getElementById("cardsContainer"),
+      // モーダル関連
+      addModal: document.getElementById("addModal"),
+      openAddModalBtn: document.getElementById("openAddModalBtn"),
+      closeAddModalBtn: document.getElementById("closeAddModalBtn"),
+      closeAddModalBtn2: document.getElementById("closeAddModalBtn2"),
+      templateCodeBlock: document.getElementById("templateCodeBlock"),
+      copyTemplateBtn: document.getElementById("copyTemplateBtn"),
+      copyFeedback: document.getElementById("copyFeedback")
+    };
+
+    /* ==========================================================================
+       4. ユーティリティ関数
+       ========================================================================== */
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    /**
+     * 「第3回」「第10回」などを数値順でソートするための比較関数
+     */
+    function sortRounds(a, b) {
+      const numA = parseInt(a.replace(/[^0-9]/g, ""), 10);
+      const numB = parseInt(b.replace(/[^0-9]/g, ""), 10);
+      if (!isNaN(numA) && !isNaN(numB)) return numA - numB;
+      return a.localeCompare(b, "ja");
+    }
+
+    /* ==========================================================================
+       5. 回数フィルターボタンの自動生成
+       ========================================================================== */
+    function buildRoundFilters() {
+      const uniqueRounds = Array.from(new Set(SIMULATORS.map(s => s.round))).sort(sortRounds);
+
+      // ラベル以外をクリア
+      const existingButtons = els.roundFilterContainer.querySelectorAll(".filter-pill");
+      existingButtons.forEach(btn => btn.remove());
+
+      const allBtn = document.createElement("button");
+      allBtn.type = "button";
+      allBtn.className = "filter-pill active";
+      allBtn.dataset.round = "all";
+      allBtn.textContent = "すべて";
+      els.roundFilterContainer.appendChild(allBtn);
+
+      uniqueRounds.forEach(round => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "filter-pill";
+        btn.dataset.round = round;
+        btn.textContent = round;
+        els.roundFilterContainer.appendChild(btn);
+      });
+
+      // クリックイベント委譲
+      els.roundFilterContainer.addEventListener("click", (e) => {
+        const btn = e.target.closest(".filter-pill");
+        if (!btn) return;
+        state.selectedRound = btn.dataset.round;
+        updateFilterPillsUI();
+        render();
+      });
+    }
+
+    function updateFilterPillsUI() {
+      const pills = els.roundFilterContainer.querySelectorAll(".filter-pill");
+      pills.forEach(pill => {
+        pill.classList.toggle("active", pill.dataset.round === state.selectedRound);
+      });
+    }
+
+    /* ==========================================================================
+       6. フィルタリングとレンダリング
+       ========================================================================== */
+    function getFilteredSimulators() {
+      const q = state.searchQuery.trim().toLowerCase();
+
+      return SIMULATORS.filter(sim => {
+        // 回数フィルター
+        if (state.selectedRound !== "all" && sim.round !== state.selectedRound) {
+          return false;
+        }
+        // 検索クエリ（スペース区切りのAND検索にも対応）
+        if (q) {
+          const keywords = q.split(/\s+/);
+          const searchableText = [
+            sim.title,
+            sim.round,
+            sim.problem,
+            sim.answerNums,
+            sim.category,
+            sim.description,
+            sim.file,
+            ...(sim.tags || [])
+          ].join(" ").toLowerCase();
+
+          return keywords.every(kw => searchableText.includes(kw));
+        }
+        return true;
+      });
+    }
+
+    function createCardHTML(sim) {
+      const theme = THEMES[sim.theme] || THEMES.blue;
+      const targetAttr = state.openInNewTab ? ' target="_blank" rel="noopener noreferrer"' : "";
+      const tagsHTML = (sim.tags || [])
+        .map(tag => `<span class="tag-pill">${escapeHTML(tag)}</span>`)
+        .join("");
+
+      return `
+        <a href="${escapeHTML(sim.file)}" class="sim-card"${targetAttr}
+           style="--theme-accent: ${theme.accent}; --theme-bg: ${theme.bg}; --theme-border: ${theme.border};">
+          <div class="card-body">
+            <div class="card-top">
+              <div class="card-icon-box" aria-hidden="true">
+                ${getCardIconSVG(sim.iconType)}
+              </div>
+              <div class="card-badges">
+                <span class="badge-problem">${escapeHTML(sim.round)} ${escapeHTML(sim.problem)}</span>
+                <span class="badge-answer">${escapeHTML(sim.answerNums)}</span>
+              </div>
+            </div>
+            <h3 class="card-title">${escapeHTML(sim.title)}</h3>
+            <p class="card-desc">${escapeHTML(sim.description)}</p>
+            <div class="card-tags">${tagsHTML}</div>
+          </div>
+          <div class="card-footer">
+            <span class="card-filename" title="${escapeHTML(sim.file)}">${escapeHTML(sim.file)}</span>
+            <span class="card-action">開く →</span>
+          </div>
+        </a>
+      `;
+    }
+
+    function render() {
+      const filtered = getFilteredSimulators();
+
+      // エンプティステート
+      if (filtered.length === 0) {
+        els.cardsContainer.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                <line x1="8" y1="11" x2="14" y2="11"></line>
+              </svg>
+            </div>
+            <h2 class="empty-title">条件に一致するシミュレーターが見つかりませんでした</h2>
+            <p class="empty-desc">検索キーワードを変更するか、回数フィルターを解除してお試しください。</p>
+            <button type="button" class="btn-reset" id="resetFiltersBtn">すべてのフィルターを解除</button>
+          </div>
+        `;
+        const resetBtn = document.getElementById("resetFiltersBtn");
+        if (resetBtn) {
+          resetBtn.addEventListener("click", resetAllFilters);
+        }
+        return;
+      }
+
+      // グループ化
+      let groups = [];
+      if (state.groupBy === "all") {
+        groups.push({
+          title: "すべてのシミュレーター",
+          items: filtered,
+          accent: "#2563eb",
+          bg: "#eff6ff"
+        });
+      } else if (state.groupBy === "round") {
+        const map = new Map();
+        filtered.forEach(sim => {
+          if (!map.has(sim.round)) map.set(sim.round, []);
+          map.get(sim.round).push(sim);
+        });
+        const sortedKeys = Array.from(map.keys()).sort(sortRounds);
+        groups = sortedKeys.map(key => {
+          const items = map.get(key);
+          const firstTheme = THEMES[items[0].theme] || THEMES.blue;
+          return {
+            title: `${key} 演習解説`,
+            items,
+            accent: firstTheme.accent,
+            bg: firstTheme.bg
+          };
+        });
+      } else {
+        // category（単元別：出現順を維持）
+        const map = new Map();
+        filtered.forEach(sim => {
+          if (!map.has(sim.category)) map.set(sim.category, []);
+          map.get(sim.category).push(sim);
+        });
+        groups = Array.from(map.entries()).map(([cat, items]) => {
+          const firstTheme = THEMES[items[0].theme] || THEMES.blue;
+          return {
+            title: cat,
+            items,
+            accent: firstTheme.accent,
+            bg: firstTheme.bg
+          };
+        });
+      }
+
+      // HTML生成
+      const html = groups.map(group => `
+        <section class="category-section">
+          <div class="section-header" style="--section-accent: ${group.accent}; --section-bg: ${group.bg};">
+            <div class="section-icon" aria-hidden="true">
+              ${getSectionIconSVG(state.groupBy)}
+            </div>
+            <h2 class="section-title">${escapeHTML(group.title)}</h2>
+            <span class="section-count">${group.items.length}件</span>
+          </div>
+          <div class="cards-grid">
+            ${group.items.map(createCardHTML).join("")}
+          </div>
+        </section>
+      `).join("");
+
+      els.cardsContainer.innerHTML = html;
+    }
+
+    function resetAllFilters() {
+      state.selectedRound = "all";
+      state.searchQuery = "";
+      els.searchInput.value = "";
+      els.searchClearBtn.classList.remove("visible");
+      updateFilterPillsUI();
+      render();
+    }
+
+    /* ==========================================================================
+       7. イベントリスナーとモーダル制御
+       ========================================================================== */
+    const ADD_TEMPLATE = `{
+  file: "exercises-p6-1-2.html",
+  round: "第6回",
+  problem: "第1問 問1",
+  answerNums: "解答番号 1・2",
+  title: "新しいシミュレーターのタイトル",
+  category: "気体と飽和蒸気圧",
+  theme: "blue",
+  iconType: "default",
+  description: "ここに教材の概要を2〜3行で記載します。",
+  tags: ["タグ1", "タグ2", "タグ3"]
+}`;
+
+    function initEvents() {
+      // 表示グループ切替
+      els.segmentBtns.forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.groupBy = btn.dataset.group;
+          els.segmentBtns.forEach(b => {
+            const isActive = b === btn;
+            b.classList.toggle("active", isActive);
+            b.setAttribute("aria-selected", String(isActive));
+          });
+          render();
+        });
+      });
+
+      // リアルタイム検索
+      els.searchInput.addEventListener("input", (e) => {
+        state.searchQuery = e.target.value;
+        els.searchClearBtn.classList.toggle("visible", state.searchQuery.length > 0);
+        render();
+      });
+
+      // 検索クリアボタン
+      els.searchClearBtn.addEventListener("click", () => {
+        state.searchQuery = "";
+        els.searchInput.value = "";
+        els.searchClearBtn.classList.remove("visible");
+        els.searchInput.focus();
+        render();
+      });
+
+      // 新しいタブで開くトグル
+      els.newTabToggle.addEventListener("change", (e) => {
+        state.openInNewTab = e.target.checked;
+        render();
+      });
+
+      // モーダル開閉
+      els.templateCodeBlock.textContent = ADD_TEMPLATE;
+
+      const openModal = () => {
+        els.addModal.classList.add("open");
+        els.copyFeedback.classList.remove("visible");
+      };
+      const closeModal = () => {
+        els.addModal.classList.remove("open");
+      };
+
+      els.openAddModalBtn.addEventListener("click", openModal);
+      els.closeAddModalBtn.addEventListener("click", closeModal);
+      els.closeAddModalBtn2.addEventListener("click", closeModal);
+      els.addModal.addEventListener("click", (e) => {
+        if (e.target === els.addModal) closeModal();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && els.addModal.classList.contains("open")) {
+          closeModal();
+        }
+      });
+
+      // テンプレートのコピー（iFrame・オフライン環境でも確実に動作する方式）
+      els.copyTemplateBtn.addEventListener("click", () => {
+        try {
+          const textarea = document.createElement("textarea");
+          textarea.value = ADD_TEMPLATE;
+          textarea.style.position = "fixed";
+          textarea.style.opacity = "0";
+          document.body.appendChild(textarea);
+          textarea.select();
+          document.execCommand("copy");
+          document.body.removeChild(textarea);
+
+          els.copyFeedback.classList.add("visible");
+          setTimeout(() => {
+            els.copyFeedback.classList.remove("visible");
+          }, 2400);
+        } catch (err) {
+          console.error("コピーに失敗しました:", err);
+        }
+      });
+    }
+
+    /* ==========================================================================
+       8. 初期化
+       ========================================================================== */
+    function init() {
+      els.totalCount.textContent = SIMULATORS.length;
+      buildRoundFilters();
+      initEvents();
+      render();
+    }
+
+    document.addEventListener("DOMContentLoaded", init);
+  </script>
+</body>
+</html>

@@ -1,0 +1,1694 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第5回 第2問 問3（解答番号 8・9）溶解エンタルピーの測定とグラフ外挿</title>
+<style>
+  /* ===== リセット＆1画面完全固定レイアウト (1366x768) ===== */
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  :root {
+    --bg-main: #f1f5f9;
+    --bg-card: #ffffff;
+    --border: #cbd5e1;
+    --border-light: #e2e8f0;
+    --text-main: #0f172a;
+    --text-sub: #334155;
+    --text-muted: #64748b;
+
+    --blue: #0284c7;
+    --blue-dark: #0369a1;
+    --blue-light: #f0f9ff;
+    --blue-border: #7dd3fc;
+
+    --orange: #ea580c;
+    --orange-dark: #c2410c;
+    --orange-light: #fff7ed;
+    --orange-border: #fdba74;
+
+    --emerald: #059669;
+    --emerald-dark: #047857;
+    --emerald-light: #ecfdf5;
+    --emerald-border: #6ee7b7;
+
+    --red: #dc2626;
+    --red-dark: #991b1b;
+    --red-light: #fef2f2;
+    --red-border: #fca5a5;
+
+    --navy: #1e293b;
+  }
+
+  html, body {
+    width: 100vw;
+    height: 100vh;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background-color: var(--bg-main);
+    color: var(--text-main);
+    font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+
+  .app-shell {
+    display: flex;
+    flex-direction: column;
+    width: 100vw;
+    height: 100vh;
+    max-width: 1366px;
+    margin: 0 auto;
+    overflow: hidden;
+    background: var(--bg-main);
+  }
+
+  /* ===== ヘッダー (52px) ===== */
+  .app-header {
+    height: 52px;
+    flex-shrink: 0;
+    background: #ffffff;
+    border-bottom: 1.5px solid var(--border);
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    z-index: 10;
+  }
+
+  .header-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 900;
+    font-size: 14.5px;
+    color: var(--text-main);
+    white-space: nowrap;
+  }
+
+  .title-badge {
+    background: var(--navy);
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 6px;
+  }
+
+  .nav-tabs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .nav-tab {
+    border: 1.5px solid var(--border);
+    background: #f8fafc;
+    color: var(--text-sub);
+    font-size: 12px;
+    font-weight: 800;
+    padding: 5px 11px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .nav-tab:hover { background: #e2e8f0; color: var(--text-main); }
+  .nav-tab.active {
+    background: var(--navy);
+    color: #ffffff;
+    border-color: var(--navy);
+    box-shadow: 0 2px 5px rgba(30, 41, 59, 0.25);
+  }
+
+  /* ===== メイン領域 ===== */
+  .app-main {
+    flex: 1;
+    min-height: 0;
+    padding: 9px 12px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .page {
+    display: none;
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .page.active {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  /* ===== フッター (44px) ===== */
+  .app-footer {
+    height: 44px;
+    flex-shrink: 0;
+    background: #ffffff;
+    border-top: 1.5px solid var(--border);
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 10;
+  }
+
+  .footer-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .page-indicator {
+    font-size: 12.5px;
+    font-weight: 900;
+    color: var(--text-main);
+    background: #f1f5f9;
+    border: 1px solid var(--border);
+    padding: 2px 12px;
+    border-radius: 999px;
+  }
+
+  .dots { display: flex; gap: 6px; align-items: center; }
+  .dot {
+    width: 9px; height: 9px; border-radius: 50%;
+    background: #cbd5e1; cursor: pointer; transition: all 0.15s;
+  }
+  .dot.active { background: var(--navy); transform: scale(1.25); }
+
+  .footer-hint { font-size: 11.5px; color: var(--text-muted); font-weight: 700; }
+  .footer-btns { display: flex; gap: 8px; }
+
+  .f-btn {
+    border: 1.5px solid var(--border);
+    background: #ffffff;
+    color: var(--text-main);
+    font-size: 12px;
+    font-weight: 800;
+    padding: 5px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .f-btn:hover:not(:disabled) { background: #f1f5f9; border-color: #94a3b8; }
+  .f-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .f-btn.primary { background: var(--navy); color: #ffffff; border-color: var(--navy); }
+  .f-btn.primary:hover:not(:disabled) { background: #0f172a; }
+
+  /* ===== 共通カード＆ユーティリティ ===== */
+  .split-row {
+    display: flex;
+    gap: 10px;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .card {
+    background: var(--bg-card);
+    border: 1.5px solid var(--border);
+    border-radius: 11px;
+    padding: 9px 12px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .card-title {
+    font-size: 13px;
+    font-weight: 900;
+    color: var(--text-main);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .canvas-wrap {
+    flex: 1;
+    min-height: 0;
+    position: relative;
+    width: 100%;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #f8fafc;
+    border: 1px solid var(--border-light);
+  }
+  .canvas-wrap canvas { display: block; width: 100%; height: 100%; }
+
+  .pill {
+    display: inline-block;
+    padding: 1px 7px;
+    border-radius: 6px;
+    font-weight: 800;
+    font-size: 11.5px;
+    white-space: nowrap;
+  }
+  .pill-blue { background: var(--blue-light); color: var(--blue-dark); border: 1px solid var(--blue-border); }
+  .pill-orange { background: var(--orange-light); color: var(--orange-dark); border: 1px solid var(--orange-border); }
+  .pill-emerald { background: var(--emerald-light); color: var(--emerald-dark); border: 1px solid var(--emerald-border); }
+  .pill-red { background: var(--red-light); color: var(--red-dark); border: 1px solid var(--red-border); }
+  .pill-navy { background: #e2e8f0; color: var(--navy); border: 1px solid #94a3b8; }
+
+  .c-btn {
+    border: 1.5px solid var(--border);
+    background: #f8fafc;
+    color: var(--text-sub);
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 4px 9px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .c-btn:hover { background: #e2e8f0; color: var(--text-main); }
+  .c-btn.active { background: var(--navy); color: #ffffff; border-color: var(--navy); }
+  .c-btn.play { background: var(--emerald); color: #ffffff; border-color: var(--emerald); }
+  .c-btn.play:hover { background: var(--emerald-dark); }
+  .c-btn.pause { background: var(--orange); color: #ffffff; border-color: var(--orange); }
+
+  .range-slider {
+    width: 100%;
+    height: 7px;
+    -webkit-appearance: none;
+    appearance: none;
+    background: #cbd5e1;
+    border-radius: 999px;
+    outline: none;
+    cursor: pointer;
+  }
+  .range-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px; height: 18px; border-radius: 50%;
+    background: var(--navy); border: 3px solid #ffffff;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.35); cursor: pointer;
+  }
+
+  /* ===== Page 1 固有 ===== */
+  .p1-left { width: 44%; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+  .p1-right { width: 56%; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+
+  .cond-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+  }
+  .cond-chip {
+    background: #f8fafc;
+    border: 1.5px solid var(--border-light);
+    border-radius: 8px;
+    padding: 6px 8px;
+    text-align: center;
+  }
+  .cond-chip-lbl { font-size: 10.5px; font-weight: 800; color: var(--text-muted); }
+  .cond-chip-val { font-size: 13.5px; font-weight: 900; color: var(--text-main); margin-top: 2px; }
+
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11.5px;
+    table-layout: fixed;
+  }
+  .data-table th, .data-table td {
+    border: 1px solid var(--border);
+    padding: 5px 2px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .data-table th { background: #f1f5f9; font-weight: 800; color: var(--text-sub); }
+  .data-table td.clickable { cursor: pointer; font-weight: 800; transition: background 0.12s; }
+  .data-table td.clickable:hover { background: var(--blue-light); }
+  .data-table td.active-cell {
+    background: var(--orange) !important;
+    color: #ffffff !important;
+    font-weight: 900;
+  }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    font-weight: 800;
+    color: var(--red-dark);
+    background: var(--red-light);
+    border: 1px solid var(--red-border);
+    padding: 4px 8px;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+
+  /* ===== Page 2 固有 ===== */
+  .p2-left { width: 60%; display: flex; flex-direction: column; gap: 7px; min-height: 0; }
+  .p2-right { width: 40%; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+
+  .step-btn-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+    flex-shrink: 0;
+  }
+
+  .ruler-panel {
+    background: #fefce8;
+    border: 1.5px solid #fde047;
+    border-radius: 8px;
+    padding: 6px 10px;
+    display: none;
+    flex-direction: column;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .ruler-panel.show { display: flex; }
+
+  /* ===== Page 3 固有 ===== */
+  .sub-tab-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .sub-tab-btn {
+    border: 2px solid var(--border);
+    background: #ffffff;
+    color: var(--text-sub);
+    font-size: 13px;
+    font-weight: 900;
+    padding: 7px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .sub-tab-btn.active {
+    background: var(--navy);
+    color: #ffffff;
+    border-color: var(--navy);
+    box-shadow: 0 2px 5px rgba(30, 41, 59, 0.2);
+  }
+
+  .sub-view {
+    display: none;
+    flex: 1;
+    min-height: 0;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .sub-view.active { display: flex; }
+
+  .sw-group {
+    background: #f8fafc;
+    border: 1.5px solid var(--border-light);
+    border-radius: 9px;
+    padding: 7px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .sw-btn-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .sw-btn {
+    border: 1.5px solid var(--border);
+    background: #ffffff;
+    color: var(--text-sub);
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 6px 6px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .sw-btn.ok-sel { background: var(--emerald-light); border-color: var(--emerald); color: var(--emerald-dark); box-shadow: 0 0 0 1px var(--emerald); }
+  .sw-btn.ng-sel { background: var(--red-light); border-color: var(--red); color: var(--red-dark); box-shadow: 0 0 0 1px var(--red); }
+
+  .cand-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .cand-btn {
+    border: 1.5px solid var(--border);
+    background: #f8fafc;
+    border-radius: 8px;
+    padding: 6px 4px;
+    text-align: center;
+    cursor: pointer;
+    font-weight: 800;
+    font-size: 12px;
+    transition: all 0.15s;
+  }
+  .cand-btn:hover { background: #e2e8f0; }
+  .cand-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .cand-btn.is-na.active { background: var(--emerald); border-color: var(--emerald); }
+
+  /* ===== Page 4 固有 ===== */
+  .p4-top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #ffffff;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 6px 12px;
+    flex-shrink: 0;
+  }
+  .p4-2col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    flex: 1;
+    min-height: 0;
+  }
+  .step-box {
+    background: #f8fafc;
+    border: 1.5px solid var(--border-light);
+    border-radius: 8px;
+    padding: 6px 9px;
+    font-size: 12px;
+    line-height: 1.45;
+    font-weight: 700;
+    transition: all 0.2s;
+  }
+  .step-box.hidden {
+    opacity: 0.12;
+    filter: blur(4px);
+    pointer-events: none;
+  }
+  .quiz-opts-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .quiz-opts-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+
+  .q-btn {
+    border: 1.5px solid var(--border);
+    background: #f8fafc;
+    color: var(--text-main);
+    font-size: 13px;
+    font-weight: 900;
+    padding: 7px 4px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .q-btn:hover { background: #e2e8f0; }
+  .q-btn.correct { background: var(--emerald-light); border-color: var(--emerald); color: var(--emerald-dark); }
+  .q-btn.wrong { background: var(--red-light); border-color: var(--red); color: var(--red-dark); }
+
+  .fb-box {
+    margin-top: auto;
+    min-height: 68px;
+    background: #f8fafc;
+    border: 1.5px solid var(--border);
+    border-radius: 9px;
+    padding: 7px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-sub);
+    line-height: 1.45;
+    display: flex;
+    align-items: center;
+  }
+  .fb-box.ok { background: var(--emerald-light); border-color: var(--emerald); color: #065f46; }
+  .fb-box.ng { background: var(--red-light); border-color: var(--red); color: #991b1b; }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- ===== ヘッダー (52px) ===== -->
+  <header class="app-header">
+    <div class="header-title">
+      <span class="title-badge">第5回 第2問 問3（解答番号 8・9）</span>
+      <span>溶解エンタルピーの測定とグラフ外挿</span>
+    </div>
+    <nav class="nav-tabs" aria-label="ページ切替">
+      <button class="nav-tab active" data-page="1">1. 実験の再現シミュレーター</button>
+      <button class="nav-tab" data-page="2">2. グラフ外挿ラボ</button>
+      <button class="nav-tab" data-page="3">3. 計算＆金属Mの特定</button>
+      <button class="nav-tab" data-page="4">4. 解法まとめ＆クイズ</button>
+    </nav>
+  </header>
+
+  <!-- ===== メイン領域 ===== -->
+  <main class="app-main">
+
+    <!-- ==================== Page 1: 実験の再現シミュレーター ==================== -->
+    <section id="page-1" class="page active">
+      <div class="split-row">
+        <!-- 左 44%：断熱容器アニメーション＋操作パネル -->
+        <div class="p1-left">
+          <div class="card" style="flex: 1;">
+            <div class="card-title" style="margin-bottom: 4px;">
+              <span>🧪 発泡ポリスチレン断熱容器（リアルタイム再現）</span>
+              <span id="p1-temp-badge" class="pill pill-blue" style="font-size:13px;">20.0 ℃</span>
+            </div>
+
+            <div class="canvas-wrap" style="background:#ffffff;">
+              <canvas id="canvas-p1-cup"></canvas>
+            </div>
+
+            <label class="toggle-row" style="margin-top: 6px;">
+              <input type="checkbox" id="p1-ideal-chk">
+              <span>もし熱が全く逃げなかったら（理想状態：30.0℃）を比較表示</span>
+            </label>
+
+            <div style="margin-top: 6px; padding: 6px 9px; background:#f8fafc; border:1px solid var(--border-light); border-radius:8px; flex-shrink:0;">
+              <div style="display:flex; justify-content:space-between; font-size:11.5px; font-weight:800; color:var(--text-sub); margin-bottom:4px;">
+                <span>0秒 (投入)</span>
+                <span style="color:var(--navy); font-size:12.5px;">経過時間：<strong id="p1-time-lbl">0</strong> 秒</span>
+                <span>300秒</span>
+              </div>
+              <input type="range" id="p1-time-slider" class="range-slider" min="0" max="300" step="1" value="0">
+              <div style="display:flex; gap:5px; margin-top:6px;">
+                <button class="c-btn play" id="p1-play">▶ 再生</button>
+                <button class="c-btn pause" id="p1-pause" style="display:none;">⏸ 一時停止</button>
+                <button class="c-btn" id="p1-step-m">◀ -30秒</button>
+                <button class="c-btn" id="p1-step-p">+30秒 ▶</button>
+                <button class="c-btn" id="p1-reset" style="margin-left:auto;">↺ リセット</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右 56%：条件カード＋表1＋現在時刻の解説 -->
+        <div class="p1-right">
+          <div class="card" style="flex-shrink: 0;">
+            <div class="card-title" style="margin-bottom: 5px;">📋 実験条件の要点（MOH 2.0 g の溶解）</div>
+            <div class="cond-strip">
+              <div class="cond-chip" style="background:var(--blue-light); border-color:var(--blue-border);">
+                <div class="cond-chip-lbl">水溶液の質量 m</div>
+                <div class="cond-chip-val" style="color:var(--blue-dark);">48 ＋ 2.0 ＝ 50.0 g</div>
+              </div>
+              <div class="cond-chip" style="background:var(--orange-light); border-color:var(--orange-border);">
+                <div class="cond-chip-lbl">水溶液の比熱 c</div>
+                <div class="cond-chip-val" style="color:var(--orange-dark);">4.2 J/(g·K)</div>
+              </div>
+              <div class="cond-chip" style="background:var(--emerald-light); border-color:var(--emerald-border);">
+                <div class="cond-chip-lbl">実験開始時の温度</div>
+                <div class="cond-chip-val" style="color:var(--emerald-dark);">20.0 ℃（0秒）</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="flex-shrink: 0;">
+            <div class="card-title" style="margin-bottom: 5px;">
+              <span>📊 表1：30秒ごとの水溶液の温度（セルをクリックでジャンプ）</span>
+              <span style="font-size:11px; color:var(--text-muted);">120秒で最高 29.1℃</span>
+            </div>
+            <table class="data-table" id="p1-table">
+              <thead>
+                <tr>
+                  <th style="width:72px;">時間 [秒]</th>
+                  <th>0</th><th>30</th><th>60</th><th>90</th><th>120</th><th>150</th><th>180</th><th>210</th><th>240</th><th>270</th><th>300</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th style="background:#f1f5f9;">温度 [℃]</th>
+                  <td class="clickable active-cell" data-t="0">20.0</td>
+                  <td class="clickable" data-t="30">21.0</td>
+                  <td class="clickable" data-t="60">23.6</td>
+                  <td class="clickable" data-t="90">28.1</td>
+                  <td class="clickable" data-t="120">29.1</td>
+                  <td class="clickable" data-t="150">28.8</td>
+                  <td class="clickable" data-t="180">28.6</td>
+                  <td class="clickable" data-t="210">28.4</td>
+                  <td class="clickable" data-t="240">28.1</td>
+                  <td class="clickable" data-t="270">27.9</td>
+                  <td class="clickable" data-t="300">27.6</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="card" style="flex: 1; justify-content: space-between;">
+            <div class="card-title" style="margin-bottom: 4px;">
+              <span>💡 いま容器の中で起きていること</span>
+              <span id="p1-phase-badge" class="pill pill-navy">0秒：投入直前</span>
+            </div>
+            <div id="p1-desc-main" style="font-size:13.5px; font-weight:800; color:var(--text-main); line-height:1.55;">
+              20.0℃の純粋な水 48 g に、固体の MOH 2.0 g を投入した瞬間です。「▶ 再生」を押して溶解と温度変化を観察してみましょう！
+            </div>
+            <div style="background:var(--orange-light); border-left:4px solid var(--orange); border-radius:6px; padding:8px 10px; font-size:12px; font-weight:700; color:#9a3412; line-height:1.45;">
+              <strong>注目ポイント：</strong>発泡ポリスチレン容器でも完全な断熱にはならず、<strong>溶解している間も外部へ少しずつ熱が逃げ続けています</strong>。そのため、最高温度 29.1℃ は「本来の温度」より低くなります！
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== Page 2: グラフ外挿ラボ ==================== -->
+    <section id="page-2" class="page">
+      <div class="split-row">
+        <!-- 左 60%：方眼紙風大型グラフ -->
+        <div class="p2-left">
+          <div class="card" style="flex: 1;">
+            <div class="card-title" style="margin-bottom: 5px;">
+              <span>📈 溶解温度曲線と「0秒への外挿」グラフ</span>
+              <button class="c-btn" id="p2-ruler-toggle">📏 手動定規で外挿を体験</button>
+            </div>
+
+            <div class="step-btn-row" id="p2-step-btns">
+              <button class="c-btn active" data-st="1">① 測定点をプロット</button>
+              <button class="c-btn" data-st="2">② グラフを結ぶ</button>
+              <button class="c-btn" data-st="3">③ 直線部分に注目</button>
+              <button class="c-btn" data-st="4">④ 0秒まで外挿！</button>
+            </div>
+
+            <div class="canvas-wrap" style="background:#ffffff; margin-top:6px;">
+              <canvas id="canvas-p2-graph"></canvas>
+            </div>
+
+            <!-- 手動定規パネル -->
+            <div class="ruler-panel" id="p2-ruler-panel">
+              <div style="display:flex; justify-content:space-between; align-items:center; font-size:11.5px; font-weight:900; color:#854d0e;">
+                <span>📏 150〜300秒の点にピッタリ重なるように直線を合わせよう！</span>
+                <span id="p2-ruler-judge" class="pill pill-navy">調整中...</span>
+              </div>
+              <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+                <div>
+                  <div style="font-size:11px; font-weight:800;">0秒の切片：<strong id="p2-r-int-lbl">29.0</strong> ℃</div>
+                  <input type="range" id="p2-r-int" class="range-slider" min="28.0" max="31.5" step="0.1" value="29.0">
+                </div>
+                <div>
+                  <div style="font-size:11px; font-weight:800;">傾き（100秒あたり）：<strong id="p2-r-slp-lbl">-0.50</strong> ℃</div>
+                  <input type="range" id="p2-r-slp" class="range-slider" min="-1.20" max="-0.20" step="0.02" value="-0.50">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右 40%：ステップ解説＋外挿の考え方＋よくあるミス -->
+        <div class="p2-right">
+          <div class="card" style="flex: 1.05; justify-content: space-between;">
+            <div class="card-title" style="margin-bottom: 4px;">
+              <span>✏️ ステップ解説</span>
+              <span id="p2-st-badge" class="pill pill-blue">STEP 1</span>
+            </div>
+            <div id="p2-st-desc" style="font-size:13px; font-weight:700; color:var(--text-main); line-height:1.55;">
+              表1の11個の測定データ（0秒〜300秒）を方眼紙にプロットします。まずは点の並び方をよく観察しましょう。
+            </div>
+            <div style="display:flex; gap:6px; margin-top:6px;">
+              <button class="c-btn" id="p2-prev-st" style="flex:1;">◀ 前のステップ</button>
+              <button class="c-btn active" id="p2-next-st" style="flex:1;">次のステップ ▶</button>
+            </div>
+          </div>
+
+          <div class="card" style="flex: 0.95; justify-content: space-between;">
+            <div class="card-title" style="margin-bottom: 4px;">🧠 「外挿（がいそう）」の考え方</div>
+            <div style="font-size:12px; font-weight:700; line-height:1.5; color:var(--text-sub);">
+              <div style="margin-bottom:4px;">・<strong style="color:var(--red);">理想（0秒で一瞬に溶解）</strong>：熱が逃げる暇がなく、一気に <strong>30.0℃</strong> まで上がる。</div>
+              <div>・<strong style="color:var(--blue-dark);">実際（溶けるのに約120秒）</strong>：溶けている間も一定のペース（約 -0.8℃/100秒）で熱が逃げ続けるため、見かけの最高温度は <strong>29.1℃</strong> にとどまる。</div>
+            </div>
+            <div style="background:var(--emerald-light); border:1px solid var(--emerald-border); border-radius:7px; padding:5px 9px; font-size:12.5px; font-weight:900; color:var(--emerald-dark); text-align:center;">
+              真の温度上昇 ΔT ＝ 30.0 − 20.0 ＝ 10.0 K
+            </div>
+          </div>
+
+          <div class="card" style="flex-shrink: 0; background:var(--red-light); border-color:var(--red-border);">
+            <div class="card-title" style="color:var(--red-dark); margin-bottom: 3px;">⚠️ よくあるミス（ワナの選択肢②）</div>
+            <div style="font-size:12px; font-weight:800; color:#991b1b; line-height:1.45;">
+              外挿せずに最高温度 <strong>29.1℃</strong> をそのまま使って ΔT ＝ 9.1 K で計算すると、<br>
+              4.2 × 50 × 9.1 ÷ 1000 ≒ <strong>1.9 kJ</strong> となり、ワナの選択肢②を選んでしまいます！
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== Page 3: 計算＆金属Mの特定ラボ ==================== -->
+    <section id="page-3" class="page">
+      <div class="sub-tab-bar" id="p3-subtabs">
+        <button class="sub-tab-btn active" data-sub="a">A. 問3a（解答8）：発生した熱量 Q の計算と『ワナ』検証</button>
+        <button class="sub-tab-btn" data-sub="b">B. 問3b（解答9）：溶解エンタルピーから金属 M を特定しよう</button>
+      </div>
+
+      <!-- サブタブA：問3a 熱量Q計算＆ワナ検証 -->
+      <div id="p3-sub-a" class="sub-view active">
+        <div class="card" style="flex-shrink: 0; flex-direction: row; align-items: center; justify-content: space-between; background:var(--blue-light); border-color:var(--blue-border); padding: 8px 16px;">
+          <div style="font-size:13px; font-weight:900; color:var(--blue-dark);">📌 熱量の基本公式</div>
+          <div style="font-size:18px; font-weight:900; color:var(--navy);">Q [J] ＝ m [g] × c [J/(g·K)] × ΔT [K]</div>
+          <div style="font-size:12px; font-weight:800; color:var(--text-sub);">※ 1 kJ ＝ 1000 J なので、kJ に直すには <strong>÷ 1000</strong></div>
+        </div>
+
+        <div class="split-row">
+          <!-- 左：3つの計算条件スイッチ -->
+          <div class="card" style="width: 48%; justify-content: space-between;">
+            <div class="card-title">🎛️ 計算条件スイッチ（正しい設定 vs よくあるミス）</div>
+
+            <div class="sw-group">
+              <div style="font-size:12px; font-weight:900; color:var(--navy);">1. 質量 m の選び方</div>
+              <div class="sw-btn-pair">
+                <button class="sw-btn ok-sel" data-sw="m" data-val="50">✅ 水溶液 48＋2.0＝50.0 g</button>
+                <button class="sw-btn" data-sw="m" data-val="48">❌ 水だけ 48.0 g（ミス）</button>
+              </div>
+            </div>
+
+            <div class="sw-group">
+              <div style="font-size:12px; font-weight:900; color:var(--navy);">2. 温度上昇 ΔT の選び方</div>
+              <div class="sw-btn-pair">
+                <button class="sw-btn ok-sel" data-sw="dt" data-val="10.0">✅ 外挿値 30.0−20.0＝10.0 K</button>
+                <button class="sw-btn" data-sw="dt" data-val="9.1">❌ 最高温度 29.1−20.0＝9.1 K</button>
+              </div>
+            </div>
+
+            <div class="sw-group">
+              <div style="font-size:12px; font-weight:900; color:var(--navy);">3. 単位の換算（J → kJ）</div>
+              <div class="sw-btn-pair">
+                <button class="sw-btn ok-sel" data-sw="unit" data-val="kJ">✅ kJ に換算（×10⁻³）</button>
+                <button class="sw-btn" data-sw="unit" data-val="J">❌ 換算忘れ（桁ミス）</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 右：リアルタイム計算結果 -->
+          <div class="card" style="width: 52%; justify-content: space-between;" id="p3a-res-card">
+            <div class="card-title">
+              <span>🧮 リアルタイム計算結果</span>
+              <span id="p3a-verdict-badge" class="pill pill-emerald" style="font-size:13px;">⭕ 正解：③ 2.1 kJ</span>
+            </div>
+            <div id="p3a-formula" style="background:#f8fafc; border:1.5px solid var(--border); border-radius:10px; padding:14px; text-align:center; font-size:16px; font-weight:900; color:var(--navy); line-height:1.7;">
+              <!-- JSで更新 -->
+            </div>
+            <div id="p3a-explain" style="background:var(--emerald-light); border:1.5px solid var(--emerald-border); border-radius:9px; padding:10px 12px; font-size:13px; font-weight:800; color:#065f46; line-height:1.5;">
+              <!-- JSで更新 -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- サブタブB：問3b 金属Mの特定 -->
+      <div id="p3-sub-b" class="sub-view">
+        <div class="split-row">
+          <!-- 左：2ステップ比例ビジュアライザー -->
+          <div class="card" style="width: 48%; justify-content: space-between;">
+            <div class="card-title">📐 溶解エンタルピー（−42 kJ/mol）から原子量 M を求める</div>
+
+            <div style="background:var(--orange-light); border:1.5px solid var(--orange-border); border-radius:9px; padding:9px 11px;">
+              <div style="font-size:12.5px; font-weight:900; color:var(--orange-dark); margin-bottom:5px;">Step 1：発熱量から溶けた MOH の物質量（mol）を求める</div>
+              <div style="font-size:12px; font-weight:700; margin-bottom:6px;">
+                ΔH ＝ −42 kJ/mol ⇒ <strong>1.0 mol</strong> 溶けると <strong>42 kJ</strong> 発熱する！
+              </div>
+              <!-- ゲージ図 -->
+              <div style="background:#ffffff; border:1px solid var(--border); border-radius:7px; padding:7px 9px; font-size:11.5px; font-weight:800;">
+                <div style="display:flex; justify-content:space-between; margin-bottom:3px;">
+                  <span>1.0 mol のとき：42 kJ</span>
+                  <span style="color:var(--orange-dark);">100%</span>
+                </div>
+                <div style="height:10px; background:#fdba74; border-radius:5px; margin-bottom:7px;"></div>
+                <div style="display:flex; justify-content:space-between; margin-bottom:3px;">
+                  <span>今回の実験：<strong>2.1 kJ</strong>（42 の <strong>1/20 倍</strong>！）</span>
+                  <span style="color:var(--emerald-dark);">5% ＝ <strong>0.050 mol</strong></span>
+                </div>
+                <div style="height:10px; background:#e2e8f0; border-radius:5px; overflow:hidden;">
+                  <div style="width:5%; height:100%; background:var(--emerald);"></div>
+                </div>
+              </div>
+            </div>
+
+            <div style="background:var(--blue-light); border:1.5px solid var(--blue-border); border-radius:9px; padding:9px 11px;">
+              <div style="font-size:12.5px; font-weight:900; color:var(--blue-dark); margin-bottom:4px;">Step 2：0.050 mol ＝ 2.0 g から MOH の式量と M を求める</div>
+              <div style="font-size:12.5px; font-weight:800; line-height:1.6;">
+                <div>・MOH の式量 ＝ 2.0 g ÷ 0.050 mol ＝ <strong>40 g/mol</strong></div>
+                <div>・OH の式量 ＝ O(16) ＋ H(1.0) ＝ <strong>17</strong></div>
+                <div style="margin-top:4px; background:#ffffff; border:1.5px solid var(--emerald); border-radius:7px; padding:5px 8px; text-align:center; color:var(--emerald-dark); font-size:14px;">
+                  M ＝ 40 − 17 ＝ <strong>23</strong> ⇒ 金属 M は <strong>Na（ナトリウム）</strong>！
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 右：4候補の横棒グラフ比較シミュレーター -->
+          <div class="card" style="width: 52%; gap: 7px;">
+            <div class="card-title" style="margin-bottom: 2px;">
+              <span>🔬 4つの候補を 2.0 g 溶かしたら何 kJ 発熱する？</span>
+              <span class="pill pill-red">実験値：2.1 kJ</span>
+            </div>
+
+            <div class="cand-grid" id="p3b-cands">
+              <button class="cand-btn" data-m="Li">① LiOH<br><span style="font-size:10.5px;">Li = 6.9</span></button>
+              <button class="cand-btn is-na active" data-m="Na">② NaOH<br><span style="font-size:10.5px;">Na = 23</span></button>
+              <button class="cand-btn" data-m="K">③ KOH<br><span style="font-size:10.5px;">K = 39</span></button>
+              <button class="cand-btn" data-m="Rb">④ RbOH<br><span style="font-size:10.5px;">Rb = 85</span></button>
+            </div>
+
+            <div class="canvas-wrap" style="background:#ffffff;">
+              <canvas id="canvas-p3b-bars"></canvas>
+            </div>
+
+            <div id="p3b-cand-info" style="background:var(--emerald-light); border:1.5px solid var(--emerald-border); border-radius:8px; padding:7px 10px; font-size:12.5px; font-weight:800; color:#065f46; flex-shrink:0;">
+              <!-- JSで更新 -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== Page 4: 解法まとめ＆確認クイズ ==================== -->
+    <section id="page-4" class="page">
+      <div class="p4-top-bar">
+        <div style="font-size:13.5px; font-weight:900; color:var(--navy);">
+          🏆 総復習クイズ：第5回 第2問 問3（解答番号 8・9）
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="c-btn play" id="p4-show-all">✅ 全解説・正解を表示</button>
+          <button class="c-btn" id="p4-reset-all">↺ クイズをリセット</button>
+        </div>
+      </div>
+
+      <div class="p4-2col">
+        <!-- 左：解答番号 8（問3a） -->
+        <div class="card" style="gap: 7px;">
+          <div class="card-title">
+            <span class="pill pill-navy">解答番号 8（問3a）：発生した熱量 [kJ]</span>
+            <div style="display:flex; gap:4px;">
+              <button class="c-btn" id="p4a-next">▶ 次のステップ</button>
+              <button class="c-btn" id="p4a-all">一括表示</button>
+            </div>
+          </div>
+
+          <div class="step-box hidden" id="p4a-s1">
+            <span class="pill pill-blue" style="font-size:10.5px;">STEP 1</span>
+            180〜300秒の冷却直線を 0秒まで外挿すると <strong>30.0℃</strong>。真の温度上昇 ΔT ＝ 30.0 − 20.0 ＝ <strong>10.0 K</strong>。
+          </div>
+          <div class="step-box hidden" id="p4a-s2">
+            <span class="pill pill-orange" style="font-size:10.5px;">STEP 2</span>
+            水溶液の質量は、水 48 g ＋ MOH 2.0 g ＝ <strong>50 g</strong>。
+          </div>
+          <div class="step-box hidden" id="p4a-s3">
+            <span class="pill pill-emerald" style="font-size:10.5px;">STEP 3</span>
+            Q ＝ 4.2 × 50 × 10 × 10⁻³ ＝ <strong>2.1 kJ</strong>！
+          </div>
+
+          <div style="font-size:12px; font-weight:800; color:var(--text-muted); margin-top:2px;">①〜⑥から選んで答え合わせ：</div>
+          <div class="quiz-opts-3" id="q8-opts">
+            <button class="q-btn" data-v="1">① 1.6</button>
+            <button class="q-btn" data-v="2">② 1.9</button>
+            <button class="q-btn" data-v="3">③ 2.1</button>
+            <button class="q-btn" data-v="4">④ 16</button>
+            <button class="q-btn" data-v="5">⑤ 19</button>
+            <button class="q-btn" data-v="6">⑥ 21</button>
+          </div>
+          <div class="fb-box" id="q8-fb">選択肢をクリックすると正誤判定とピンポイント解説が表示されます。</div>
+        </div>
+
+        <!-- 右：解答番号 9（問3b） -->
+        <div class="card" style="gap: 7px;">
+          <div class="card-title">
+            <span class="pill pill-navy">解答番号 9（問3b）：アルカリ金属元素 M</span>
+            <div style="display:flex; gap:4px;">
+              <button class="c-btn" id="p4b-next">▶ 次のステップ</button>
+              <button class="c-btn" id="p4b-all">一括表示</button>
+            </div>
+          </div>
+
+          <div class="step-box hidden" id="p4b-s1">
+            <span class="pill pill-blue" style="font-size:10.5px;">STEP 1</span>
+            溶解エンタルピー −42 kJ/mol より、2.1 kJ 発熱した MOH の物質量は 2.1 ÷ 42 ＝ <strong>0.050 mol</strong>。
+          </div>
+          <div class="step-box hidden" id="p4b-s2">
+            <span class="pill pill-orange" style="font-size:10.5px;">STEP 2</span>
+            0.050 mol が 2.0 g なので、MOH の式量（M ＋ 17）＝ 2.0 ÷ 0.050 ＝ <strong>40</strong>。
+          </div>
+          <div class="step-box hidden" id="p4b-s3">
+            <span class="pill pill-emerald" style="font-size:10.5px;">STEP 3</span>
+            M ＝ 40 − 17 ＝ <strong>23</strong>。原子量 23 のアルカリ金属は <strong>Na（ナトリウム）</strong>！
+          </div>
+
+          <div style="font-size:12px; font-weight:800; color:var(--text-muted); margin-top:2px;">①〜④から選んで答え合わせ（原子量 Li=6.9, Na=23, K=39, Rb=85）：</div>
+          <div class="quiz-opts-4" id="q9-opts">
+            <button class="q-btn" data-v="1">① Li</button>
+            <button class="q-btn" data-v="2">② Na</button>
+            <button class="q-btn" data-v="3">③ K</button>
+            <button class="q-btn" data-v="4">④ Rb</button>
+          </div>
+          <div class="fb-box" id="q9-fb">選択肢をクリックすると正誤判定とピンポイント解説が表示されます。</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===== フッター (44px) ===== -->
+  <footer class="app-footer">
+    <div class="footer-left">
+      <div class="page-indicator" id="page-indicator">1 / 4</div>
+      <div class="dots" id="footer-dots">
+        <div class="dot active" data-page="1"></div>
+        <div class="dot" data-page="2"></div>
+        <div class="dot" data-page="3"></div>
+        <div class="dot" data-page="4"></div>
+      </div>
+      <div class="footer-hint">⌨️ ← → キーでページ切替</div>
+    </div>
+    <div class="footer-btns">
+      <button class="f-btn" id="btn-prev" disabled>◀ 前のページ</button>
+      <button class="f-btn primary" id="btn-next">次のページ ▶</button>
+    </div>
+  </footer>
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  // ===== 測定データ（表1） =====
+  const expData = [
+    { t: 0,   T: 20.0 },
+    { t: 30,  T: 21.0 },
+    { t: 60,  T: 23.6 },
+    { t: 90,  T: 28.1 },
+    { t: 120, T: 29.1 },
+    { t: 150, T: 28.8 },
+    { t: 180, T: 28.6 },
+    { t: 210, T: 28.4 },
+    { t: 240, T: 28.1 },
+    { t: 270, T: 27.9 },
+    { t: 300, T: 27.6 }
+  ];
+
+  // 任意時刻 t (0~300s) の補間温度
+  function getTempAt(t) {
+    t = Math.max(0, Math.min(300, t));
+    const idx = Math.floor(t / 30);
+    if (idx >= expData.length - 1) return expData[expData.length - 1].T;
+    const f = (t - idx * 30) / 30;
+    return expData[idx].T * (1 - f) + expData[idx + 1].T * f;
+  }
+
+  // ===== ページ切替 =====
+  let currentPage = 1;
+  const totalPages = 4;
+
+  const navTabs = document.querySelectorAll('.nav-tab');
+  const pages = document.querySelectorAll('.page');
+  const dots = document.querySelectorAll('.dot');
+  const btnPrev = document.getElementById('btn-prev');
+  const btnNext = document.getElementById('btn-next');
+  const pageIndicator = document.getElementById('page-indicator');
+
+  function goToPage(p) {
+    if (p < 1 || p > totalPages) return;
+    currentPage = p;
+    if (p !== 1) stopP1Play();
+    pages.forEach((el, i) => el.classList.toggle('active', i + 1 === p));
+    navTabs.forEach(t => t.classList.toggle('active', Number(t.dataset.page) === p));
+    dots.forEach(d => d.classList.toggle('active', Number(d.dataset.page) === p));
+    pageIndicator.textContent = `${p} / ${totalPages}`;
+    btnPrev.disabled = (p === 1);
+    btnNext.disabled = (p === totalPages);
+
+    requestAnimationFrame(() => {
+      resizeAllCanvases();
+      if (p === 2) drawP2Graph();
+      if (p === 3) drawP3Bars();
+    });
+  }
+
+  navTabs.forEach(t => t.addEventListener('click', () => goToPage(Number(t.dataset.page))));
+  dots.forEach(d => d.addEventListener('click', () => goToPage(Number(d.dataset.page))));
+  btnPrev.addEventListener('click', () => goToPage(currentPage - 1));
+  btnNext.addEventListener('click', () => goToPage(currentPage + 1));
+
+  window.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'INPUT') return;
+    if (e.key === 'ArrowRight') goToPage(currentPage + 1);
+    if (e.key === 'ArrowLeft') goToPage(currentPage - 1);
+  });
+
+  // ===== Canvas 高DPI初期化 =====
+  function setupCanvas(id) {
+    const canvas = document.getElementById(id);
+    if (!canvas) return null;
+    const rect = canvas.parentElement.getBoundingClientRect();
+    if (rect.width < 10 || rect.height < 10) return null;
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w: rect.width, h: rect.height };
+  }
+
+  let cP1Cup = null, cP2Graph = null, cP3Bars = null;
+  function resizeAllCanvases() {
+    cP1Cup = setupCanvas('canvas-p1-cup');
+    cP2Graph = setupCanvas('canvas-p2-graph');
+    cP3Bars = setupCanvas('canvas-p3b-bars');
+  }
+  window.addEventListener('resize', () => {
+    resizeAllCanvases();
+    if (currentPage === 2) drawP2Graph();
+    if (currentPage === 3) drawP3Bars();
+  });
+
+  // =========================================================================
+  // Page 1: 実験再現シミュレーター
+  // =========================================================================
+  let p1Time = 0;
+  let p1Playing = false;
+  let p1Ideal = false;
+  let stirPhase = 0;
+
+  const p1Slider = document.getElementById('p1-time-slider');
+  const p1TimeLbl = document.getElementById('p1-time-lbl');
+  const p1TempBadge = document.getElementById('p1-temp-badge');
+  const p1PlayBtn = document.getElementById('p1-play');
+  const p1PauseBtn = document.getElementById('p1-pause');
+  const p1TableCells = document.querySelectorAll('#p1-table td.clickable');
+
+  function updateP1UI() {
+    p1Slider.value = Math.round(p1Time);
+    p1TimeLbl.textContent = Math.round(p1Time);
+    const T = getTempAt(p1Time);
+    p1TempBadge.textContent = `${T.toFixed(1)} ℃`;
+
+    // 表のハイライト（最も近い30秒刻み）
+    const nearest = Math.round(p1Time / 30) * 30;
+    p1TableCells.forEach(td => td.classList.toggle('active-cell', Number(td.dataset.t) === nearest));
+
+    // フェーズ解説
+    const badge = document.getElementById('p1-phase-badge');
+    const desc = document.getElementById('p1-desc-main');
+    if (p1Time < 10) {
+      badge.textContent = '0秒：投入直前'; badge.className = 'pill pill-navy';
+      desc.textContent = '20.0℃の純粋な水 48 g に、固体の MOH 2.0 g を投入した瞬間です。「▶ 再生」を押して溶解と温度変化を観察してみましょう！';
+    } else if (p1Time < 110) {
+      badge.textContent = '30〜90秒：溶解による発熱中'; badge.className = 'pill pill-orange';
+      desc.textContent = 'MOH が水に溶けながら激しく発熱しています！外部へ逃げる熱よりも発熱のペースが大きいため、水溶液の温度が急上昇します。';
+    } else if (p1Time <= 135) {
+      badge.textContent = '120秒：見かけの最高温度 (29.1℃)'; badge.className = 'pill pill-red';
+      desc.textContent = 'MOH がほぼ完全に溶け終わり、温度は最高の 29.1℃ に達しました。しかし、ここまでの120秒間にも熱が外へ逃げていたため、本来の 30.0℃ より低くなっています！';
+    } else {
+      badge.textContent = '150〜300秒：一定ペースで放熱中'; badge.className = 'pill pill-blue';
+      desc.textContent = 'MOH は完全に溶け終わり、あとは容器から外へ一定の割合（30秒ごとに約 -0.24℃）で熱が逃げるため、温度は直線的に下がっていきます。';
+    }
+  }
+
+  function startP1Play() {
+    if (p1Time >= 300) p1Time = 0;
+    p1Playing = true;
+    p1PlayBtn.style.display = 'none';
+    p1PauseBtn.style.display = 'inline-block';
+  }
+  function stopP1Play() {
+    p1Playing = false;
+    p1PlayBtn.style.display = 'inline-block';
+    p1PauseBtn.style.display = 'none';
+  }
+
+  p1Slider.addEventListener('input', (e) => { stopP1Play(); p1Time = Number(e.target.value); updateP1UI(); });
+  p1PlayBtn.addEventListener('click', startP1Play);
+  p1PauseBtn.addEventListener('click', stopP1Play);
+  document.getElementById('p1-step-m').addEventListener('click', () => { stopP1Play(); p1Time = Math.max(0, Math.round(p1Time / 30) * 30 - 30); updateP1UI(); });
+  document.getElementById('p1-step-p').addEventListener('click', () => { stopP1Play(); p1Time = Math.min(300, Math.round(p1Time / 30) * 30 + 30); updateP1UI(); });
+  document.getElementById('p1-reset').addEventListener('click', () => { stopP1Play(); p1Time = 0; updateP1UI(); });
+  document.getElementById('p1-ideal-chk').addEventListener('change', (e) => { p1Ideal = e.target.checked; });
+
+  p1TableCells.forEach(td => td.addEventListener('click', () => {
+    stopP1Play();
+    p1Time = Number(td.dataset.t);
+    updateP1UI();
+  }));
+
+  function drawP1Cup(tsSec) {
+    if (!cP1Cup) return;
+    const { ctx, w, h } = cP1Cup;
+    ctx.clearRect(0, 0, w, h);
+
+    const T = getTempAt(p1Time);
+    const tempFrac = Math.max(0, Math.min(1, (T - 18) / 14)); // 18~32℃
+    const cx = w * 0.44;
+    const cupTop = h * 0.25;
+    const cupBot = h * 0.88;
+    const cupH = cupBot - cupTop;
+    const topW = Math.min(w * 0.48, 220);
+    const botW = topW * 0.78;
+
+    // 発泡ポリスチレン断熱容器（外枠）
+    ctx.fillStyle = '#e2e8f0';
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(cx - topW/2 - 10, cupTop);
+    ctx.lineTo(cx + topW/2 + 10, cupTop);
+    ctx.lineTo(cx + botW/2 + 10, cupBot + 8);
+    ctx.lineTo(cx - botW/2 - 10, cupBot + 8);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    // 容器内側
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.moveTo(cx - topW/2, cupTop);
+    ctx.lineTo(cx + topW/2, cupTop);
+    ctx.lineTo(cx + botW/2, cupBot);
+    ctx.lineTo(cx - botW/2, cupBot);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    // 水溶液（温度で青→暖色っぽく変化）
+    const liqTop = cupTop + cupH * 0.28;
+    const liqWTop = topW - (topW - botW) * 0.28;
+    const rCol = Math.round(186 + tempFrac * 68);
+    const gCol = Math.round(230 - tempFrac * 50);
+    const bCol = Math.round(253 - tempFrac * 90);
+    ctx.fillStyle = `rgba(${rCol}, ${gCol}, ${bCol}, 0.75)`;
+    ctx.beginPath();
+    ctx.moveTo(cx - liqWTop/2, liqTop);
+    ctx.lineTo(cx + liqWTop/2, liqTop);
+    ctx.lineTo(cx + botW/2, cupBot);
+    ctx.lineTo(cx - botW/2, cupBot);
+    ctx.closePath();
+    ctx.fill();
+
+    // 固体 MOH 2.0 g の結晶粒（0秒→120秒で徐々に溶解）
+    const solidFrac = Math.max(0, 1 - p1Time / 120);
+    if (solidFrac > 0.02) {
+      const count = Math.ceil(solidFrac * 18);
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1;
+      for (let i = 0; i < count; i++) {
+        const px = cx - botW * 0.34 + (i % 6) * (botW * 0.13) + ((i * 7) % 5);
+        const py = cupBot - 6 - Math.floor(i / 6) * 6;
+        ctx.beginPath();
+        ctx.arc(px, py, 3.2 + solidFrac * 1.8, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+      }
+      ctx.fillStyle = '#475569'; ctx.font = 'bold 10.5px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(`固体 MOH (残り ${Math.round(solidFrac*100)}%)`, cx, cupBot - 22);
+    }
+
+    // かき混ぜ棒（再生中または0<t<120で上下運動）
+    const stirY = (p1Playing ? Math.sin(stirPhase) * 14 : 0);
+    const rodX = cx + topW * 0.22;
+    ctx.strokeStyle = '#334155'; ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(rodX, cupTop - 36 + stirY);
+    ctx.lineTo(rodX, cupBot - 16 + stirY);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(rodX, cupBot - 16 + stirY, 16, 4, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // ふた
+    ctx.fillStyle = '#cbd5e1'; ctx.strokeStyle = '#475569'; ctx.lineWidth = 2;
+    ctx.fillRect(cx - topW/2 - 14, cupTop - 10, topW + 28, 12);
+    ctx.strokeRect(cx - topW/2 - 14, cupTop - 10, topW + 28, 12);
+
+    // 放熱矢印（T > 20.1℃ のとき容器壁面から外へ逃げる熱を可視化）
+    if (T > 20.2) {
+      const heatAlpha = Math.min(1, (T - 20) / 6);
+      const shift = (tsSec * 24) % 24;
+      ctx.save();
+      ctx.strokeStyle = `rgba(220, 38, 38, ${heatAlpha * 0.85})`;
+      ctx.fillStyle = `rgba(220, 38, 38, ${heatAlpha * 0.85})`;
+      ctx.lineWidth = 2;
+      [-1, 1].forEach(dir => {
+        [0.42, 0.62, 0.80].forEach(fy => {
+          const sx = cx + dir * (topW/2 + 12) + dir * shift * 0.6;
+          const sy = cupTop + cupH * fy;
+          ctx.beginPath();
+          ctx.moveTo(sx, sy);
+          ctx.lineTo(sx + dir * 16, sy - 4);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(sx + dir * 16, sy - 4, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      });
+      ctx.font = 'bold 10.5px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('🔥 放熱中', cx - topW/2 - 34, cupTop + cupH * 0.30);
+      ctx.restore();
+    }
+
+    // 温度計（右側）
+    const thX = w * 0.82;
+    const thTop = h * 0.14;
+    const thBot = h * 0.80;
+    const thH = thBot - thTop;
+
+    ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(thX - 7, thTop, 14, thH, 7); ctx.fill(); ctx.stroke();
+
+    // 液柱（18~32℃）
+    const liqY = thBot - tempFrac * (thH - 16) - 8;
+    ctx.fillStyle = '#dc2626';
+    ctx.fillRect(thX - 3.5, liqY, 7, thBot - liqY);
+    ctx.beginPath(); ctx.arc(thX, thBot + 6, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    // 目盛り (20, 25, 30℃)
+    ctx.fillStyle = '#475569'; ctx.font = 'bold 10.5px sans-serif'; ctx.textAlign = 'left';
+    [20, 25, 30].forEach(val => {
+      const f = (val - 18) / 14;
+      const my = thBot - f * (thH - 16) - 8;
+      ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(thX + 7, my); ctx.lineTo(thX + 13, my); ctx.stroke();
+      ctx.fillText(`${val}℃`, thX + 16, my + 3.5);
+    });
+
+    // 理想状態 30.0℃ ライン比較
+    if (p1Ideal) {
+      const idealY = thBot - ((30 - 18) / 14) * (thH - 16) - 8;
+      ctx.save();
+      ctx.setLineDash([4, 3]);
+      ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(thX - 65, idealY); ctx.lineTo(thX + 12, idealY); ctx.stroke();
+      ctx.fillStyle = '#dc2626'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'right';
+      ctx.fillText('理想 30.0℃', thX - 14, idealY - 4);
+      ctx.restore();
+    }
+  }
+
+  // =========================================================================
+  // Page 2: グラフ外挿ラボ
+  // =========================================================================
+  let p2Step = 1; // 1~4
+  let p2ExtrapAnim = 0; // 0~1 (Step4の点線延長アニメ)
+  let p2RulerMode = false;
+  let p2RulerInt = 29.0;
+  let p2RulerSlp = -0.50; // 100秒あたりの傾き
+
+  const p2StepDescs = [
+    '表1の11個の測定データ（0秒〜300秒）を方眼紙にプロットします。まずは点の並び方をよく観察しましょう。',
+    '測定点をなめらかに結ぶと、120秒で最高温度 29.1℃ になったあと、ゆるやかに下がっていく曲線になります。',
+    '150〜300秒（特に180〜300秒）は、MOH が完全に溶け終わって一定の割合（約 -0.8℃/100秒）で放熱しているため、きれいな「直線」になります！',
+    'この直線部分を 0秒 まで点線で延長（外挿）すると、縦軸の切片は 30.0℃ になります！よって真の温度上昇は ΔT ＝ 30.0 − 20.0 ＝ 10.0 K です。'
+  ];
+
+  const p2StepBtns = document.querySelectorAll('#p2-step-btns .c-btn');
+  function setP2Step(st) {
+    p2Step = Math.max(1, Math.min(4, st));
+    p2StepBtns.forEach(b => b.classList.toggle('active', Number(b.dataset.st) === p2Step));
+    document.getElementById('p2-st-badge').textContent = `STEP ${p2Step}`;
+    document.getElementById('p2-st-desc').textContent = p2StepDescs[p2Step - 1];
+    if (p2Step === 4) p2ExtrapAnim = 0;
+    drawP2Graph();
+  }
+
+  p2StepBtns.forEach(b => b.addEventListener('click', () => setP2Step(Number(b.dataset.st))));
+  document.getElementById('p2-prev-st').addEventListener('click', () => setP2Step(p2Step - 1));
+  document.getElementById('p2-next-st').addEventListener('click', () => setP2Step(p2Step + 1));
+
+  document.getElementById('p2-ruler-toggle').addEventListener('click', (e) => {
+    p2RulerMode = !p2RulerMode;
+    e.target.classList.toggle('active', p2RulerMode);
+    document.getElementById('p2-ruler-panel').classList.toggle('show', p2RulerMode);
+    requestAnimationFrame(() => { resizeAllCanvases(); drawP2Graph(); });
+  });
+
+  function updateRulerJudge() {
+    document.getElementById('p2-r-int-lbl').textContent = p2RulerInt.toFixed(1);
+    document.getElementById('p2-r-slp-lbl').textContent = p2RulerSlp.toFixed(2);
+    const judge = document.getElementById('p2-ruler-judge');
+    // 正解は 切片 30.0 ± 0.15, 傾き -0.80 ± 0.08
+    if (Math.abs(p2RulerInt - 30.0) <= 0.15 && Math.abs(p2RulerSlp - (-0.80)) <= 0.08) {
+      judge.textContent = '🎉 ピッタリ！切片 30.0℃！';
+      judge.className = 'pill pill-emerald';
+    } else {
+      judge.textContent = '150〜300秒の点に合わせよう';
+      judge.className = 'pill pill-navy';
+    }
+    drawP2Graph();
+  }
+
+  document.getElementById('p2-r-int').addEventListener('input', (e) => { p2RulerInt = Number(e.target.value); updateRulerJudge(); });
+  document.getElementById('p2-r-slp').addEventListener('input', (e) => { p2RulerSlp = Number(e.target.value); updateRulerJudge(); });
+
+  function drawP2Graph() {
+    if (!cP2Graph) return;
+    const { ctx, w, h } = cP2Graph;
+    ctx.clearRect(0, 0, w, h);
+
+    const mL = 52, mR = 22, mT = 18, mB = 34;
+    const gw = w - mL - mR, gh = h - mT - mB;
+    if (gw < 30 || gh < 30) return;
+
+    const mx = (t) => mL + (t / 300) * gw;
+    const my = (T) => mT + gh - ((T - 18) / 14) * gh; // 18~32℃
+
+    // 方眼紙グリッド
+    ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+    for (let T = 18; T <= 32; T += 1) {
+      const y = my(T);
+      ctx.beginPath(); ctx.moveTo(mL, y); ctx.lineTo(mL + gw, y); ctx.stroke();
+    }
+    for (let t = 0; t <= 300; t += 30) {
+      const x = mx(t);
+      ctx.beginPath(); ctx.moveTo(x, mT); ctx.lineTo(x, mT + gh); ctx.stroke();
+    }
+
+    // ステップ3以上：直線区間ハイライト (150~300s)
+    if (p2Step >= 3) {
+      ctx.fillStyle = 'rgba(2, 132, 199, 0.10)';
+      ctx.fillRect(mx(150), mT, mx(300) - mx(150), gh);
+      ctx.fillStyle = '#0369a1'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('直線的に冷却（一定ペースで放熱）', mx(225), mT + 14);
+    }
+
+    // ステップ2以上：実測曲線
+    if (p2Step >= 2) {
+      ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      expData.forEach((pt, i) => {
+        const x = mx(pt.t), y = my(pt.T);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      // 最高点 29.1℃ マーカー
+      ctx.fillStyle = '#ea580c'; ctx.font = 'bold 11.5px sans-serif'; ctx.textAlign = 'left';
+      ctx.fillText('最高 29.1℃ (120秒)', mx(120) + 8, my(29.1) - 6);
+    }
+
+    // ステップ4：0秒への外挿点線＋ΔT矢印＋補正分
+    if (p2Step >= 4) {
+      const tEnd = 150 * (1 - p2ExtrapAnim); // 150 → 0 へ伸びる
+      const TEnd = 30.0 - 0.008 * tEnd;
+      ctx.save();
+      ctx.setLineDash([6, 4]);
+      ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      ctx.moveTo(mx(300), my(27.6));
+      ctx.lineTo(mx(tEnd), my(TEnd));
+      ctx.stroke();
+      ctx.restore();
+
+      if (p2ExtrapAnim > 0.95) {
+        // 切片 30.0℃ 強調
+        ctx.fillStyle = '#dc2626';
+        ctx.beginPath(); ctx.arc(mx(0), my(30.0), 6, 0, Math.PI * 2); ctx.fill();
+        ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'left';
+        ctx.fillText('切片 30.0℃！', mx(0) + 10, my(30.0) - 8);
+
+        // ΔT = 10.0℃ 矢印（20.0 → 30.0）
+        ctx.strokeStyle = '#059669'; ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.moveTo(mx(12), my(20.0)); ctx.lineTo(mx(12), my(30.0)); ctx.stroke();
+        ctx.fillStyle = '#059669'; ctx.font = 'bold 12px sans-serif';
+        ctx.fillText('真の ΔT = 10.0 K', mx(18), my(25.0));
+
+        // 補正分 +0.9℃
+        ctx.fillStyle = 'rgba(220, 38, 38, 0.15)';
+        ctx.fillRect(mx(0), my(30.0), mx(120) - mx(0), my(29.1) - my(30.0));
+        ctx.fillStyle = '#dc2626'; ctx.font = 'bold 10.5px sans-serif';
+        ctx.fillText('逃げた熱の補正 +0.9℃', mx(52), my(29.55));
+      }
+    }
+
+    // 手動定規モードの直線
+    if (p2RulerMode) {
+      const T300 = p2RulerInt + p2RulerSlp * 3.0;
+      ctx.strokeStyle = '#d97706'; ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(mx(0), my(p2RulerInt));
+      ctx.lineTo(mx(300), my(T300));
+      ctx.stroke();
+      ctx.fillStyle = '#d97706';
+      ctx.beginPath(); ctx.arc(mx(0), my(p2RulerInt), 5.5, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // 測定点プロット
+    expData.forEach(pt => {
+      ctx.fillStyle = (p2Step >= 3 && pt.t >= 150) ? '#0284c7' : '#0f172a';
+      ctx.beginPath(); ctx.arc(mx(pt.t), my(pt.T), 4.5, 0, Math.PI * 2); ctx.fill();
+    });
+
+    // 軸＆ラベル
+    ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(mL, mT); ctx.lineTo(mL, mT + gh); ctx.lineTo(mL + gw, mT + gh); ctx.stroke();
+
+    ctx.fillStyle = '#334155'; ctx.font = 'bold 11px sans-serif';
+    ctx.textAlign = 'right';
+    [20, 22, 24, 26, 28, 30, 32].forEach(T => ctx.fillText(`${T}`, mL - 7, my(T) + 4));
+    ctx.textAlign = 'center';
+    [0, 60, 120, 180, 240, 300].forEach(t => ctx.fillText(`${t}`, mx(t), mT + gh + 15));
+
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 11.5px sans-serif';
+    ctx.fillText('経過時間 [秒]', mL + gw / 2, h - 4);
+    ctx.save();
+    ctx.translate(15, mT + gh / 2); ctx.rotate(-Math.PI / 2);
+    ctx.fillText('温度 [℃]', 0, 0);
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // Page 3: 計算＆金属Mの特定ラボ
+  // =========================================================================
+  const p3SubBtns = document.querySelectorAll('#p3-subtabs .sub-tab-btn');
+  p3SubBtns.forEach(b => b.addEventListener('click', () => {
+    const sub = b.dataset.sub;
+    p3SubBtns.forEach(x => x.classList.toggle('active', x.dataset.sub === sub));
+    document.getElementById('p3-sub-a').classList.toggle('active', sub === 'a');
+    document.getElementById('p3-sub-b').classList.toggle('active', sub === 'b');
+    if (sub === 'b') requestAnimationFrame(() => { resizeAllCanvases(); drawP3Bars(); });
+  }));
+
+  // サブタブA：計算スイッチ
+  let swM = 50, swDT = 10.0, swUnit = 'kJ';
+  function updateP3A() {
+    const qJ = swM * 4.2 * swDT;
+    const val = swUnit === 'kJ' ? qJ / 1000 : qJ / 100; // 桁ミスは10倍（21, 19など）
+    const unitStr = swUnit === 'kJ' ? 'kJ' : '（単位換算ミス！）';
+
+    document.getElementById('p3a-formula').innerHTML = `
+      Q ＝ ${swM.toFixed(1)} g × 4.2 J/(g·K) × ${swDT.toFixed(1)} K ${swUnit === 'kJ' ? '× 10⁻³' : '（÷1000 忘れ）'}<br>
+      ＝ <span style="font-size:24px; color:${(swM===50 && swDT===10.0 && swUnit==='kJ') ? 'var(--emerald-dark)' : 'var(--red)'};">${val.toFixed(1)} ${swUnit === 'kJ' ? 'kJ' : ''}</span>
+    `;
+
+    const badge = document.getElementById('p3a-verdict-badge');
+    const exp = document.getElementById('p3a-explain');
+
+    if (swM === 50 && swDT === 10.0 && swUnit === 'kJ') {
+      badge.textContent = '⭕ 正解：③ 2.1 kJ'; badge.className = 'pill pill-emerald';
+      exp.style.background = 'var(--emerald-light)'; exp.style.borderColor = 'var(--emerald-border)'; exp.style.color = '#065f46';
+      exp.textContent = '完璧です！水溶液の質量（48＋2.0＝50 g）と外挿による真の温度上昇（10.0 K）を使い、kJ に換算すると 2.1 kJ（選択肢③）になります。';
+    } else if (swM === 50 && swDT === 9.1 && swUnit === 'kJ') {
+      badge.textContent = '❌ ワナの選択肢：② 1.9 kJ'; badge.className = 'pill pill-red';
+      exp.style.background = 'var(--red-light)'; exp.style.borderColor = 'var(--red-border)'; exp.style.color = '#991b1b';
+      exp.textContent = '外挿せずに最高温度 29.1℃ をそのまま使うと 1.91 kJ ≒ 1.9 kJ となり、ワナの選択肢②を選んでしまいます！';
+    } else if (swUnit === 'J') {
+      badge.textContent = `❌ 桁ミス：選択肢 ④〜⑥ (${val.toFixed(0)})`; badge.className = 'pill pill-red';
+      exp.style.background = 'var(--red-light)'; exp.style.borderColor = 'var(--red-border)'; exp.style.color = '#991b1b';
+      exp.textContent = 'J から kJ への換算（÷1000）を忘れると、10倍の数値（19 や 21 など）を選んでしまいます。';
+    } else {
+      badge.textContent = '❌ 水の質量だけ（48 g）のミス'; badge.className = 'pill pill-red';
+      exp.style.background = 'var(--red-light)'; exp.style.borderColor = 'var(--red-border)'; exp.style.color = '#991b1b';
+      exp.textContent = '比熱 4.2 J/(g·K) は「水溶液」の比熱なので、溶かした MOH 2.0 g も足して 50 g として計算する必要があります！';
+    }
+  }
+
+  document.querySelectorAll('.sw-btn').forEach(b => b.addEventListener('click', () => {
+    const type = b.dataset.sw;
+    const val = b.dataset.val;
+    document.querySelectorAll(`.sw-btn[data-sw="${type}"]`).forEach(x => x.classList.remove('ok-sel', 'ng-sel'));
+    const isOk = (type === 'm' && val === '50') || (type === 'dt' && val === '10.0') || (type === 'unit' && val === 'kJ');
+    b.classList.add(isOk ? 'ok-sel' : 'ng-sel');
+    if (type === 'm') swM = Number(val);
+    if (type === 'dt') swDT = Number(val);
+    if (type === 'unit') swUnit = val;
+    updateP3A();
+  }));
+
+  // サブタブB：4候補比較
+  const cands = [
+    { id: 'Li', name: 'LiOH', M: 6.9,  mw: 23.9 },
+    { id: 'Na', name: 'NaOH', M: 23.0, mw: 40.0 },
+    { id: 'K',  name: 'KOH',  M: 39.0, mw: 56.0 },
+    { id: 'Rb', name: 'RbOH', M: 85.0, mw: 102.0 }
+  ];
+  let selCand = 'Na';
+
+  function drawP3Bars() {
+    if (!cP3Bars) return;
+    const { ctx, w, h } = cP3Bars;
+    ctx.clearRect(0, 0, w, h);
+
+    const mL = 62, mR = 56, mT = 20, mB = 26;
+    const gw = w - mL - mR, gh = h - mT - mB;
+    const maxQ = 4.0;
+    const mx = (q) => mL + (q / maxQ) * gw;
+
+    const rowH = gh / 4;
+    cands.forEach((c, idx) => {
+      const mol = 2.0 / c.mw;
+      const q = mol * 42.0;
+      const y = mT + idx * rowH + rowH * 0.22;
+      const bh = rowH * 0.56;
+      const isSel = c.id === selCand;
+
+      ctx.fillStyle = c.id === 'Na' ? '#10b981' : (isSel ? '#0284c7' : '#94a3b8');
+      ctx.beginPath(); ctx.roundRect(mL, y, mx(q) - mL, bh, 5); ctx.fill();
+
+      ctx.fillStyle = isSel ? '#0f172a' : '#475569';
+      ctx.font = isSel ? 'bold 13px sans-serif' : 'bold 12px sans-serif';
+      ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      ctx.fillText(c.name, mL - 8, y + bh / 2);
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = c.id === 'Na' ? '#047857' : '#334155';
+      ctx.fillText(`${q.toFixed(2)} kJ`, mx(q) + 6, y + bh / 2);
+    });
+
+    // 実験値 2.1 kJ 基準線
+    ctx.save();
+    ctx.setLineDash([5, 3]);
+    ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(mx(2.1), mT - 6); ctx.lineTo(mx(2.1), mT + gh); ctx.stroke();
+    ctx.fillStyle = '#dc2626'; ctx.font = 'bold 11.5px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('実験値 2.1 kJ', mx(2.1), mT - 10);
+    ctx.restore();
+
+    // 下軸
+    ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(mL, mT + gh); ctx.lineTo(mL + gw, mT + gh); ctx.stroke();
+    ctx.fillStyle = '#64748b'; ctx.font = 'bold 10.5px sans-serif'; ctx.textAlign = 'center';
+    [0, 1, 2, 3, 4].forEach(v => ctx.fillText(`${v} kJ`, mx(v), mT + gh + 14));
+  }
+
+  function updateP3BInfo() {
+    const c = cands.find(x => x.id === selCand);
+    const mol = 2.0 / c.mw;
+    const q = mol * 42.0;
+    const el = document.getElementById('p3b-cand-info');
+    if (c.id === 'Na') {
+      el.style.background = 'var(--emerald-light)'; el.style.borderColor = 'var(--emerald-border)'; el.style.color = '#065f46';
+      el.textContent = `⭕ NaOH：式量 40.0 ⇒ 2.0 g は 0.050 mol ⇒ 発熱量 2.10 kJ！実験値 2.1 kJ と完全一致！`;
+    } else {
+      el.style.background = '#f8fafc'; el.style.borderColor = 'var(--border)'; el.style.color = 'var(--text-main)';
+      el.textContent = `${c.name}：式量 ${c.mw.toFixed(1)} ⇒ 2.0 g は ${mol.toFixed(3)} mol ⇒ 発熱量 ${q.toFixed(2)} kJ（実験値 2.1 kJ と不一致）`;
+    }
+    drawP3Bars();
+  }
+
+  document.querySelectorAll('#p3b-cands .cand-btn').forEach(b => b.addEventListener('click', () => {
+    selCand = b.dataset.m;
+    document.querySelectorAll('#p3b-cands .cand-btn').forEach(x => x.classList.toggle('active', x.dataset.m === selCand));
+    updateP3BInfo();
+  }));
+
+  // =========================================================================
+  // Page 4: 解法まとめ＆確認クイズ
+  // =========================================================================
+  let s8Count = 0, s9Count = 0;
+  function renderP4Steps() {
+    for (let i = 1; i <= 3; i++) {
+      document.getElementById(`p4a-s${i}`).classList.toggle('hidden', i > s8Count);
+      document.getElementById(`p4b-s${i}`).classList.toggle('hidden', i > s9Count);
+    }
+  }
+  document.getElementById('p4a-next').addEventListener('click', () => { if (s8Count < 3) s8Count++; renderP4Steps(); });
+  document.getElementById('p4a-all').addEventListener('click', () => { s8Count = 3; renderP4Steps(); });
+  document.getElementById('p4b-next').addEventListener('click', () => { if (s9Count < 3) s9Count++; renderP4Steps(); });
+  document.getElementById('p4b-all').addEventListener('click', () => { s9Count = 3; renderP4Steps(); });
+
+  const q8Feedbacks = {
+    1: '❌ 不正解。温度上昇 ΔT や質量 m の値をもう一度確認しましょう。',
+    2: '❌ 不正解（定番のワナ！）。外挿せずに最高温度 29.1℃（ΔT = 9.1 K）で計算すると 1.9 kJ になってしまいます。0秒に外挿して ΔT = 10.0 K を使いましょう！',
+    3: '⭕ 正解（③ 2.1 kJ）！外挿で ΔT = 10.0 K、水溶液の質量 50 g より、4.2 × 50 × 10 × 10⁻³ ＝ 2.1 kJ です。',
+    4: '❌ 不正解。J から kJ への単位換算（÷1000）も確認しましょう。',
+    5: '❌ 不正解。外挿忘れ（ΔT = 9.1 K）かつ単位換算ミスをすると 19 になってしまいます。',
+    6: '❌ 不正解。単位換算（J → kJ の ÷1000）を1桁間違えると 21 になってしまいます。'
+  };
+
+  const q9Feedbacks = {
+    1: '❌ 不正解。LiOH（式量 23.9）を 2.0 g 溶かすと約 3.5 kJ も発熱してしまいます。',
+    2: '⭕ 正解（② Na）！42 × (2.0 / (M + 17)) = 2.1 より、M + 17 = 40 ⇒ M = 23（Na）です！',
+    3: '❌ 不正解。KOH（式量 56）を 2.0 g 溶かすと発熱量は約 1.5 kJ になり、2.1 kJ より小さくなります。',
+    4: '❌ 不正解。RbOH（式量 102）を 2.0 g 溶かすと発熱量は約 0.82 kJ になり、小さすぎます。'
+  };
+
+  function answerQ8(v) {
+    document.querySelectorAll('#q8-opts .q-btn').forEach(b => b.classList.remove('correct', 'wrong'));
+    const btn = document.querySelector(`#q8-opts .q-btn[data-v="${v}"]`);
+    const fb = document.getElementById('q8-fb');
+    if (v === 3) { btn.classList.add('correct'); fb.className = 'fb-box ok'; }
+    else { btn.classList.add('wrong'); fb.className = 'fb-box ng'; }
+    fb.textContent = q8Feedbacks[v];
+  }
+
+  function answerQ9(v) {
+    document.querySelectorAll('#q9-opts .q-btn').forEach(b => b.classList.remove('correct', 'wrong'));
+    const btn = document.querySelector(`#q9-opts .q-btn[data-v="${v}"]`);
+    const fb = document.getElementById('q9-fb');
+    if (v === 2) { btn.classList.add('correct'); fb.className = 'fb-box ok'; }
+    else { btn.classList.add('wrong'); fb.className = 'fb-box ng'; }
+    fb.textContent = q9Feedbacks[v];
+  }
+
+  document.querySelectorAll('#q8-opts .q-btn').forEach(b => b.addEventListener('click', () => answerQ8(Number(b.dataset.v))));
+  document.querySelectorAll('#q9-opts .q-btn').forEach(b => b.addEventListener('click', () => answerQ9(Number(b.dataset.v))));
+
+  document.getElementById('p4-show-all').addEventListener('click', () => {
+    s8Count = 3; s9Count = 3; renderP4Steps();
+    answerQ8(3); answerQ9(2);
+  });
+
+  document.getElementById('p4-reset-all').addEventListener('click', () => {
+    s8Count = 0; s9Count = 0; renderP4Steps();
+    document.querySelectorAll('#q8-opts .q-btn, #q9-opts .q-btn').forEach(b => b.classList.remove('correct', 'wrong'));
+    document.getElementById('q8-fb').className = 'fb-box';
+    document.getElementById('q8-fb').textContent = '選択肢をクリックすると正誤判定とピンポイント解説が表示されます。';
+    document.getElementById('q9-fb').className = 'fb-box';
+    document.getElementById('q9-fb').textContent = '選択肢をクリックすると正誤判定とピンポイント解説が表示されます。';
+  });
+
+  // ===== アニメーションループ =====
+  let lastTs = 0;
+  function animate(ts) {
+    const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
+    lastTs = ts;
+
+    if (currentPage === 1) {
+      if (p1Playing) {
+        p1Time += dt * 38; // 約8秒で300秒再生
+        stirPhase += dt * 10;
+        if (p1Time >= 300) { p1Time = 300; stopP1Play(); }
+        updateP1UI();
+      }
+      drawP1Cup(ts / 1000);
+    }
+
+    if (currentPage === 2 && p2Step === 4 && p2ExtrapAnim < 1) {
+      p2ExtrapAnim = Math.min(1, p2ExtrapAnim + dt * 1.4);
+      drawP2Graph();
+    }
+
+    requestAnimationFrame(animate);
+  }
+
+  // ===== 初期化 =====
+  window.onload = function() {
+    resizeAllCanvases();
+    updateP1UI();
+    setP2Step(1);
+    updateP3A();
+    updateP3BInfo();
+    renderP4Steps();
+    requestAnimationFrame(animate);
+  };
+})();
+</script>
+</body>
+</html>
