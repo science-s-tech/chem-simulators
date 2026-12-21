@@ -1,0 +1,2415 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第5問 問1（解答番号28・29）ボイルの法則と飽和蒸気圧 シミュレーター</title>
+<style>
+  /* ===== リセット＆絶対スクロール禁止レイアウト ===== */
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  :root {
+    --bg-main: #f1f5f9;
+    --bg-card: #ffffff;
+    --border: #cbd5e1;
+    --border-light: #e2e8f0;
+    --text-main: #0f172a;
+    --text-sub: #475569;
+    --text-muted: #64748b;
+
+    --he-color: #2563eb;
+    --he-light: #eff6ff;
+    --he-border: #93c5fd;
+
+    --et-color: #ea580c;
+    --et-light: #fff7ed;
+    --et-border: #fdba74;
+
+    --sat-color: #059669;
+    --sat-light: #ecfdf5;
+    --sat-border: #6ee7b7;
+
+    --danger-color: #dc2626;
+    --danger-light: #fef2f2;
+    --danger-border: #fca5a5;
+  }
+
+  html, body {
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg-main);
+    color: var(--text-main);
+    font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+
+  /* メインコンテナ: 1366x768 最適化・100vh厳守 */
+  .app-shell {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    width: 100%;
+    max-width: 1366px;
+    margin: 0 auto;
+    background: var(--bg-main);
+    overflow: hidden;
+  }
+
+  /* ===== 共通ヘッダー (約50px) ===== */
+  .app-header {
+    height: 50px;
+    flex-shrink: 0;
+    background: #ffffff;
+    border-bottom: 1px solid var(--border);
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    z-index: 10;
+  }
+
+  .header-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 800;
+    font-size: 15px;
+    color: var(--text-main);
+    white-space: nowrap;
+  }
+
+  .header-badge-num {
+    background: #1e293b;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 6px;
+    letter-spacing: 0.02em;
+  }
+
+  .nav-tabs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .nav-tab {
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    color: var(--text-sub);
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .nav-tab:hover {
+    background: #e2e8f0;
+    color: var(--text-main);
+  }
+
+  .nav-tab.active {
+    background: #1e293b;
+    color: #ffffff;
+    border-color: #1e293b;
+    box-shadow: 0 2px 4px rgba(15, 23, 42, 0.15);
+  }
+
+  .header-cond-badge {
+    background: var(--sat-light);
+    border: 1px solid var(--sat-border);
+    color: #065f46;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  /* ===== メインページ領域 (flex: 1; min-height: 0) ===== */
+  .app-main {
+    flex: 1;
+    min-height: 0;
+    position: relative;
+    overflow: hidden;
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .page {
+    display: none;
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .page.active {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  /* ===== 共通フッター (約42px) ===== */
+  .app-footer {
+    height: 42px;
+    flex-shrink: 0;
+    background: #ffffff;
+    border-top: 1px solid var(--border);
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 10;
+  }
+
+  .footer-btn {
+    border: 1px solid var(--border);
+    background: #ffffff;
+    color: var(--text-main);
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 5px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .footer-btn:hover:not(:disabled) {
+    background: #f1f5f9;
+    border-color: #94a3b8;
+  }
+
+  .footer-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .footer-btn.primary {
+    background: var(--he-color);
+    color: #ffffff;
+    border-color: var(--he-color);
+  }
+
+  .footer-btn.primary:hover:not(:disabled) {
+    background: #1d4ed8;
+  }
+
+  .footer-center {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 12px;
+    color: var(--text-sub);
+  }
+
+  .page-indicator {
+    font-weight: 800;
+    color: var(--text-main);
+    background: #f1f5f9;
+    padding: 2px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border-light);
+  }
+
+  /* ===== 共通カードスタイル ===== */
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .card-title {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--text-main);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .split-2col {
+    display: flex;
+    gap: 12px;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* ===== ページ1: 問題と条件 ===== */
+  .p1-left {
+    width: 48%;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+  }
+
+  .p1-right {
+    width: 52%;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+  }
+
+  .cond-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .cond-item {
+    background: #f8fafc;
+    border: 1px solid var(--border-light);
+    border-radius: 10px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .cond-item.span-2 {
+    grid-column: span 2;
+    background: var(--sat-light);
+    border-color: var(--sat-border);
+  }
+
+  .cond-label {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 2px;
+  }
+
+  .cond-val {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--text-main);
+  }
+
+  .cond-sub {
+    font-size: 11px;
+    color: var(--text-sub);
+    margin-top: 2px;
+  }
+
+  .question-box {
+    background: linear-gradient(135deg, #eff6ff 0%, #fff7ed 100%);
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+    justify-content: center;
+  }
+
+  .q-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13.5px;
+    font-weight: 700;
+  }
+
+  .q-tag {
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #fff;
+    flex-shrink: 0;
+  }
+
+  .q-tag.he { background: var(--he-color); }
+  .q-tag.et { background: var(--et-color); }
+
+  .prompt-callout {
+    background: #ffffff;
+    border-left: 4px solid #f59e0b;
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #92400e;
+    line-height: 1.45;
+  }
+
+  .diagram-wrap {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f8fafc;
+    border-radius: 10px;
+    border: 1px solid var(--border-light);
+    padding: 8px;
+    overflow: hidden;
+  }
+
+  .cta-btn {
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    color: #ffffff;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 20px;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .cta-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 14px rgba(37, 99, 235, 0.35);
+  }
+
+  /* ===== ページ2: 圧縮シミュレーター ===== */
+  .p2-top {
+    display: flex;
+    gap: 12px;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .p2-left {
+    width: 52%;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .p2-right {
+    width: 48%;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .bath-container {
+    flex: 1;
+    min-height: 0;
+    background: linear-gradient(180deg, #e0f2fe 0%, #bae6fd 100%);
+    border: 2px solid #7dd3fc;
+    border-radius: 12px;
+    padding: 8px 10px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    position: relative;
+  }
+
+  .bath-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 800;
+    color: #0369a1;
+    flex-shrink: 0;
+  }
+
+  .vessels-grid {
+    display: flex;
+    gap: 10px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .vessel-panel {
+    flex: 1;
+    background: rgba(255, 255, 255, 0.94);
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 0;
+  }
+
+  .vessel-panel.he { border-color: var(--he-border); }
+  .vessel-panel.et { border-color: var(--et-border); }
+
+  .vessel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .vessel-name {
+    font-size: 13.5px;
+    font-weight: 800;
+  }
+
+  .vessel-name.he { color: var(--he-color); }
+  .vessel-name.et { color: var(--et-color); }
+
+  .status-pill {
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .status-pill.he { background: var(--he-light); color: var(--he-color); border: 1px solid var(--he-border); }
+  .status-pill.et-gas { background: var(--et-light); color: var(--et-color); border: 1px solid var(--et-border); }
+  .status-pill.et-sat { background: var(--sat-light); color: var(--sat-color); border: 1px solid var(--sat-border); }
+  .status-pill.et-eq { background: #fef3c7; color: #b45309; border: 1px solid #fcd34d; }
+
+  .meter-box {
+    background: #f8fafc;
+    border: 1px solid var(--border-light);
+    border-radius: 8px;
+    padding: 5px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .meter-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 12px;
+  }
+
+  .meter-pressure {
+    font-size: 16px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .meter-pressure.he { color: var(--he-color); }
+  .meter-pressure.et { color: var(--et-color); }
+
+  .p-bar-bg {
+    height: 7px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .p-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.08s linear;
+  }
+
+  .p-bar-fill.he { background: var(--he-color); }
+  .p-bar-fill.et { background: var(--et-color); }
+
+  .ratio-text {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-sub);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .canvas-holder {
+    flex: 1;
+    min-height: 0;
+    position: relative;
+    width: 100%;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #f8fafc;
+    border: 1px solid var(--border-light);
+  }
+
+  .canvas-holder canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* グラフツールバー */
+  .graph-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 6px;
+    flex-shrink: 0;
+  }
+
+  .seg-group {
+    display: flex;
+    background: #f1f5f9;
+    padding: 2px;
+    border-radius: 8px;
+    border: 1px solid var(--border-light);
+  }
+
+  .seg-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-sub);
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 4px 9px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .seg-btn.active {
+    background: #ffffff;
+    color: var(--text-main);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+  }
+
+  .toggle-checks {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--text-sub);
+  }
+
+  .toggle-checks label {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+  }
+
+  /* 下段コントロールバー */
+  .p2-controls {
+    height: 70px;
+    flex-shrink: 0;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 8px 14px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  }
+
+  .slider-section {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .slider-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .vol-display {
+    font-size: 18px;
+    font-weight: 900;
+    color: var(--text-main);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .vol-slider {
+    width: 100%;
+    height: 8px;
+    -webkit-appearance: none;
+    appearance: none;
+    background: linear-gradient(90deg, #fdba74 0%, #fdba74 37.5%, #93c5fd 37.5%, #93c5fd 100%);
+    border-radius: 999px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  .vol-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #1e293b;
+    border: 3px solid #ffffff;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.35);
+    cursor: pointer;
+  }
+
+  .preset-group {
+    display: flex;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+
+  .preset-btn {
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    color: var(--text-main);
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 6px 9px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .preset-btn:hover {
+    background: #e2e8f0;
+  }
+
+  .preset-btn.sat-preset {
+    border-color: var(--sat-border);
+    background: var(--sat-light);
+    color: #065f46;
+  }
+
+  .action-group {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .play-btn {
+    background: var(--he-color);
+    color: #ffffff;
+    border: none;
+    font-size: 12.5px;
+    font-weight: 800;
+    padding: 8px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    min-width: 118px;
+  }
+
+  .play-btn.playing {
+    background: #dc2626;
+  }
+
+  .reset-btn {
+    background: #f1f5f9;
+    color: var(--text-main);
+    border: 1px solid var(--border);
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 8px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  /* ===== ページ3: 分子視点・気液平衡 ===== */
+  .p3-left {
+    width: 54%;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 0;
+  }
+
+  .p3-right {
+    width: 46%;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+  }
+
+  .state-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .state-tab {
+    border: 1.5px solid var(--border);
+    background: #f8fafc;
+    color: var(--text-sub);
+    font-size: 12px;
+    font-weight: 800;
+    padding: 7px 6px;
+    border-radius: 8px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s;
+  }
+
+  .state-tab.active {
+    background: var(--et-color);
+    color: #ffffff;
+    border-color: var(--et-color);
+    box-shadow: 0 2px 6px rgba(234, 88, 12, 0.25);
+  }
+
+  .micro-meters {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .micro-meter-card {
+    background: #f8fafc;
+    border: 1px solid var(--border-light);
+    border-radius: 10px;
+    padding: 8px 10px;
+    text-align: center;
+  }
+
+  .micro-meter-card.highlight {
+    background: var(--sat-light);
+    border-color: var(--sat-border);
+  }
+
+  .mm-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 3px;
+  }
+
+  .mm-val {
+    font-size: 17px;
+    font-weight: 900;
+    color: var(--text-main);
+  }
+
+  .micro-meter-card.highlight .mm-val {
+    color: #065f46;
+  }
+
+  .point-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .point-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    background: #f8fafc;
+    border: 1px solid var(--border-light);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  .point-num {
+    background: var(--et-color);
+    color: #ffffff;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 800;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .comp-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    text-align: center;
+  }
+
+  .comp-table th {
+    background: #f1f5f9;
+    color: var(--text-sub);
+    font-weight: 800;
+    padding: 7px 6px;
+    border: 1px solid var(--border);
+  }
+
+  .comp-table td {
+    padding: 7px 6px;
+    border: 1px solid var(--border-light);
+    font-weight: 700;
+  }
+
+  .comp-table tr.active-row {
+    background: #fff7ed;
+    outline: 2px solid var(--et-color);
+  }
+
+  /* ===== ページ4: 計算とグラフの正解 ===== */
+  .p4-left {
+    width: 46%;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 0;
+  }
+
+  .p4-right {
+    width: 54%;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 0;
+  }
+
+  .step-controls {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 6px;
+    flex-shrink: 0;
+  }
+
+  .step-btn {
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    color: var(--text-main);
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+
+  .step-btn.primary {
+    background: #1e293b;
+    color: #ffffff;
+    border-color: #1e293b;
+  }
+
+  .steps-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .step-card {
+    background: #f8fafc;
+    border: 1px solid var(--border-light);
+    border-radius: 8px;
+    padding: 8px 11px;
+    font-size: 12.5px;
+    line-height: 1.45;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+
+  .step-card.hidden-step {
+    opacity: 0.15;
+    filter: blur(4px);
+    pointer-events: none;
+  }
+
+  .step-badge {
+    display: inline-block;
+    background: #1e293b;
+    color: #fff;
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 1px 7px;
+    border-radius: 4px;
+    margin-bottom: 3px;
+  }
+
+  .math-eq {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 10px;
+    margin-top: 4px;
+    font-weight: 800;
+    font-size: 13.5px;
+    color: var(--et-color);
+    text-align: center;
+  }
+
+  .trap-alert {
+    background: #fef2f2;
+    border: 1.5px solid #fca5a5;
+    border-radius: 8px;
+    padding: 8px 11px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #991b1b;
+    line-height: 1.4;
+    flex-shrink: 0;
+  }
+
+  .quiz-toolbar {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+  }
+
+  .quiz-mode-btn {
+    border: 1.5px solid var(--border);
+    background: #f8fafc;
+    color: var(--text-sub);
+    font-size: 12px;
+    font-weight: 800;
+    padding: 6px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .quiz-mode-btn.active-he {
+    background: var(--he-color);
+    color: #fff;
+    border-color: var(--he-color);
+  }
+
+  .quiz-mode-btn.active-et {
+    background: var(--et-color);
+    color: #fff;
+    border-color: var(--et-color);
+  }
+
+  .quiz-mode-btn.show-all {
+    background: var(--sat-light);
+    color: #065f46;
+    border-color: var(--sat-border);
+  }
+
+  .quiz-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+    gap: 8px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .graph-choice {
+    background: #ffffff;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 6px 8px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    transition: all 0.15s;
+    min-height: 0;
+  }
+
+  .graph-choice:hover {
+    border-color: #64748b;
+    transform: translateY(-1px);
+  }
+
+  .graph-choice.correct-he {
+    border-color: var(--he-color);
+    background: var(--he-light);
+  }
+
+  .graph-choice.correct-et {
+    border-color: var(--et-color);
+    background: var(--et-light);
+  }
+
+  .graph-choice.correct-both {
+    border-color: var(--sat-color);
+    background: var(--sat-light);
+  }
+
+  .graph-choice.wrong {
+    border-color: var(--danger-color);
+    background: var(--danger-light);
+  }
+
+  .choice-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2px;
+    flex-shrink: 0;
+  }
+
+  .choice-num {
+    font-size: 14px;
+    font-weight: 900;
+    color: var(--text-main);
+  }
+
+  .choice-badge {
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 4px;
+    display: none;
+  }
+
+  .choice-badge.show {
+    display: inline-block;
+  }
+
+  .choice-svg-wrap {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .quiz-feedback {
+    height: 54px;
+    flex-shrink: 0;
+    background: #f8fafc;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    display: flex;
+    align-items: center;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text-sub);
+    line-height: 1.35;
+  }
+
+  .quiz-feedback.ok {
+    background: var(--sat-light);
+    border-color: var(--sat-border);
+    color: #065f46;
+  }
+
+  .quiz-feedback.ng {
+    background: var(--danger-light);
+    border-color: var(--danger-border);
+    color: #991b1b;
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- ===== 共通ヘッダー ===== -->
+  <header class="app-header">
+    <div class="header-title">
+      <span class="header-badge-num">第5問 問1（28・29）</span>
+      <span>ボイルの法則と飽和蒸気圧</span>
+    </div>
+    <nav class="nav-tabs" aria-label="ページ切り替え">
+      <button class="nav-tab active" data-page="1">① 問題と条件</button>
+      <button class="nav-tab" data-page="2">② 圧縮シミュレーター</button>
+      <button class="nav-tab" data-page="3">③ なぜ圧力一定？(分子視点)</button>
+      <button class="nav-tab" data-page="4">④ 計算とグラフの正解</button>
+    </nav>
+    <div class="header-cond-badge">42℃一定 ／ 飽和蒸気圧 2.0×10⁴ Pa</div>
+  </header>
+
+  <!-- ===== メイン領域 ===== -->
+  <main class="app-main">
+
+    <!-- ==================== ページ1: 問題と条件 ==================== -->
+    <section id="page-1" class="page active">
+      <div class="split-2col">
+        <!-- 左カラム -->
+        <div class="p1-left">
+          <div class="card" style="flex: 1.15;">
+            <div class="card-title">📋 問題の設定（2027共通テスト対策 第4回）</div>
+            <div class="cond-grid">
+              <div class="cond-item">
+                <div class="cond-label">🌡️ 温度（恒温槽）</div>
+                <div class="cond-val">42℃ で一定</div>
+                <div class="cond-sub">等温変化（温度は変わらない）</div>
+              </div>
+              <div class="cond-item">
+                <div class="cond-label">📦 初期状態（図1）</div>
+                <div class="cond-val">V = 100 mL</div>
+                <div class="cond-sub">P = 1.0×10⁴ Pa（液体なし）</div>
+              </div>
+              <div class="cond-item">
+                <div class="cond-label">⬇️ 圧縮操作（図2）</div>
+                <div class="cond-val">100 → 20 mL</div>
+                <div class="cond-sub">ピストンを押して体積を1/5に</div>
+              </div>
+              <div class="cond-item">
+                <div class="cond-label">🧪 2つの密閉容器</div>
+                <div class="cond-val"><span style="color:var(--he-color)">He</span> と <span style="color:var(--et-color)">C₂H₅OH</span></div>
+                <div class="cond-sub">ヘリウム と エタノール気体</div>
+              </div>
+              <div class="cond-item span-2">
+                <div class="cond-label">💧 エタノールの42℃における飽和蒸気圧（重要条件）</div>
+                <div class="cond-val" style="color:#065f46;">P<sub>sat</sub> = 2.0 × 10⁴ Pa</div>
+                <div class="cond-sub">※ 液体のエタノールの体積は無視できるものとする</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="flex: 0.95;">
+            <div class="card-title">❓ この問題で問われていること</div>
+            <div class="question-box">
+              <div class="q-row">
+                <span class="q-tag he">解答番号 28</span>
+                <span>ヘリウム (He) の容器内の圧力 P と体積 V のグラフは？</span>
+              </div>
+              <div class="q-row">
+                <span class="q-tag et">解答番号 29</span>
+                <span>エタノール (C₂H₅OH) の容器内の圧力 P と体積 V のグラフは？</span>
+              </div>
+              <div class="prompt-callout">
+                💡 生徒への問いかけ：同じ 100 mL・1.0×10⁴ Pa の気体を 20 mL まで圧縮したとき、ヘリウムとエタノールでは何が違うでしょうか？
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右カラム -->
+        <div class="p1-right">
+          <div class="card" style="flex: 1;">
+            <div class="card-title">🔬 実験装置の模式図（図1 → 図2）</div>
+            <div class="diagram-wrap">
+              <svg viewBox="0 0 620 380" style="width:100%; height:100%; max-height:100%;">
+                <!-- 左：図1 恒温槽 -->
+                <rect x="20" y="30" width="240" height="310" rx="14" fill="#e0f2fe" stroke="#38bdf8" stroke-width="2.5"/>
+                <text x="140" y="56" text-anchor="middle" font-size="15" font-weight="800" fill="#0369a1">図1：初期状態（恒温槽 42℃）</text>
+                <!-- シリンダー1 -->
+                <rect x="90" y="80" width="100" height="220" fill="#ffffff" stroke="#334155" stroke-width="3"/>
+                <line x1="90" y1="80" x2="190" y2="80" stroke="#e0f2fe" stroke-width="4"/>
+                <!-- 気体空間1 -->
+                <rect x="92" y="130" width="96" height="168" fill="#eff6ff"/>
+                <!-- ピストン1 -->
+                <rect x="91" y="114" width="98" height="16" fill="#94a3b8" stroke="#334155" stroke-width="2"/>
+                <rect x="133" y="64" width="14" height="50" fill="#cbd5e1" stroke="#334155" stroke-width="2"/>
+                <!-- ラベル1 -->
+                <text x="140" y="210" text-anchor="middle" font-size="16" font-weight="800" fill="#1e293b">100 mL</text>
+                <text x="140" y="232" text-anchor="middle" font-size="13" font-weight="700" fill="#475569">1.0×10⁴ Pa</text>
+                <text x="140" y="252" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2563eb">すべて気体</text>
+                <text x="140" y="324" text-anchor="middle" font-size="13" font-weight="800" fill="#0369a1">温度 42℃</text>
+
+                <!-- 中央矢印 -->
+                <g transform="translate(275, 185)">
+                  <line x1="0" y1="0" x2="55" y2="0" stroke="#ea580c" stroke-width="5" stroke-linecap="round"/>
+                  <polygon points="55,-10 73,0 55,10" fill="#ea580c"/>
+                  <text x="35" y="-16" text-anchor="middle" font-size="13" font-weight="800" fill="#ea580c">ピストンを</text>
+                  <text x="35" y="26" text-anchor="middle" font-size="13" font-weight="800" fill="#ea580c">押し込む</text>
+                </g>
+
+                <!-- 右：図2 恒温槽 -->
+                <rect x="360" y="30" width="240" height="310" rx="14" fill="#e0f2fe" stroke="#38bdf8" stroke-width="2.5"/>
+                <text x="480" y="56" text-anchor="middle" font-size="15" font-weight="800" fill="#0369a1">図2：圧縮後（恒温槽 42℃）</text>
+                <!-- シリンダー2 -->
+                <rect x="430" y="80" width="100" height="220" fill="#ffffff" stroke="#334155" stroke-width="3"/>
+                <line x1="430" y1="80" x2="530" y2="80" stroke="#e0f2fe" stroke-width="4"/>
+                <!-- 気体空間2 (20mL) -->
+                <rect x="432" y="262" width="96" height="36" fill="#ffedd5"/>
+                <!-- ピストン2 -->
+                <rect x="431" y="246" width="98" height="16" fill="#94a3b8" stroke="#334155" stroke-width="2"/>
+                <rect x="473" y="130" width="14" height="116" fill="#cbd5e1" stroke="#334155" stroke-width="2"/>
+                <!-- 押す矢印 -->
+                <line x1="480" y1="90" x2="480" y2="122" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/>
+                <polygon points="472,116 488,116 480,128" fill="#dc2626"/>
+                <!-- ラベル2 -->
+                <text x="565" y="284" text-anchor="middle" font-size="15" font-weight="800" fill="#dc2626">20 mL</text>
+                <text x="480" y="285" text-anchor="middle" font-size="12" font-weight="800" fill="#9a3412">圧力は？</text>
+                <text x="480" y="324" text-anchor="middle" font-size="13" font-weight="800" fill="#0369a1">温度 42℃（一定）</text>
+              </svg>
+            </div>
+          </div>
+
+          <button class="cta-btn" id="btn-go-sim">
+            <span>▶ シミュレーターで実験してみる</span>
+            <span>→</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ページ2: 圧縮シミュレーター ==================== -->
+    <section id="page-2" class="page">
+      <div class="p2-top">
+        <!-- 左：恒温槽＆2つの容器 -->
+        <div class="p2-left">
+          <div class="bath-container">
+            <div class="bath-header">
+              <span>🌡️ 恒温槽（42℃ 一定）</span>
+              <span>※ 液体のエタノールの体積は無視できるものとする</span>
+            </div>
+            <div class="vessels-grid">
+              <!-- 容器A: ヘリウム -->
+              <div class="vessel-panel he">
+                <div class="vessel-head">
+                  <span class="vessel-name he">容器A：ヘリウム (He)</span>
+                  <span class="status-pill he" id="he-status">常に気体</span>
+                </div>
+                <div class="meter-box">
+                  <div class="meter-row">
+                    <span style="font-weight:700; color:var(--text-sub);">圧力 P</span>
+                    <span class="meter-pressure he" id="he-p-val">1.00 ×10⁴ Pa</span>
+                  </div>
+                  <div class="p-bar-bg">
+                    <div class="p-bar-fill he" id="he-p-bar" style="width: 20%;"></div>
+                  </div>
+                  <div class="ratio-text">
+                    <span>気体: 100%</span>
+                    <span>液体: 0%</span>
+                  </div>
+                </div>
+                <div class="canvas-holder">
+                  <canvas id="canvas-he"></canvas>
+                </div>
+              </div>
+
+              <!-- 容器B: エタノール -->
+              <div class="vessel-panel et">
+                <div class="vessel-head">
+                  <span class="vessel-name et">容器B：エタノール</span>
+                  <span class="status-pill et-gas" id="et-status">すべて気体</span>
+                </div>
+                <div class="meter-box">
+                  <div class="meter-row">
+                    <span style="font-weight:700; color:var(--text-sub);">圧力 P</span>
+                    <span class="meter-pressure et" id="et-p-val">1.00 ×10⁴ Pa</span>
+                  </div>
+                  <div class="p-bar-bg">
+                    <div class="p-bar-fill et" id="et-p-bar" style="width: 20%;"></div>
+                  </div>
+                  <div class="ratio-text">
+                    <span id="et-gas-ratio">気体: 100%</span>
+                    <span id="et-liq-ratio">液体: 0%</span>
+                  </div>
+                </div>
+                <div class="canvas-holder">
+                  <canvas id="canvas-et"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右：リアルタイム P-V グラフ -->
+        <div class="p2-right">
+          <div class="card" style="flex: 1;">
+            <div class="graph-toolbar">
+              <div class="seg-group" id="graph-mode-group">
+                <button class="seg-btn active" data-mode="both">両方</button>
+                <button class="seg-btn" data-mode="he">ヘリウムのみ</button>
+                <button class="seg-btn" data-mode="et">エタノールのみ</button>
+              </div>
+              <div class="toggle-checks">
+                <label><input type="checkbox" id="chk-theory"> 理論曲線(答え)</label>
+                <label><input type="checkbox" id="chk-sat" checked> 飽和ライン</label>
+              </div>
+            </div>
+            <div class="canvas-holder" style="background:#ffffff;">
+              <canvas id="canvas-graph"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 下段コントロールバー -->
+      <div class="p2-controls">
+        <div class="slider-section">
+          <div class="slider-top">
+            <span style="color:var(--et-color);">← 圧縮 (20 mL)</span>
+            <span>現在の体積 V ＝ <span class="vol-display" id="vol-display">100</span> mL</span>
+            <span style="color:var(--he-color);">初期 (100 mL) →</span>
+          </div>
+          <input type="range" id="vol-slider" class="vol-slider" min="20" max="100" step="1" value="100">
+        </div>
+
+        <div class="preset-group">
+          <button class="preset-btn" data-vol="100">100 mL</button>
+          <button class="preset-btn sat-preset" data-vol="50">50 mL (飽和)</button>
+          <button class="preset-btn" data-vol="25">25 mL</button>
+          <button class="preset-btn" data-vol="20">20 mL</button>
+        </div>
+
+        <div class="action-group">
+          <button class="play-btn" id="btn-play">▶ 自動圧縮</button>
+          <button class="reset-btn" id="btn-reset">↺ リセット</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ページ3: なぜ圧力一定？(分子視点) ==================== -->
+    <section id="page-3" class="page">
+      <div class="split-2col">
+        <!-- 左側：ミクロCanvas＆状態タブ -->
+        <div class="p3-left">
+          <div class="state-tabs" id="micro-tabs">
+            <button class="state-tab active" data-mvol="100">1. 100 mL<br><span style="font-size:10.5px;font-weight:600;">不飽和(すべて気体)</span></button>
+            <button class="state-tab" data-mvol="50">2. 50 mL<br><span style="font-size:10.5px;font-weight:600;">ちょうど飽和！</span></button>
+            <button class="state-tab" data-mvol="40">3. 40 mL<br><span style="font-size:10.5px;font-weight:600;">凝縮が進行</span></button>
+            <button class="state-tab" data-mvol="20">4. 20 mL<br><span style="font-size:10.5px;font-weight:600;">気液平衡</span></button>
+          </div>
+
+          <div class="card" style="flex: 1; padding: 10px;">
+            <div class="card-title" id="micro-title" style="margin-bottom:6px;">🔍 エタノール容器の拡大図（V = 100 mL：不飽和）</div>
+            <div class="canvas-holder" style="background:#fff7ed;">
+              <canvas id="canvas-micro"></canvas>
+            </div>
+          </div>
+
+          <div class="micro-meters">
+            <div class="micro-meter-card">
+              <div class="mm-label">気体分子の個数比率</div>
+              <div class="mm-val" id="mm-count">100%</div>
+            </div>
+            <div class="micro-meter-card" id="mm-density-card">
+              <div class="mm-label">単位体積あたりの分子数(密度)</div>
+              <div class="mm-val" id="mm-density">1.0倍</div>
+            </div>
+            <div class="micro-meter-card" id="mm-pressure-card">
+              <div class="mm-label">壁への衝突回数(＝圧力)</div>
+              <div class="mm-val" id="mm-pressure">1.0×10⁴ Pa</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右側：3行まとめ＆数値比較表 -->
+        <div class="p3-right">
+          <div class="card">
+            <div class="card-title">💡 ここがポイント！（なぜ体積を縮めても圧力が上がらない？）</div>
+            <div class="point-list">
+              <div class="point-item">
+                <div class="point-num">1</div>
+                <div><strong>気体の圧力</strong>は、温度が一定なら<strong>「単位体積あたりの気体分子の数（混み具合）」</strong>で決まる。</div>
+              </div>
+              <div class="point-item">
+                <div class="point-num">2</div>
+                <div>V = 50 mL で飽和に達したあと、さらにピストンを押すと、<strong>余分な気体分子が凝縮して液体になる</strong>。</div>
+              </div>
+              <div class="point-item">
+                <div class="point-num">3</div>
+                <div>体積が減った分だけ気体分子も減るため、<strong>気体空間の混み具合（密度）が変わらず</strong>、圧力は飽和蒸気圧 2.0×10⁴ Pa で一定になる！</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="flex: 1;">
+            <div class="card-title">📊 ヘリウム vs エタノール 数値比較表</div>
+            <div style="flex:1; display:flex; align-items:center;">
+              <table class="comp-table" id="comp-table">
+                <thead>
+                  <tr>
+                    <th>体積 V</th>
+                    <th style="color:var(--he-color);">ヘリウム圧力 P</th>
+                    <th style="color:var(--et-color);">エタノール圧力 P</th>
+                    <th>エタノール 気体：液体</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr data-rowvol="100" class="active-row">
+                    <td>100 mL</td>
+                    <td style="color:var(--he-color);">1.0 ×10⁴ Pa</td>
+                    <td style="color:var(--et-color);">1.0 ×10⁴ Pa</td>
+                    <td>100% ： 0%</td>
+                  </tr>
+                  <tr data-rowvol="50">
+                    <td>50 mL (飽和)</td>
+                    <td style="color:var(--he-color);">2.0 ×10⁴ Pa</td>
+                    <td style="color:#065f46;">2.0 ×10⁴ Pa</td>
+                    <td>100% ： 0%</td>
+                  </tr>
+                  <tr data-rowvol="40">
+                    <td>40 mL</td>
+                    <td style="color:var(--he-color);">2.5 ×10⁴ Pa</td>
+                    <td style="color:#065f46;">2.0 ×10⁴ Pa (一定)</td>
+                    <td>80% ： 20%</td>
+                  </tr>
+                  <tr data-rowvol="25">
+                    <td>25 mL</td>
+                    <td style="color:var(--he-color);">4.0 ×10⁴ Pa</td>
+                    <td style="color:#065f46;">2.0 ×10⁴ Pa (一定)</td>
+                    <td>50% ： 50%</td>
+                  </tr>
+                  <tr data-rowvol="20">
+                    <td>20 mL (最終)</td>
+                    <td style="color:var(--he-color);">5.0 ×10⁴ Pa</td>
+                    <td style="color:#065f46;">2.0 ×10⁴ Pa (一定)</td>
+                    <td>40% ： 60%</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ページ4: 計算とグラフの正解 ==================== -->
+    <section id="page-4" class="page">
+      <div class="split-2col">
+        <!-- 左側：ステップバイステップ計算解説 -->
+        <div class="p4-left">
+          <div class="card" style="flex: 1;">
+            <div class="card-title">📝 ステップバイステップ計算解説</div>
+            <div class="step-controls">
+              <button class="step-btn primary" id="btn-step-next">▶ 次のステップを表示</button>
+              <button class="step-btn" id="btn-step-all">すべて表示</button>
+              <button class="step-btn" id="btn-step-hide">隠す</button>
+            </div>
+
+            <div class="steps-list">
+              <div class="step-card" id="step-1">
+                <span class="step-badge">Step 1：初期状態の確認</span>
+                <div>温度 42℃一定で、初期状態は <strong>P₁ = 1.0×10⁴ Pa, V₁ = 100 mL</strong>（すべて気体）。</div>
+              </div>
+
+              <div class="step-card hidden-step" id="step-2">
+                <span class="step-badge">Step 2：エタノールが飽和する体積 x を求める</span>
+                <div>すべて気体のまま飽和蒸気圧 2.0×10⁴ Pa に達する体積を x [mL] とし、ボイルの法則を適用する。</div>
+                <div class="math-eq">1.0×10⁴ × 100 ＝ 2.0×10⁴ × x　⇒　x ＝ 50 mL</div>
+              </div>
+
+              <div class="step-card hidden-step" id="step-3">
+                <span class="step-badge">Step 3：グラフの概形を判断する</span>
+                <div>・<strong style="color:var(--he-color);">ヘリウム(28)</strong>：100→20 mL すべて反比例曲線（1.0→5.0×10⁴ Pa）</div>
+                <div>・<strong style="color:var(--et-color);">エタノール(29)</strong>：100→50 mL は反比例、50→20 mL は 2.0×10⁴ Pa で一定</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="trap-alert">
+            ⚠️ ひっかけ注意！横軸 V は右が大きいので、圧縮するとグラフは<strong>右から左</strong>へ進みます。したがって、水平（一定）になるのは<strong>左側（V = 20〜50 mL）</strong>です！
+          </div>
+        </div>
+
+        <!-- 右側：グラフ選択クイズ＆答え合わせ -->
+        <div class="p4-right">
+          <div class="card" style="flex: 1; gap: 8px;">
+            <div class="quiz-toolbar">
+              <button class="quiz-mode-btn active-he" id="qmode-he">解答番号28（ヘリウム）を選ぶ</button>
+              <button class="quiz-mode-btn" id="qmode-et">解答番号29（エタノール）を選ぶ</button>
+              <button class="quiz-mode-btn show-all" id="qmode-all">正解をまとめて表示</button>
+              <button class="quiz-mode-btn" id="qmode-reset">リセット</button>
+            </div>
+
+            <div class="quiz-grid" id="quiz-grid">
+              <!-- ①〜⑥はJSでSVG生成 -->
+            </div>
+
+            <div class="quiz-feedback" id="quiz-feedback">
+              上のモードを選んで、正しいと思うグラフ（①〜⑥）をクリックしてください。
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===== 共通フッター ===== -->
+  <footer class="app-footer">
+    <button class="footer-btn" id="btn-prev" disabled>← 前のページ</button>
+    <div class="footer-center">
+      <span class="page-indicator" id="page-indicator">1 / 4</span>
+      <span id="footer-hint">キーボードの ← → キーでもページを切り替えられます</span>
+    </div>
+    <button class="footer-btn primary" id="btn-next">次のページ →</button>
+  </footer>
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  // ===== アプリケーション状態 =====
+  let currentPage = 1;
+  const totalPages = 4;
+
+  // シミュレーター状態 (ページ2)
+  let simV = 100; // 20 ~ 100 mL
+  let isPlaying = false;
+  let graphMode = 'both'; // 'both' | 'he' | 'et'
+  let showTheory = false;
+  let showSatLine = true;
+  let tracePoints = [100]; // 通過した体積の履歴
+
+  // 分子視点状態 (ページ3)
+  let microV = 100;
+
+  // ステップ解説状態 (ページ4)
+  let visibleSteps = 1;
+
+  // クイズ状態 (ページ4)
+  let quizMode = 'he'; // 'he' | 'et' | 'all'
+
+  // ===== 物理計算関数 =====
+  function calcHeP(v) {
+    // P = 100 / v (単位: ×10^4 Pa)
+    return 100 / v;
+  }
+
+  function calcEtP(v) {
+    // V >= 50: 100 / v, V < 50: 2.0 (単位: ×10^4 Pa)
+    return v >= 50 ? (100 / v) : 2.0;
+  }
+
+  // ===== 粒子クラス =====
+  function createParticles(count) {
+    const arr = [];
+    for (let i = 0; i < count; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 1.6 + Math.random() * 1.4;
+      arr.push({
+        nx: 0.08 + Math.random() * 0.84, // 正規化X (0~1)
+        ny: 0.08 + Math.random() * 0.84, // 正規化Y (0~1, 気体空間内)
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed
+      });
+    }
+    return arr;
+  }
+
+  const heParticles = createParticles(40);
+  const etParticles = createParticles(40);
+  const microParticles = createParticles(40);
+
+  // ===== ページ切り替え制御 =====
+  const navTabs = document.querySelectorAll('.nav-tab');
+  const pages = document.querySelectorAll('.page');
+  const btnPrev = document.getElementById('btn-prev');
+  const btnNext = document.getElementById('btn-next');
+  const pageIndicator = document.getElementById('page-indicator');
+
+  function goToPage(p) {
+    if (p < 1 || p > totalPages) return;
+    currentPage = p;
+
+    pages.forEach((el, idx) => {
+      el.classList.toggle('active', idx + 1 === currentPage);
+    });
+    navTabs.forEach((el) => {
+      el.classList.toggle('active', Number(el.dataset.page) === currentPage);
+    });
+
+    pageIndicator.textContent = `${currentPage} / ${totalPages}`;
+    btnPrev.disabled = (currentPage === 1);
+    btnNext.disabled = (currentPage === totalPages);
+
+    if (currentPage !== 2 && isPlaying) {
+      stopAutoPlay();
+    }
+
+    // タブ切り替え直後にCanvasサイズを再計算して描画
+    requestAnimationFrame(() => {
+      resizeAllCanvases();
+      if (currentPage === 2) drawGraph();
+    });
+  }
+
+  navTabs.forEach(tab => {
+    tab.addEventListener('click', () => goToPage(Number(tab.dataset.page)));
+  });
+  btnPrev.addEventListener('click', () => goToPage(currentPage - 1));
+  btnNext.addEventListener('click', () => goToPage(currentPage + 1));
+  document.getElementById('btn-go-sim').addEventListener('click', () => goToPage(2));
+
+  // キーボード左右矢印でページ切り替え
+  window.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'INPUT') return;
+    if (e.key === 'ArrowRight') goToPage(currentPage + 1);
+    if (e.key === 'ArrowLeft') goToPage(currentPage - 1);
+  });
+
+  // ===== Canvas高DPIセットアップ =====
+  function setupCanvas(canvas) {
+    if (!canvas) return null;
+    const rect = canvas.parentElement.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return null;
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w: rect.width, h: rect.height };
+  }
+
+  let cHe = null, cEt = null, cGraph = null, cMicro = null;
+
+  function resizeAllCanvases() {
+    cHe = setupCanvas(document.getElementById('canvas-he'));
+    cEt = setupCanvas(document.getElementById('canvas-et'));
+    cGraph = setupCanvas(document.getElementById('canvas-graph'));
+    cMicro = setupCanvas(document.getElementById('canvas-micro'));
+  }
+
+  window.addEventListener('resize', () => {
+    resizeAllCanvases();
+    if (currentPage === 2) drawGraph();
+  });
+
+  // ===== ページ2: UI更新＆スライダー =====
+  const volSlider = document.getElementById('vol-slider');
+  const volDisplay = document.getElementById('vol-display');
+  const hePVal = document.getElementById('he-p-val');
+  const hePBar = document.getElementById('he-p-bar');
+  const etPVal = document.getElementById('et-p-val');
+  const etPBar = document.getElementById('et-p-bar');
+  const etStatus = document.getElementById('et-status');
+  const etGasRatio = document.getElementById('et-gas-ratio');
+  const etLiqRatio = document.getElementById('et-liq-ratio');
+  const btnPlay = document.getElementById('btn-play');
+
+  function updateSimUI() {
+    volDisplay.textContent = simV;
+    volSlider.value = simV;
+
+    const pHe = calcHeP(simV);
+    const pEt = calcEtP(simV);
+
+    hePVal.textContent = `${pHe.toFixed(2)} ×10⁴ Pa`;
+    hePBar.style.width = `${Math.min(100, (pHe / 5.0) * 100)}%`;
+
+    etPVal.textContent = `${pEt.toFixed(2)} ×10⁴ Pa`;
+    etPBar.style.width = `${Math.min(100, (pEt / 5.0) * 100)}%`;
+
+    if (simV > 50) {
+      etStatus.textContent = 'すべて気体';
+      etStatus.className = 'status-pill et-gas';
+      etGasRatio.textContent = '気体: 100%';
+      etLiqRatio.textContent = '液体: 0%';
+    } else if (simV === 50) {
+      etStatus.textContent = 'ちょうど飽和！';
+      etStatus.className = 'status-pill et-sat';
+      etGasRatio.textContent = '気体: 100%';
+      etLiqRatio.textContent = '液体: 0%';
+    } else {
+      etStatus.textContent = '気液平衡(液体あり)';
+      etStatus.className = 'status-pill et-eq';
+      const gasPct = Math.round((simV / 50) * 100);
+      const liqPct = 100 - gasPct;
+      etGasRatio.textContent = `気体: ${gasPct}%`;
+      etLiqRatio.textContent = `液体: ${liqPct}%`;
+    }
+
+    if (!tracePoints.includes(simV)) {
+      tracePoints.push(simV);
+    }
+
+    drawGraph();
+  }
+
+  volSlider.addEventListener('input', (e) => {
+    if (isPlaying) stopAutoPlay();
+    simV = Number(e.target.value);
+    updateSimUI();
+  });
+
+  document.querySelectorAll('.preset-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (isPlaying) stopAutoPlay();
+      simV = Number(btn.dataset.vol);
+      updateSimUI();
+    });
+  });
+
+  document.getElementById('btn-reset').addEventListener('click', () => {
+    stopAutoPlay();
+    simV = 100;
+    tracePoints = [100];
+    updateSimUI();
+  });
+
+  function stopAutoPlay() {
+    isPlaying = false;
+    btnPlay.textContent = '▶ 自動圧縮';
+    btnPlay.classList.remove('playing');
+  }
+
+  btnPlay.addEventListener('click', () => {
+    if (isPlaying) {
+      stopAutoPlay();
+    } else {
+      if (simV <= 20) {
+        simV = 100;
+        tracePoints = [100];
+      }
+      isPlaying = true;
+      btnPlay.textContent = '⏸ 一時停止';
+      btnPlay.classList.add('playing');
+    }
+  });
+
+  // グラフ表示切り替え
+  document.querySelectorAll('#graph-mode-group .seg-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#graph-mode-group .seg-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      graphMode = btn.dataset.mode;
+      drawGraph();
+    });
+  });
+
+  document.getElementById('chk-theory').addEventListener('change', (e) => {
+    showTheory = e.target.checked;
+    drawGraph();
+  });
+
+  document.getElementById('chk-sat').addEventListener('change', (e) => {
+    showSatLine = e.target.checked;
+    drawGraph();
+  });
+
+  // ===== 容器アニメーション描画 (共通関数) =====
+  function drawVessel(cObj, particles, v, isEthanol, isMicro, timeSec) {
+    if (!cObj) return;
+    const { ctx, w, h } = cObj;
+    ctx.clearRect(0, 0, w, h);
+
+    // シリンダー領域
+    const padX = isMicro ? 44 : 22;
+    const padTop = isMicro ? 22 : 16;
+    const padBot = isMicro ? 18 : 14;
+    const cylX = padX;
+    const cylW = w - padX * 2;
+    const cylBot = h - padBot;
+    const maxCylH = cylBot - padTop - 22; // V=100のときの高さ
+
+    // ピストン位置
+    const gasH = Math.max(24, maxCylH * (v / 100));
+    const pistonY = cylBot - gasH;
+
+    // 液体層（エタノールかつ V < 50）
+    let liqH = 0;
+    let gasCount = particles.length;
+    if (isEthanol && v < 50) {
+      const liqRatio = (50 - v) / 50; // 0 ~ 0.6
+      liqH = Math.min(gasH * 0.38, (isMicro ? 46 : 26) * (liqRatio / 0.6) + 6);
+      gasCount = Math.round(particles.length * (v / 50));
+    }
+
+    // シリンダー背景
+    ctx.fillStyle = isEthanol ? '#fffbf5' : '#f8fbff';
+    ctx.fillRect(cylX, padTop, cylW, cylBot - padTop);
+
+    // 目盛り線（右側）
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 1;
+    ctx.fillStyle = '#64748b';
+    ctx.font = isMicro ? 'bold 11px sans-serif' : '10px sans-serif';
+    ctx.textAlign = 'left';
+    [20, 50, 100].forEach(mark => {
+      const my = cylBot - maxCylH * (mark / 100);
+      ctx.beginPath();
+      ctx.moveTo(cylX + cylW, my);
+      ctx.lineTo(cylX + cylW + 5, my);
+      ctx.stroke();
+      if (isMicro) {
+        ctx.fillText(`${mark}`, cylX + cylW + 7, my + 4);
+      }
+    });
+
+    // 液体描画（エタノール）
+    if (liqH > 0) {
+      const liqTop = cylBot - liqH;
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(cylX + 2, cylBot - 1);
+      ctx.lineTo(cylX + 2, liqTop);
+      for (let x = 0; x <= cylW - 4; x += 6) {
+        const wave = Math.sin(x * 0.12 + timeSec * 4) * 1.8;
+        ctx.lineTo(cylX + 2 + x, liqTop + wave);
+      }
+      ctx.lineTo(cylX + cylW - 2, cylBot - 1);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(234, 88, 12, 0.28)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(234, 88, 12, 0.7)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // 液体中の粒子（沈んでいるイメージ）
+      const liqCount = particles.length - gasCount;
+      ctx.fillStyle = 'rgba(234, 88, 12, 0.75)';
+      for (let i = 0; i < liqCount; i++) {
+        const lx = cylX + 10 + ((i * 23 + 7) % (cylW - 20));
+        const ly = liqTop + 5 + ((i * 11) % Math.max(4, liqH - 9));
+        ctx.beginPath();
+        ctx.arc(lx, ly, isMicro ? 4 : 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 蒸発・凝縮の矢印（気液平衡）
+      const arrowX1 = cylX + cylW * 0.35;
+      const arrowX2 = cylX + cylW * 0.65;
+      const aLen = isMicro ? 20 : 12;
+      ctx.strokeStyle = '#059669';
+      ctx.fillStyle = '#059669';
+      ctx.lineWidth = 2;
+      // 上向き（蒸発）
+      ctx.beginPath();
+      ctx.moveTo(arrowX1, liqTop + 4);
+      ctx.lineTo(arrowX1, liqTop - aLen);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(arrowX1 - 4, liqTop - aLen + 5);
+      ctx.lineTo(arrowX1 + 4, liqTop - aLen + 5);
+      ctx.lineTo(arrowX1, liqTop - aLen - 2);
+      ctx.fill();
+
+      // 下向き（凝縮）
+      ctx.strokeStyle = '#ea580c';
+      ctx.fillStyle = '#ea580c';
+      ctx.beginPath();
+      ctx.moveTo(arrowX2, liqTop - aLen);
+      ctx.lineTo(arrowX2, liqTop + 4);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(arrowX2 - 4, liqTop - 1);
+      ctx.lineTo(arrowX2 + 4, liqTop - 1);
+      ctx.lineTo(arrowX2, liqTop + 6);
+      ctx.fill();
+
+      if (isMicro) {
+        ctx.font = 'bold 11px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#065f46';
+        ctx.fillText('蒸発', arrowX1, liqTop - aLen - 6);
+        ctx.fillStyle = '#c2410c';
+        ctx.fillText('凝縮', arrowX2, liqTop - aLen - 6);
+      }
+      ctx.restore();
+    }
+
+    // 気体粒子の更新と描画
+    const gasTop = pistonY + 4;
+    const gasBottom = cylBot - liqH - 4;
+    const actualGasH = Math.max(10, gasBottom - gasTop);
+    const r = isMicro ? 4.8 : 3.4;
+
+    ctx.fillStyle = isEthanol ? '#ea580c' : '#2563eb';
+    for (let i = 0; i < gasCount; i++) {
+      const p = particles[i];
+      p.nx += (p.vx * 0.008);
+      p.ny += (p.vy * 0.008) * (100 / Math.max(25, v));
+
+      if (p.nx < 0.04) { p.nx = 0.04; p.vx = Math.abs(p.vx); }
+      if (p.nx > 0.96) { p.nx = 0.96; p.vx = -Math.abs(p.vx); }
+      if (p.ny < 0.05) { p.ny = 0.05; p.vy = Math.abs(p.vy); }
+      if (p.ny > 0.95) { p.ny = 0.95; p.vy = -Math.abs(p.vy); }
+
+      const px = cylX + 5 + p.nx * (cylW - 10);
+      const py = gasTop + p.ny * actualGasH;
+
+      ctx.beginPath();
+      ctx.arc(px, py, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // ピストン棒とピストン本体
+    const rodW = isMicro ? 14 : 10;
+    ctx.fillStyle = '#cbd5e1';
+    ctx.strokeStyle = '#475569';
+    ctx.lineWidth = 1.5;
+    ctx.fillRect(cylX + cylW / 2 - rodW / 2, 0, rodW, pistonY - 12);
+    ctx.strokeRect(cylX + cylW / 2 - rodW / 2, 0, rodW, pistonY - 12);
+
+    ctx.fillStyle = '#64748b';
+    ctx.fillRect(cylX + 1, pistonY - 12, cylW - 2, 12);
+    ctx.strokeStyle = '#1e293b';
+    ctx.strokeRect(cylX + 1, pistonY - 12, cylW - 2, 12);
+
+    // シリンダー外枠（上端は開放）
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(cylX, padTop);
+    ctx.lineTo(cylX, cylBot);
+    ctx.lineTo(cylX + cylW, cylBot);
+    ctx.lineTo(cylX + cylW, padTop);
+    ctx.stroke();
+  }
+
+  // ===== ページ2: P-V グラフ描画 =====
+  function drawGraph() {
+    if (!cGraph) return;
+    const { ctx, w, h } = cGraph;
+    ctx.clearRect(0, 0, w, h);
+
+    const mL = 54, mR = 22, mT = 26, mB = 42;
+    const gw = w - mL - mR;
+    const gh = h - mT - mB;
+    if (gw <= 20 || gh <= 20) return;
+
+    const mapX = (v) => mL + (v / 110) * gw;
+    const mapY = (p) => mT + gh - (p / 5.5) * gh;
+
+    // グリッド線
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.lineWidth = 1;
+    for (let p = 1; p <= 5; p++) {
+      const y = mapY(p);
+      ctx.beginPath();
+      ctx.moveTo(mL, y);
+      ctx.lineTo(mL + gw, y);
+      ctx.stroke();
+    }
+    [20, 40, 50, 60, 80, 100].forEach(v => {
+      const x = mapX(v);
+      ctx.beginPath();
+      ctx.moveTo(x, mT);
+      ctx.lineTo(x, mT + gh);
+      ctx.stroke();
+    });
+
+    // 飽和ライン（P=2.0, V=50）
+    if (showSatLine) {
+      ctx.save();
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = '#059669';
+      ctx.lineWidth = 1.5;
+
+      const ySat = mapY(2.0);
+      ctx.beginPath();
+      ctx.moveTo(mL, ySat);
+      ctx.lineTo(mL + gw, ySat);
+      ctx.stroke();
+
+      const xSat = mapX(50);
+      ctx.beginPath();
+      ctx.moveTo(xSat, mT);
+      ctx.lineTo(xSat, mT + gh);
+      ctx.stroke();
+
+      ctx.fillStyle = '#059669';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText('飽和蒸気圧 2.0×10⁴ Pa', mL + gw - 4, ySat - 5);
+      ctx.textAlign = 'center';
+      ctx.fillText('飽和点(50 mL)', xSat, mT + 12);
+      ctx.restore();
+    }
+
+    // 座標軸
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(mL, mT - 6);
+    ctx.lineTo(mL, mT + gh);
+    ctx.lineTo(mL + gw + 6, mT + gh);
+    ctx.stroke();
+
+    // 軸ラベル・目盛り
+    ctx.fillStyle = '#334155';
+    ctx.font = 'bold 11px sans-serif';
+    ctx.textAlign = 'right';
+    for (let p = 0; p <= 5; p++) {
+      ctx.fillText(`${p}.0`, mL - 8, mapY(p) + 4);
+    }
+    ctx.textAlign = 'center';
+    [0, 20, 50, 100].forEach(v => {
+      ctx.fillText(`${v}`, mapX(v), mT + gh + 16);
+    });
+
+    ctx.font = 'bold 12px sans-serif';
+    ctx.fillStyle = '#0f172a';
+    ctx.textAlign = 'left';
+    ctx.fillText('圧力 P (×10⁴ Pa)', 8, 16);
+    ctx.textAlign = 'center';
+    ctx.fillText('体積 V (mL)   [ ← 圧縮すると右から左へ進む ]', mL + gw / 2, h - 8);
+
+    // 理論曲線（答え）
+    if (showTheory) {
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.lineWidth = 2.5;
+      if (graphMode === 'both' || graphMode === 'he') {
+        ctx.strokeStyle = 'rgba(37, 99, 235, 0.45)';
+        ctx.beginPath();
+        for (let v = 100; v >= 20; v -= 1) {
+          const x = mapX(v), y = mapY(calcHeP(v));
+          if (v === 100) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+      if (graphMode === 'both' || graphMode === 'et') {
+        ctx.strokeStyle = 'rgba(234, 88, 12, 0.45)';
+        ctx.beginPath();
+        for (let v = 100; v >= 20; v -= 1) {
+          const x = mapX(v), y = mapY(calcEtP(v));
+          if (v === 100) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // 通過した軌跡を描画（ソートして連続線に）
+    const sortedV = [...tracePoints].sort((a, b) => b - a);
+    if (sortedV.length > 1) {
+      ctx.lineWidth = 3;
+      if (graphMode === 'both' || graphMode === 'he') {
+        ctx.strokeStyle = '#2563eb';
+        ctx.beginPath();
+        sortedV.forEach((v, idx) => {
+          const x = mapX(v), y = mapY(calcHeP(v));
+          if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      }
+      if (graphMode === 'both' || graphMode === 'et') {
+        ctx.strokeStyle = '#ea580c';
+        ctx.beginPath();
+        sortedV.forEach((v, idx) => {
+          const x = mapX(v), y = mapY(calcEtP(v));
+          if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      }
+    }
+
+    // 現在点マーカー
+    if (graphMode === 'both' || graphMode === 'he') {
+      const x = mapX(simV), y = mapY(calcHeP(simV));
+      ctx.fillStyle = 'rgba(37, 99, 235, 0.2)';
+      ctx.beginPath(); ctx.arc(x, y, 10, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#2563eb';
+      ctx.beginPath(); ctx.arc(x, y, 5.5, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke();
+    }
+
+    if (graphMode === 'both' || graphMode === 'et') {
+      const x = mapX(simV), y = mapY(calcEtP(simV));
+      ctx.fillStyle = 'rgba(234, 88, 12, 0.2)';
+      ctx.beginPath(); ctx.arc(x, y, 10, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ea580c';
+      ctx.beginPath(); ctx.arc(x, y, 5.5, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke();
+    }
+
+    // 凡例
+    ctx.font = 'bold 11.5px sans-serif';
+    ctx.textAlign = 'left';
+    if (graphMode === 'both' || graphMode === 'he') {
+      ctx.fillStyle = '#2563eb';
+      ctx.fillText('● ヘリウム (He)', mL + 10, mT + 14);
+    }
+    if (graphMode === 'both' || graphMode === 'et') {
+      ctx.fillStyle = '#ea580c';
+      ctx.fillText('● エタノール (C₂H₅OH)', mL + 10, mT + 30);
+    }
+  }
+
+  // ===== ページ3: 分子視点タブ制御 =====
+  const microTabs = document.querySelectorAll('#micro-tabs .state-tab');
+  const microTitle = document.getElementById('micro-title');
+  const mmCount = document.getElementById('mm-count');
+  const mmDensity = document.getElementById('mm-density');
+  const mmPressure = document.getElementById('mm-pressure');
+  const mmDensityCard = document.getElementById('mm-density-card');
+  const mmPressureCard = document.getElementById('mm-pressure-card');
+  const compRows = document.querySelectorAll('#comp-table tbody tr');
+
+  function updateMicroUI(v) {
+    microV = v;
+    microTabs.forEach(t => t.classList.toggle('active', Number(t.dataset.mvol) === v));
+    compRows.forEach(r => r.classList.toggle('active-row', Number(r.dataset.rowvol) === v));
+
+    if (v === 100) {
+      microTitle.textContent = '🔍 エタノール容器の拡大図（V = 100 mL：不飽和・すべて気体）';
+      mmCount.textContent = '100%';
+      mmDensity.textContent = '1.0倍';
+      mmPressure.textContent = '1.0×10⁴ Pa';
+      mmDensityCard.classList.remove('highlight');
+      mmPressureCard.classList.remove('highlight');
+    } else if (v === 50) {
+      microTitle.textContent = '🔍 エタノール容器の拡大図（V = 50 mL：ちょうど飽和！）';
+      mmCount.textContent = '100%';
+      mmDensity.textContent = '2.0倍';
+      mmPressure.textContent = '2.0×10⁴ Pa';
+      mmDensityCard.classList.add('highlight');
+      mmPressureCard.classList.add('highlight');
+    } else if (v === 40) {
+      microTitle.textContent = '🔍 エタノール容器の拡大図（V = 40 mL：余分な気体が液体に凝縮）';
+      mmCount.textContent = '80% (液体20%)';
+      mmDensity.textContent = '2.0倍で一定！';
+      mmPressure.textContent = '2.0×10⁴ Pa 一定';
+      mmDensityCard.classList.add('highlight');
+      mmPressureCard.classList.add('highlight');
+    } else {
+      microTitle.textContent = '🔍 エタノール容器の拡大図（V = 20 mL：気液平衡・60%が液体）';
+      mmCount.textContent = '40% (液体60%)';
+      mmDensity.textContent = '2.0倍で一定！';
+      mmPressure.textContent = '2.0×10⁴ Pa 一定';
+      mmDensityCard.classList.add('highlight');
+      mmPressureCard.classList.add('highlight');
+    }
+  }
+
+  microTabs.forEach(tab => {
+    tab.addEventListener('click', () => updateMicroUI(Number(tab.dataset.mvol)));
+  });
+
+  // ===== ページ4: ステップ解説制御 =====
+  function updateStepsUI() {
+    for (let i = 1; i <= 3; i++) {
+      document.getElementById(`step-${i}`).classList.toggle('hidden-step', i > visibleSteps);
+    }
+  }
+  document.getElementById('btn-step-next').addEventListener('click', () => {
+    if (visibleSteps < 3) visibleSteps++;
+    updateStepsUI();
+  });
+  document.getElementById('btn-step-all').addEventListener('click', () => {
+    visibleSteps = 3;
+    updateStepsUI();
+  });
+  document.getElementById('btn-step-hide').addEventListener('click', () => {
+    visibleSteps = 1;
+    updateStepsUI();
+  });
+
+  // ===== ページ4: 6択グラフクイズ =====
+  const quizChoicesData = [
+    {
+      num: '①',
+      id: 1,
+      path: 'M 26 14 Q 36 62 112 72', // 反比例曲線 (28正解)
+      reasonHe: '正解！ヘリウムは液化しないため、ボイルの法則に従い反比例曲線になります。',
+      reasonEt: '不正解。エタノールは V = 50 mL で飽和蒸気圧に達するため、それ以上圧力は上がりません。'
+    },
+    {
+      num: '②',
+      id: 2,
+      path: 'M 26 20 L 112 72', // 右下がり直線
+      reasonHe: '不正解。反比例（PV = 一定）は直線ではなく、下に凸の曲線になります。',
+      reasonEt: '不正解。エタノールは途中で飽和して圧力が一定になります。'
+    },
+    {
+      num: '③',
+      id: 3,
+      path: 'M 26 42 L 62 42 Q 78 62 112 72', // 左水平＋右反比例 (29正解)
+      reasonHe: '不正解。これは途中で液化するエタノールのグラフです。ヘリウムは液化しません。',
+      reasonEt: '正解！100→50 mL は反比例で上昇し、50→20 mL（左側）は飽和蒸気圧 2.0×10⁴ Pa で一定になります！'
+    },
+    {
+      num: '④',
+      id: 4,
+      path: 'M 26 14 Q 38 56 66 64 L 112 64', // 左反比例＋右水平（よくある誤答）
+      reasonHe: '不正解。ヘリウムは常に反比例曲線になります。',
+      reasonEt: 'おしい！横軸 V の向きに注意！圧縮して体積が小さくなる「左側」で圧力が一定になります。'
+    },
+    {
+      num: '⑤',
+      id: 5,
+      path: 'M 26 42 L 62 42 L 112 72', // 左水平＋右直線
+      reasonHe: '不正解。ヘリウムは常に反比例曲線になります。',
+      reasonEt: 'おしい！50→100 mL の不飽和領域は直線ではなく、ボイルの法則による反比例の曲線（下に凸）です。'
+    },
+    {
+      num: '⑥',
+      id: 6,
+      path: 'M 26 46 L 112 46', // ずっと水平
+      reasonHe: '不正解。圧縮すれば圧力は上がります。',
+      reasonEt: '不正解。初期状態（100 mL, 1.0×10⁴ Pa）は不飽和なので、50 mL までは圧力が上がります。'
+    }
+  ];
+
+  const quizGrid = document.getElementById('quiz-grid');
+  const quizFeedback = document.getElementById('quiz-feedback');
+  const qmodeHe = document.getElementById('qmode-he');
+  const qmodeEt = document.getElementById('qmode-et');
+
+  function renderQuizCards() {
+    quizGrid.innerHTML = '';
+    quizChoicesData.forEach(item => {
+      const card = document.createElement('div');
+      card.className = 'graph-choice';
+      card.dataset.id = item.id;
+      card.innerHTML = `
+        <div class="choice-head">
+          <span class="choice-num">${item.num}</span>
+          <span class="choice-badge" id="badge-${item.id}"></span>
+        </div>
+        <div class="choice-svg-wrap">
+          <svg viewBox="0 0 130 92" style="width:100%; height:100%;">
+            <line x1="20" y1="8" x2="20" y2="80" stroke="#334155" stroke-width="1.8"/>
+            <line x1="20" y1="80" x2="120" y2="80" stroke="#334155" stroke-width="1.8"/>
+            <text x="8" y="16" font-size="11" font-weight="800" fill="#334155">P</text>
+            <text x="114" y="90" font-size="11" font-weight="800" fill="#334155">V</text>
+            <text x="10" y="90" font-size="10" font-weight="700" fill="#64748b">O</text>
+            <path d="${item.path}" fill="none" stroke="#0f172a" stroke-width="2.6" stroke-linecap="round"/>
+          </svg>
+        </div>
+      `;
+      card.addEventListener('click', () => handleChoiceClick(item));
+      quizGrid.appendChild(card);
+    });
+  }
+
+  function clearQuizVisuals() {
+    document.querySelectorAll('.graph-choice').forEach(el => {
+      el.classList.remove('correct-he', 'correct-et', 'correct-both', 'wrong');
+    });
+    document.querySelectorAll('.choice-badge').forEach(b => {
+      b.classList.remove('show');
+      b.textContent = '';
+    });
+  }
+
+  function handleChoiceClick(item) {
+    clearQuizVisuals();
+    const card = quizGrid.querySelector(`[data-id="${item.id}"]`);
+    const badge = document.getElementById(`badge-${item.id}`);
+
+    if (quizMode === 'he') {
+      if (item.id === 1) {
+        card.classList.add('correct-he');
+        badge.textContent = '28 正解！';
+        badge.style.background = '#2563eb';
+        badge.style.color = '#fff';
+        badge.classList.add('show');
+        quizFeedback.className = 'quiz-feedback ok';
+        quizFeedback.textContent = `【解答番号28：${item.num}】${item.reasonHe}`;
+      } else {
+        card.classList.add('wrong');
+        badge.textContent = 'ちがうよ';
+        badge.style.background = '#dc2626';
+        badge.style.color = '#fff';
+        badge.classList.add('show');
+        quizFeedback.className = 'quiz-feedback ng';
+        quizFeedback.textContent = `【解答番号28：${item.num}】${item.reasonHe}`;
+      }
+    } else if (quizMode === 'et') {
+      if (item.id === 3) {
+        card.classList.add('correct-et');
+        badge.textContent = '29 正解！';
+        badge.style.background = '#ea580c';
+        badge.style.color = '#fff';
+        badge.classList.add('show');
+        quizFeedback.className = 'quiz-feedback ok';
+        quizFeedback.textContent = `【解答番号29：${item.num}】${item.reasonEt}`;
+      } else {
+        card.classList.add('wrong');
+        badge.textContent = 'ちがうよ';
+        badge.style.background = '#dc2626';
+        badge.style.color = '#fff';
+        badge.classList.add('show');
+        quizFeedback.className = 'quiz-feedback ng';
+        quizFeedback.textContent = `【解答番号29：${item.num}】${item.reasonEt}`;
+      }
+    }
+  }
+
+  qmodeHe.addEventListener('click', () => {
+    quizMode = 'he';
+    qmodeHe.className = 'quiz-mode-btn active-he';
+    qmodeEt.className = 'quiz-mode-btn';
+    clearQuizVisuals();
+    quizFeedback.className = 'quiz-feedback';
+    quizFeedback.textContent = '解答番号28（ヘリウム）のグラフを選んでクリックしてください。';
+  });
+
+  qmodeEt.addEventListener('click', () => {
+    quizMode = 'et';
+    qmodeHe.className = 'quiz-mode-btn';
+    qmodeEt.className = 'quiz-mode-btn active-et';
+    clearQuizVisuals();
+    quizFeedback.className = 'quiz-feedback';
+    quizFeedback.textContent = '解答番号29（エタノール）のグラフを選んでクリックしてください。';
+  });
+
+  document.getElementById('qmode-all').addEventListener('click', () => {
+    clearQuizVisuals();
+    const c1 = quizGrid.querySelector('[data-id="1"]');
+    const b1 = document.getElementById('badge-1');
+    c1.classList.add('correct-he');
+    b1.textContent = '28 (He) 正解';
+    b1.style.background = '#2563eb';
+    b1.style.color = '#fff';
+    b1.classList.add('show');
+
+    const c3 = quizGrid.querySelector('[data-id="3"]');
+    const b3 = document.getElementById('badge-3');
+    c3.classList.add('correct-et');
+    b3.textContent = '29 (エタノール) 正解';
+    b3.style.background = '#ea580c';
+    b3.style.color = '#fff';
+    b3.classList.add('show');
+
+    quizFeedback.className = 'quiz-feedback ok';
+    quizFeedback.textContent = '正解まとめ：解答番号28（ヘリウム）＝ ①、解答番号29（エタノール）＝ ③ です！';
+  });
+
+  document.getElementById('qmode-reset').addEventListener('click', () => {
+    clearQuizVisuals();
+    quizFeedback.className = 'quiz-feedback';
+    quizFeedback.textContent = '上のモードを選んで、正しいと思うグラフ（①〜⑥）をクリックしてください。';
+  });
+
+  // ===== メインアニメーションループ =====
+  let lastAutoTime = 0;
+  function animate(timestamp) {
+    const timeSec = timestamp / 1000;
+
+    if (currentPage === 2) {
+      if (isPlaying && timestamp - lastAutoTime > 55) {
+        lastAutoTime = timestamp;
+        if (simV > 20) {
+          simV -= 1;
+          updateSimUI();
+        } else {
+          stopAutoPlay();
+        }
+      }
+      drawVessel(cHe, heParticles, simV, false, false, timeSec);
+      drawVessel(cEt, etParticles, simV, true, false, timeSec);
+    } else if (currentPage === 3) {
+      drawVessel(cMicro, microParticles, microV, true, true, timeSec);
+    }
+
+    requestAnimationFrame(animate);
+  }
+
+  // ===== 初期化 =====
+  window.onload = function() {
+    renderQuizCards();
+    resizeAllCanvases();
+    updateSimUI();
+    updateMicroUI(100);
+    updateStepsUI();
+    requestAnimationFrame(animate);
+  };
+})();
+</script>
+</body>
+</html>
