@@ -73,7 +73,7 @@
       left: 0;
       right: 0;
       height: 4px;
-      background: linear-gradient(90deg, #4f46e5, #2563eb, #059669, #d97706, #ea580c);
+      background: linear-gradient(90deg, #4f46e5, #2563eb, #059669, #d97706, #ea580c, #7c3aed);
     }
 
     .header-inner {
@@ -1058,7 +1058,7 @@
         </div>
         <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0;">
           ※ 利用可能な <code>theme</code>：<code>indigo</code> / <code>blue</code> / <code>amber</code> / <code>emerald</code> / <code>orange</code> / <code>rose</code> / <code>purple</code><br>
-          ※ 利用可能な <code>iconType</code>：<code>partition</code> / <code>gasCompare</code> / <code>mixture</code> / <code>crystal</code> / <code>calorimeter</code> / <code>default</code>
+          ※ 利用可能な <code>iconType</code>：<code>partition</code> / <code>gasCompare</code> / <code>mixture</code> / <code>crystal</code> / <code>calorimeter</code> / <code>kipp</code> / <code>default</code>
         </p>
       </div>
       <div class="modal-footer">
@@ -1135,6 +1135,18 @@
         iconType: "calorimeter",
         description: "発泡ポリスチレン断熱容器での溶解実験を再現。手動定規で「0秒への外挿」を体験し、よくある計算ミスのワナ検証とアルカリ金属Mの特定まで学べます。",
         tags: ["グラフ外挿定規", "ワナ検証", "金属M特定"]
+      },
+      {
+        file: "exercises-p5-13.html",
+        round: "第5回",
+        problem: "第3問 問2",
+        answerNums: "解答番号 13",
+        title: "キップの装置（硫化水素の発生）",
+        category: "気体の発生と実験装置",
+        theme: "purple",
+        iconType: "kipp",
+        description: "硫化鉄(Ⅱ)と希硫酸によるH₂S発生の仕組みを再現。正しい試薬のセット手順アニメ、FeS配置別の挙動比較、コック開閉に伴う圧力・液面変化と固液分離をリアルタイムに体験できます。",
+        tags: ["固液分離", "セット手順アニメ", "圧力・液面連動"]
       }
 
       /* --- 新しい教材を追加する際のテンプレート（カンマを忘れずに追記） ---
@@ -1147,7 +1159,7 @@
         title: "新しいシミュレーターのタイトル",
         category: "化学平衡",
         theme: "purple",          // indigo, blue, amber, emerald, orange, rose, purple
-        iconType: "default",      // partition, gasCompare, mixture, crystal, calorimeter, default
+        iconType: "default",      // partition, gasCompare, mixture, crystal, calorimeter, kipp, default
         description: "ここに教材の概要を2〜3行で記載します。",
         tags: ["タグ1", "タグ2", "タグ3"]
       }
@@ -1222,6 +1234,16 @@
             <path d="M10 9.6l9 2.9"></path>
             <circle cx="5" cy="8" r="1.8" fill="currentColor"></circle>
             <path d="M18 4v4m0 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"></path>
+          </svg>`,
+        // キップの装置（3段球＋コック付き誘導管）
+        kipp: `
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="10.5" cy="5.5" r="2.8"></circle>
+            <circle cx="10.5" cy="12" r="3.1"></circle>
+            <path d="M7.3 18.2a3.2 3.2 0 0 1 6.4 0V20a1 1 0 0 1-1 1H8.3a1 1 0 0 1-1-1v-1.8z"></path>
+            <line x1="10.5" y1="8.3" x2="10.5" y2="18.8"></line>
+            <line x1="13.6" y1="12" x2="21" y2="12"></line>
+            <line x1="17.5" y1="9.6" x2="17.5" y2="14.4" stroke-width="2.2"></line>
           </svg>`,
         // デフォルト（フラスコ）
         default: `
