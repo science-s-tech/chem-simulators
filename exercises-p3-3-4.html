@@ -1,0 +1,1931 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第3回 第1問 問3（解答番号 3・4）仕切り板付き容器と飽和蒸気圧</title>
+<style>
+  /* ===== リセット＆1画面完全固定レイアウト (1366x768) ===== */
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  :root {
+    --bg-main: #f1f5f9;
+    --bg-card: #ffffff;
+    --border: #cbd5e1;
+    --border-light: #e2e8f0;
+    --text-main: #0f172a;
+    --text-sub: #334155;
+    --text-muted: #64748b;
+
+    /* エタノール（オレンジ系） */
+    --eth: #ea580c;
+    --eth-dark: #c2410c;
+    --eth-light: #fff7ed;
+    --eth-border: #fdba74;
+
+    /* 水（ブルー系） */
+    --wat: #0284c7;
+    --wat-dark: #0369a1;
+    --wat-light: #f0f9ff;
+    --wat-border: #7dd3fc;
+
+    /* 仕切り板・強調 */
+    --wall: #1e293b;
+    --accent: #4f46e5;
+    --accent-light: #eef2ff;
+    --accent-border: #c7d2fe;
+
+    --ok: #059669;
+    --ok-light: #ecfdf5;
+    --ok-border: #6ee7b7;
+
+    --ng: #dc2626;
+    --ng-light: #fef2f2;
+    --ng-border: #fca5a5;
+  }
+
+  html, body {
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background-color: var(--bg-main);
+    color: var(--text-main);
+    font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+
+  .app-shell {
+    display: flex;
+    flex-direction: column;
+    width: 100vw;
+    height: 100vh;
+    max-width: 1366px;
+    margin: 0 auto;
+    overflow: hidden;
+    background: var(--bg-main);
+  }
+
+  /* ===== 共通ヘッダー (50px) ===== */
+  .app-header {
+    height: 50px;
+    flex-shrink: 0;
+    background: #ffffff;
+    border-bottom: 1.5px solid var(--border);
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    z-index: 10;
+  }
+
+  .header-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 900;
+    font-size: 14.5px;
+    color: var(--text-main);
+    white-space: nowrap;
+  }
+
+  .title-badge {
+    background: var(--wall);
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 6px;
+  }
+
+  .nav-tabs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .nav-tab {
+    border: 1.5px solid var(--border);
+    background: #f8fafc;
+    color: var(--text-sub);
+    font-size: 12px;
+    font-weight: 800;
+    padding: 5px 11px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .nav-tab:hover {
+    background: #e2e8f0;
+    color: var(--text-main);
+  }
+
+  .nav-tab.active {
+    background: var(--accent);
+    color: #ffffff;
+    border-color: var(--accent);
+    box-shadow: 0 2px 5px rgba(79, 70, 229, 0.25);
+  }
+
+  /* ===== メインエリア (残り約 676px) ===== */
+  .app-main {
+    flex: 1;
+    min-height: 0;
+    padding: 9px 12px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .page {
+    display: none;
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .page.active {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  /* ===== 共通フッター (42px) ===== */
+  .app-footer {
+    height: 42px;
+    flex-shrink: 0;
+    background: #ffffff;
+    border-top: 1.5px solid var(--border);
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 10;
+  }
+
+  .footer-hint {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    font-weight: 700;
+  }
+
+  .page-indicator {
+    font-size: 12.5px;
+    font-weight: 900;
+    color: var(--text-main);
+    background: #f1f5f9;
+    border: 1px solid var(--border);
+    padding: 2px 12px;
+    border-radius: 999px;
+  }
+
+  .footer-btns {
+    display: flex;
+    gap: 8px;
+  }
+
+  .f-btn {
+    border: 1.5px solid var(--border);
+    background: #ffffff;
+    color: var(--text-main);
+    font-size: 12px;
+    font-weight: 800;
+    padding: 4px 13px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .f-btn:hover:not(:disabled) {
+    background: #f1f5f9;
+    border-color: #94a3b8;
+  }
+
+  .f-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .f-btn.primary {
+    background: var(--accent);
+    color: #ffffff;
+    border-color: var(--accent);
+  }
+
+  .f-btn.primary:hover:not(:disabled) {
+    background: #4338ca;
+  }
+
+  /* ===== 共通カード＆ユーティリティ ===== */
+  .card {
+    background: var(--bg-card);
+    border: 1.5px solid var(--border);
+    border-radius: 11px;
+    padding: 10px 13px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .card-title {
+    font-size: 13.5px;
+    font-weight: 900;
+    color: var(--text-main);
+    margin-bottom: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .split-row {
+    display: flex;
+    gap: 10px;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .pill {
+    display: inline-block;
+    padding: 1px 7px;
+    border-radius: 6px;
+    font-weight: 800;
+    font-size: 12px;
+  }
+  .pill-eth { background: var(--eth-light); color: var(--eth-dark); border: 1px solid var(--eth-border); }
+  .pill-wat { background: var(--wat-light); color: var(--wat-dark); border: 1px solid var(--wat-border); }
+  .pill-wall { background: #e2e8f0; color: var(--wall); border: 1px solid #94a3b8; }
+  .pill-ok { background: var(--ok-light); color: var(--ok); border: 1px solid var(--ok-border); }
+  .pill-ng { background: var(--ng-light); color: var(--ng); border: 1px solid var(--ng-border); }
+  .pill-acc { background: var(--accent-light); color: var(--accent); border: 1px solid var(--accent-border); }
+
+  /* ===== Page 1: 問題と実験装置のしくみ ===== */
+  .p1-left { width: 45%; display: flex; flex-direction: column; gap: 9px; min-height: 0; }
+  .p1-right { width: 55%; display: flex; flex-direction: column; gap: 9px; min-height: 0; }
+
+  .cond-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+    margin-top: 4px;
+  }
+
+  .cond-box {
+    border-radius: 8px;
+    padding: 7px 9px;
+    font-size: 12px;
+    line-height: 1.45;
+    border: 1.5px solid var(--border-light);
+  }
+
+  .q-preview-box {
+    background: #f8fafc;
+    border: 1.5px solid var(--border-light);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+
+  .rule-list {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+    flex-shrink: 0;
+  }
+
+  .rule-item {
+    background: #f8fafc;
+    border: 1.5px solid var(--border-light);
+    border-radius: 8px;
+    padding: 7px 9px;
+    font-size: 11.5px;
+    line-height: 1.4;
+  }
+
+  .rule-num {
+    font-weight: 900;
+    color: var(--accent);
+    font-size: 12px;
+    margin-bottom: 2px;
+  }
+
+  .p1-bottom-row {
+    display: flex;
+    gap: 10px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  /* ===== Page 2: 圧縮シミュレーター ===== */
+  .p2-left { width: 55%; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+  .p2-right { width: 45%; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+
+  .canvas-wrap {
+    flex: 1;
+    min-height: 0;
+    position: relative;
+    width: 100%;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #f8fafc;
+    border: 1px solid var(--border-light);
+  }
+
+  .canvas-wrap canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .monitor-grid {
+    display: grid;
+    grid-template-columns: 0.95fr 1.05fr 1.05fr;
+    gap: 7px;
+    flex-shrink: 0;
+  }
+
+  .mon-card {
+    background: #ffffff;
+    border: 1.5px solid var(--border);
+    border-radius: 9px;
+    padding: 6px 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .mon-card.eth { border-color: var(--eth-border); background: var(--eth-light); }
+  .mon-card.wat { border-color: var(--wat-border); background: var(--wat-light); }
+
+  .mon-head {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--text-muted);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .mon-val {
+    font-size: 15px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mon-sub {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-sub);
+  }
+
+  .ctrl-card {
+    background: #ffffff;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .v-slider {
+    width: 100%;
+    height: 8px;
+    -webkit-appearance: none;
+    appearance: none;
+    background: linear-gradient(90deg, #fdba74 0%, #fdba74 7.4%, #cbd5e1 7.4%, #cbd5e1 16.7%, #7dd3fc 16.7%, #7dd3fc 50%, #e2e8f0 50%, #e2e8f0 100%);
+    border-radius: 999px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  .v-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 19px;
+    height: 19px;
+    border-radius: 50%;
+    background: var(--wall);
+    border: 3px solid #ffffff;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+    cursor: pointer;
+  }
+
+  .ctrl-btn-row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .c-btn {
+    border: 1.5px solid var(--border);
+    background: #f8fafc;
+    color: var(--text-main);
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 5px 10px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .c-btn:hover { background: #e2e8f0; }
+  .c-btn.play { background: var(--ok); color: #fff; border-color: var(--ok); }
+  .c-btn.play:hover { background: #047857; }
+  .c-btn.pause { background: var(--eth); color: #fff; border-color: var(--eth); }
+
+  .jump-grid {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 4px;
+  }
+
+  .j-btn {
+    border: 1.5px solid var(--border);
+    background: #f8fafc;
+    color: var(--text-main);
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 4px 2px;
+    border-radius: 6px;
+    cursor: pointer;
+    text-align: center;
+    line-height: 1.25;
+    transition: all 0.15s;
+  }
+
+  .j-btn:hover { background: #e2e8f0; }
+  .j-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .j-btn.q-point { border-color: var(--ng-border); background: var(--ng-light); color: var(--ng); }
+  .j-btn.q-point.active { background: var(--ng); color: #fff; border-color: var(--ng); }
+
+  .live-explain {
+    height: 122px;
+    flex-shrink: 0;
+    background: #ffffff;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .toggle-label {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--text-sub);
+    cursor: pointer;
+  }
+
+  /* ===== Page 3: 状態変化まとめ＆問bの決め手 ===== */
+  .sub-tab-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .sub-tab-btn {
+    border: 2px solid var(--border);
+    background: #ffffff;
+    color: var(--text-sub);
+    font-size: 13.5px;
+    font-weight: 900;
+    padding: 8px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .sub-tab-btn.active {
+    background: var(--wall);
+    color: #ffffff;
+    border-color: var(--wall);
+    box-shadow: 0 2px 6px rgba(30, 41, 59, 0.25);
+  }
+
+  .sub-view {
+    display: none;
+    flex: 1;
+    min-height: 0;
+    gap: 10px;
+  }
+
+  .sub-view.active {
+    display: flex;
+  }
+
+  .stage-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .stage-item {
+    border: 1.5px solid var(--border);
+    background: #f8fafc;
+    border-radius: 8px;
+    padding: 7px 10px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12.5px;
+    font-weight: 800;
+    transition: all 0.15s;
+  }
+
+  .stage-item:hover { background: #e2e8f0; }
+  .stage-item.active {
+    background: var(--accent-light);
+    border-color: var(--accent);
+    color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+
+  .comp-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    margin-top: 6px;
+  }
+
+  .comp-table th, .comp-table td {
+    border: 1px solid var(--border);
+    padding: 6px 8px;
+    text-align: center;
+  }
+
+  .comp-table th {
+    background: #f1f5f9;
+    font-weight: 800;
+  }
+
+  .step-pill-bar {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .sb-step-btn {
+    flex: 1;
+    border: 1.5px solid var(--border);
+    background: #f8fafc;
+    color: var(--text-sub);
+    font-size: 12.5px;
+    font-weight: 800;
+    padding: 7px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .sb-step-btn.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  /* ===== Page 4: 解法ステップ＆確認クイズ ===== */
+  .p4-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    min-height: 0;
+  }
+
+  .quiz-grid-7 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+
+  .quiz-grid-6 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+
+  .q-opt-btn {
+    border: 2px solid var(--border);
+    background: #f8fafc;
+    color: var(--text-main);
+    font-size: 13.5px;
+    font-weight: 900;
+    padding: 8px 4px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .q-opt-btn:hover { border-color: var(--accent); background: var(--accent-light); }
+  .q-opt-btn.correct { background: var(--ok-light); border-color: var(--ok); color: var(--ok); }
+  .q-opt-btn.wrong { background: var(--ng-light); border-color: var(--ng); color: var(--ng); }
+
+  .feedback-box {
+    min-height: 64px;
+    background: #f8fafc;
+    border: 1.5px solid var(--border);
+    border-radius: 9px;
+    padding: 8px 11px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text-sub);
+    line-height: 1.45;
+    display: flex;
+    align-items: center;
+  }
+
+  .feedback-box.ok { background: var(--ok-light); border-color: var(--ok); color: #065f46; }
+  .feedback-box.ng { background: var(--ng-light); border-color: var(--ng); color: #991b1b; }
+
+  .step-box {
+    background: #f8fafc;
+    border: 1.5px solid var(--border-light);
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-size: 12.5px;
+    line-height: 1.45;
+    transition: all 0.2s;
+  }
+
+  .step-box.hidden {
+    opacity: 0.12;
+    filter: blur(4px);
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- ===== 共通ヘッダー (50px) ===== -->
+  <header class="app-header">
+    <div class="header-title">
+      <span class="title-badge">第3回 第1問 問3（解答番号 3・4）</span>
+      <span>仕切り板付き容器と飽和蒸気圧</span>
+    </div>
+    <nav class="nav-tabs" aria-label="ページ切替">
+      <button class="nav-tab active" data-page="1">1. 問題と装置のしくみ</button>
+      <button class="nav-tab" data-page="2">2. 圧縮シミュレーター</button>
+      <button class="nav-tab" data-page="3">3. 状態変化＆問bの決め手</button>
+      <button class="nav-tab" data-page="4">4. 解法ステップ＆クイズ</button>
+    </nav>
+  </header>
+
+  <!-- ===== メインコンテンツ ===== -->
+  <main class="app-main">
+
+    <!-- ==================== Page 1: 問題と実験装置のしくみ ==================== -->
+    <section id="page-1" class="page active">
+      <div class="split-row">
+        <!-- 左カラム：問題条件と2つの問い -->
+        <div class="p1-left">
+          <div class="card" style="flex: 1.15;">
+            <div class="card-title">📋 問題設定の要点整理</div>
+            <div style="font-size:12.5px; line-height:1.5; color:var(--text-sub);">
+              自由に動く<strong>仕切り板</strong>で2つの部屋（A室・B室）に仕切られたピストン付き容器を、<strong>温度一定</strong>で合計体積 <strong>12.0 L → 0 L</strong> までゆっくり押し込む。
+            </div>
+            <div class="cond-grid">
+              <div class="cond-box" style="background:var(--eth-light); border-color:var(--eth-border);">
+                <div style="font-weight:900; color:var(--eth-dark); margin-bottom:2px;">🟠 A室（エタノールのみ）</div>
+                <div>・物質量：<strong>0.028 mol</strong></div>
+                <div>・飽和蒸気圧：<strong>9.0 × 10⁴ Pa</strong></div>
+              </div>
+              <div class="cond-box" style="background:var(--wat-light); border-color:var(--wat-border);">
+                <div style="font-weight:900; color:var(--wat-dark); margin-bottom:2px;">🔵 B室（水のみ）</div>
+                <div>・物質量：<strong>少量の水（未知）</strong></div>
+                <div>・飽和蒸気圧：<strong>4.0 × 10⁴ Pa</strong></div>
+              </div>
+            </div>
+            <div style="margin-top:7px; background:#f8fafc; border:1px solid var(--border-light); border-radius:8px; padding:7px 9px; font-size:12px; line-height:1.45;">
+              <div><strong>【初期状態（点a）】</strong>圧力 <strong>2.0 × 10⁴ Pa</strong>、合計体積 <strong>12 L</strong>（両室とも液体なし）。</div>
+              <div><strong>【条件】</strong>液体の体積は無視できる。固体にはならない。</div>
+            </div>
+          </div>
+
+          <div class="card" style="flex: 0.95; gap: 7px;">
+            <div class="card-title">🎯 この問題で答える2つの問い</div>
+            <div class="q-preview-box">
+              <span class="pill pill-acc">問a（解答番号 3）</span>
+              <div style="margin-top:3px; font-weight:700;">図2のグラフ中の点 <strong>ア〜ウ</strong> のうち、<strong>A室内に液体のエタノールが存在する</strong>のはどれか？</div>
+            </div>
+            <div class="q-preview-box">
+              <span class="pill pill-wat">問b（解答番号 4）</span>
+              <div style="margin-top:3px; font-weight:700;">B室に入れた<strong>水は何 g</strong> か？（水のモル質量は 18 g/mol）</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右カラム：装置図解＋重要ルール＋ミニグラフ -->
+        <div class="p1-right">
+          <div class="card" style="flex: 0.95;">
+            <div class="card-title">🧪 実験装置のしくみ（初期状態：2.0×10⁴ Pa, 合計 12 L）</div>
+            <div style="flex:1; display:flex; align-items:center; justify-content:center; min-height:0;">
+              <svg viewBox="0 0 620 145" style="width:100%; height:100%;">
+                <!-- シリンダー本体 -->
+                <rect x="20" y="24" width="520" height="84" fill="#ffffff"/>
+                <!-- A室 (0~4L) -->
+                <rect x="22" y="26" width="150" height="80" fill="#fff7ed"/>
+                <text x="97" y="56" text-anchor="middle" font-size="15" font-weight="900" fill="#c2410c">A室（エタノール）</text>
+                <text x="97" y="76" text-anchor="middle" font-size="12" font-weight="700" fill="#ea580c">0.028 mol / 気体のみ</text>
+                <text x="97" y="94" text-anchor="middle" font-size="11.5" font-weight="800" fill="#9a3412">圧力 P_A = 2.0×10⁴ Pa</text>
+                <!-- 仕切り板 -->
+                <rect x="172" y="26" width="14" height="80" fill="#1e293b"/>
+                <text x="179" y="16" text-anchor="middle" font-size="12" font-weight="900" fill="#1e293b">自由に動く仕切り板</text>
+                <!-- B室 (4~12L) -->
+                <rect x="186" y="26" width="290" height="80" fill="#f0f9ff"/>
+                <text x="331" y="56" text-anchor="middle" font-size="15" font-weight="900" fill="#0369a1">B室（水蒸気）</text>
+                <text x="331" y="76" text-anchor="middle" font-size="12" font-weight="700" fill="#0284c7">少量の水 / 気体のみ</text>
+                <text x="331" y="94" text-anchor="middle" font-size="11.5" font-weight="800" fill="#075985">圧力 P_B = 2.0×10⁴ Pa</text>
+                <!-- ピストン -->
+                <rect x="476" y="26" width="16" height="80" fill="#64748b" stroke="#1e293b" stroke-width="1.5"/>
+                <rect x="492" y="59" width="105" height="14" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/>
+                <text x="545" y="48" text-anchor="middle" font-size="12" font-weight="900" fill="#334155">ピストン</text>
+                <text x="545" y="92" text-anchor="middle" font-size="11.5" font-weight="800" fill="#dc2626">← 押し込む</text>
+                <!-- シリンダー外枠 -->
+                <path d="M 540 24 L 20 24 L 20 108 L 540 108" fill="none" stroke="#0f172a" stroke-width="3.5"/>
+                <!-- 下部寸法 -->
+                <line x1="22" y1="122" x2="476" y2="122" stroke="#334155" stroke-width="1.5"/>
+                <text x="249" y="138" text-anchor="middle" font-size="12.5" font-weight="900" fill="#0f172a">合計の気体体積 V = 12.0 L（点a）</text>
+              </svg>
+            </div>
+          </div>
+
+          <div class="rule-list">
+            <div class="rule-item">
+              <div class="rule-num">ルール① 常に P_A = P_B</div>
+              仕切り板が自由に動くため、左右の圧力は常に等しく保たれる。
+            </div>
+            <div class="rule-item">
+              <div class="rule-num">ルール② 飽和で圧力一定</div>
+              飽和蒸気圧に達すると凝縮が始まり、気液平衡の間は圧力が一定になる。
+            </div>
+            <div class="rule-item">
+              <div class="rule-num">ルール③ 液体体積は無視</div>
+              すべて液体になると、その部屋の気体体積は <strong>0 L</strong> になる。
+            </div>
+          </div>
+
+          <div class="card" style="flex: 1; flex-direction: row; gap: 12px; align-items: center;">
+            <div style="width: 56%; height: 100%; display: flex; flex-direction: column;">
+              <div class="card-title" style="font-size:12.5px; margin-bottom:3px;">📈 問題で与えられる P-V グラフ</div>
+              <div class="canvas-wrap" style="background:#fff;">
+                <canvas id="canvas-p1-mini"></canvas>
+              </div>
+            </div>
+            <div style="width: 44%; display: flex; flex-direction: column; gap: 8px; justify-content: center;">
+              <div style="background:#fef3c7; border:1.5px solid #fcd34d; border-radius:9px; padding:9px 10px; font-size:12.5px; line-height:1.45; font-weight:700; color:#92400e;">
+                💡 <strong>注目ポイント！</strong><br>
+                グラフに<strong>平らな部分（圧力一定）が2段</strong>あるのはなぜ？<br>
+                ・4.0×10⁴ Pa → 水の気液平衡！<br>
+                ・9.0×10⁴ Pa → エタノールの気液平衡！
+              </div>
+              <button class="f-btn primary" style="padding:8px 12px; font-size:13px;" id="p1-go-sim">
+                ▶ シミュレーターで圧縮してみる
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== Page 2: 圧縮シミュレーター ==================== -->
+    <section id="page-2" class="page">
+      <div class="split-row">
+        <!-- 左 55%：容器アニメーション＋数値モニター＋操作パネル -->
+        <div class="p2-left">
+          <div class="card" style="flex: 1; padding: 8px 10px;">
+            <div class="card-title" style="margin-bottom: 4px;">
+              <span>🧪 ピストン付き2室容器（0 〜 12 L スケール完全連動）</span>
+              <span id="wall-badge" class="pill pill-wall" style="font-size:11.5px;">仕切り板：移動中</span>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="canvas-chamber"></canvas>
+            </div>
+          </div>
+
+          <!-- 数値モニター 3枚 -->
+          <div class="monitor-grid">
+            <div class="mon-card">
+              <div class="mon-head"><span>容器全体</span><span id="mon-seg" class="pill pill-acc" style="font-size:10px; padding:0 5px;">点a</span></div>
+              <div class="mon-val">V = <span id="mon-v">12.00</span> L</div>
+              <div class="mon-sub">圧力 P = <strong id="mon-p">2.00</strong> ×10⁴ Pa</div>
+            </div>
+            <div class="mon-card eth">
+              <div class="mon-head" style="color:var(--eth-dark);"><span>🟠 A室 (エタノール)</span><span id="mon-eth-liq">液化 0%</span></div>
+              <div class="mon-val" style="color:var(--eth-dark);">V_A = <span id="mon-va">4.00</span> L</div>
+              <div class="mon-sub" id="mon-eth-state">気体のみ（未飽和）</div>
+            </div>
+            <div class="mon-card wat">
+              <div class="mon-head" style="color:var(--wat-dark);"><span>🔵 B室 (水)</span><span id="mon-wat-liq">液化 0%</span></div>
+              <div class="mon-val" style="color:var(--wat-dark);">V_B = <span id="mon-vb">8.00</span> L</div>
+              <div class="mon-sub" id="mon-wat-state">気体のみ（未飽和）</div>
+            </div>
+          </div>
+
+          <!-- 操作コントロール -->
+          <div class="ctrl-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; font-size:11.5px; font-weight:800; color:var(--text-muted);">
+              <span>← 押し込む (0.0 L)</span>
+              <span style="color:var(--text-main); font-size:12.5px;">合計体積 V ＝ <span id="slider-v-lbl">12.00</span> L</span>
+              <span>初期状態 (12.0 L) →</span>
+            </div>
+            <input type="range" id="v-slider" class="v-slider" min="0" max="12" step="0.01" value="12">
+
+            <div class="ctrl-btn-row">
+              <button class="c-btn play" id="btn-play">▶ 自動圧縮 (12L→0L)</button>
+              <button class="c-btn pause" id="btn-pause" style="display:none;">⏸ 一時停止</button>
+              <button class="c-btn" id="btn-reset">↺ 12Lにリセット</button>
+              <span style="margin-left:auto; font-size:11px; font-weight:700; color:var(--text-muted);">ワンクリック・ジャンプ：</span>
+            </div>
+
+            <div class="jump-grid" id="jump-grid">
+              <button class="j-btn active" data-v="12">点a<br>12L</button>
+              <button class="j-btn" data-v="6">点b<br>6L</button>
+              <button class="j-btn q-point" data-v="4">点ア<br>4L</button>
+              <button class="j-btn" data-v="2">点c<br>2L</button>
+              <button class="j-btn q-point" data-v="1.3333">点イ<br>1.33L</button>
+              <button class="j-btn" data-v="0.8889">点d<br>0.89L</button>
+              <button class="j-btn q-point" data-v="0.45">点ウ<br>0.45L</button>
+              <button class="j-btn" data-v="0">点e<br>0L</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右 45%：P-Vグラフ＋ライブ解説 -->
+        <div class="p2-right">
+          <div class="card" style="flex: 1; padding: 8px 10px;">
+            <div class="card-title" style="margin-bottom: 4px;">
+              <span>📈 容器内の圧力 P と 気体体積 V のグラフ</span>
+              <label class="toggle-label">
+                <input type="checkbox" id="chk-guides" checked>
+                a〜e・飽和線を表示
+              </label>
+            </div>
+            <div class="canvas-wrap" style="background:#ffffff;">
+              <canvas id="canvas-pv"></canvas>
+            </div>
+          </div>
+
+          <div class="live-explain" id="live-explain">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span id="live-badge" class="pill pill-acc" style="font-size:12.5px;">点a（初期状態：12.0 L）</span>
+              <span style="font-size:12px; font-weight:800; color:var(--text-muted);">今の瞬間なにが起きている？</span>
+            </div>
+            <div id="live-text-1" style="font-size:12.5px; font-weight:700; color:var(--text-main); line-height:1.45;">
+              A室（エタノール）もB室（水）もすべて気体です。圧力は 2.0×10⁴ Pa でつり合っています。
+            </div>
+            <div id="live-text-2" style="font-size:12px; font-weight:700; color:var(--text-sub); line-height:1.4;">
+              スライダーを左に動かすか「自動圧縮」を押して、ピストンを押し込んでみましょう！
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== Page 3: 状態変化まとめ＆問bの決め手 ==================== -->
+    <section id="page-3" class="page">
+      <div class="sub-tab-bar">
+        <button class="sub-tab-btn active" data-sub="a">A. 点a〜e・点ア〜ウ 状態変化の完全整理（問aの決め手）</button>
+        <button class="sub-tab-btn" data-sub="b">B. 問bの核心！なぜ 6.0 − 2.0 = 4.0 L が水蒸気なの？</button>
+      </div>
+
+      <!-- サブビューA -->
+      <div id="sub-view-a" class="sub-view active">
+        <div class="card" style="width: 48%; gap: 8px;">
+          <div class="card-title">📌 クリックして各区間の状態を確認</div>
+          <div class="stage-list" id="p3-stage-list">
+            <div class="stage-item active" data-st="0">
+              <span>① 点a〜b (12L → 6L)</span>
+              <span class="pill pill-wall">両室とも気体のみ</span>
+            </div>
+            <div class="stage-item" data-st="1">
+              <span>② 点b〜c (6L → 2L)【点ア】</span>
+              <span class="pill pill-wat">B室：気液平衡 (4.0×10⁴ Pa)</span>
+            </div>
+            <div class="stage-item" data-st="2">
+              <span>③ 点c (2L)</span>
+              <span class="pill pill-wat">B室：すべて液体の水 (0 L)</span>
+            </div>
+            <div class="stage-item" data-st="3">
+              <span>④ 点c〜d (2L → 0.89L)【点イ】</span>
+              <span class="pill pill-eth">A室のみボイルの法則で圧縮</span>
+            </div>
+            <div class="stage-item" data-st="4">
+              <span>⑤ 点d〜e (0.89L → 0L)【点ウ】</span>
+              <span class="pill pill-eth">A室：気液平衡 (9.0×10⁴ Pa)</span>
+            </div>
+          </div>
+
+          <div style="margin-top: auto;">
+            <div style="font-size:12px; font-weight:900; margin-bottom:3px;">📊 点ア・イ・ウ の状態比較表（問a用）</div>
+            <table class="comp-table">
+              <thead>
+                <tr>
+                  <th>グラフの点</th>
+                  <th style="color:var(--eth-dark);">A室（エタノール）</th>
+                  <th style="color:var(--wat-dark);">B室（水）</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>点ア</strong> (b〜c)</td>
+                  <td>すべて気体</td>
+                  <td>気体＋液体（気液平衡）</td>
+                </tr>
+                <tr>
+                  <td><strong>点イ</strong> (c〜d)</td>
+                  <td>すべて気体</td>
+                  <td>すべて液体</td>
+                </tr>
+                <tr style="background:#fff7ed;">
+                  <td><strong>点ウ</strong> (d〜e)</td>
+                  <td style="color:var(--ng); font-weight:900;">気体＋液体（液体あり！）</td>
+                  <td>すべて液体</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card" style="width: 52%; gap: 10px;">
+          <div class="card-title" id="p3-st-title">① 点a〜b (12L → 6L)：両室とも気体のみ</div>
+          <div style="flex: 1; background:#f8fafc; border:1px solid var(--border-light); border-radius:10px; display:flex; align-items:center; justify-content:center; padding:10px;" id="p3-st-svg">
+            <!-- JSでSVG描画 -->
+          </div>
+          <div id="p3-st-desc" style="background:var(--accent-light); border-left:4px solid var(--accent); border-radius:6px; padding:10px 12px; font-size:13px; font-weight:700; line-height:1.5; color:#1e1b4b;">
+            <!-- JSで解説表示 -->
+          </div>
+        </div>
+      </div>
+
+      <!-- サブビューB -->
+      <div id="sub-view-b" class="sub-view" style="flex-direction: column;">
+        <div class="step-pill-bar" id="p3b-steps">
+          <button class="sb-step-btn active" data-bs="1">STEP 1：同じ 4.0×10⁴ Pa の点bと点cを並べる</button>
+          <button class="sb-step-btn" data-bs="2">STEP 2：引き算で水蒸気の体積 (4.0 L) を出す！</button>
+          <button class="sb-step-btn" data-bs="3">STEP 3：同温・同圧 ⇒ 体積比 ＝ 物質量比 (1 : 2)</button>
+        </div>
+
+        <div class="card" style="flex: 1; padding: 12px 16px; justify-content: space-between;">
+          <div style="flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0;" id="p3b-svg-area">
+            <!-- JSで上下比較SVG描画 -->
+          </div>
+          <div id="p3b-banner" style="background:var(--ok-light); border:2px solid var(--ok); border-radius:10px; padding:10px 14px; font-size:13.5px; font-weight:800; color:#065f46; line-height:1.45; flex-shrink:0;">
+            <!-- JSでステップ解説 -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== Page 4: 解法ステップ＆確認クイズ ==================== -->
+    <section id="page-4" class="page">
+      <div class="split-row">
+        <!-- 左カラム：解答番号3（問a） -->
+        <div class="p4-col">
+          <div class="card" style="flex: 1; gap: 8px;">
+            <div class="card-title">
+              <span>🎯 問a（解答番号 3）：液体エタノールがあるのは？</span>
+              <button class="c-btn" id="p4a-hint-btn">💡 ヒントを表示</button>
+            </div>
+            <div style="font-size:13px; font-weight:700; line-height:1.5; background:#f8fafc; padding:8px 10px; border-radius:8px; border:1px solid var(--border-light);">
+              図2のグラフ中に示した点 <strong>ア〜ウ</strong> のうちで、<strong>A室内に液体のエタノールが存在する</strong>のはどれか？
+            </div>
+
+            <div class="step-box hidden" id="p4a-hint-box">
+              <div>・エタノールの飽和蒸気圧は <strong>9.0 × 10⁴ Pa</strong>。</div>
+              <div>・点ア（4.0×10⁴ Pa）と点イ（6.0×10⁴ Pa）は 9.0×10⁴ Pa 未満なので、エタノールはまだ<strong>すべて気体</strong>。</div>
+              <div>・点ウ（9.0×10⁴ Pa）でのみ、エタノールが気液平衡となり<strong>液体が存在する</strong>！</div>
+            </div>
+
+            <div style="font-size:12px; font-weight:800; color:var(--text-muted); margin-top:2px;">①〜⑦から選んで答え合わせ：</div>
+            <div class="quiz-grid-7" id="quiz-a-btns">
+              <button class="q-opt-btn" data-qa="1">① ア</button>
+              <button class="q-opt-btn" data-qa="2">② イ</button>
+              <button class="q-opt-btn" data-qa="3">③ ウ</button>
+              <button class="q-opt-btn" data-qa="4">④ ア、イ</button>
+              <button class="q-opt-btn" data-qa="5">⑤ ア、ウ</button>
+              <button class="q-opt-btn" data-qa="6">⑥ イ、ウ</button>
+              <button class="q-opt-btn" data-qa="7" style="grid-column: span 2;">⑦ ア、イ、ウ</button>
+            </div>
+
+            <div class="feedback-box" id="quiz-a-fb" style="margin-top:auto;">
+              選択肢をクリックすると正誤判定と解説が表示されます。
+            </div>
+          </div>
+        </div>
+
+        <!-- 右カラム：解答番号4（問b） -->
+        <div class="p4-col">
+          <div class="card" style="flex: 1; gap: 7px;">
+            <div class="card-title">
+              <span>🧮 問b（解答番号 4）：B室に入れた水は何 g か？</span>
+              <div style="display:flex; gap:5px;">
+                <button class="c-btn" id="p4b-next">▶ 次のステップ</button>
+                <button class="c-btn" id="p4b-all">すべて表示</button>
+                <button class="c-btn" id="p4b-reset">隠す</button>
+              </div>
+            </div>
+            <div style="font-size:12.5px; font-weight:700; color:var(--text-sub);">
+              A室のエタノールは <strong>0.028 mol</strong>、水のモル質量は <strong>18 g/mol</strong>。
+            </div>
+
+            <div class="step-box hidden" id="p4b-s1">
+              <span class="pill pill-acc" style="font-size:10.5px;">STEP 1</span>
+              4.0×10⁴ Pa において、点cよりエタノールは <strong>2.0 L</strong>。点bの合計 6.0 L より、水蒸気は 6.0 − 2.0 ＝ <strong>4.0 L</strong>。
+            </div>
+            <div class="step-box hidden" id="p4b-s2">
+              <span class="pill pill-wat" style="font-size:10.5px;">STEP 2</span>
+              同温・同圧で気体の体積比 ＝ 物質量比なので、エタノール：水 ＝ 2.0 L：4.0 L ＝ <strong>1：2</strong>。
+            </div>
+            <div class="step-box hidden" id="p4b-s3">
+              <span class="pill pill-ok" style="font-size:10.5px;">STEP 3</span>
+              水の物質量 ＝ 0.028 × 2 ＝ <strong>0.056 mol</strong>。<br>
+              水の質量 ＝ 0.056 mol × 18 g/mol ＝ 1.008 g ≒ <strong>1.0 g</strong>！
+            </div>
+
+            <div style="font-size:12px; font-weight:800; color:var(--text-muted); margin-top:2px;">①〜⑥から選んで答え合わせ：</div>
+            <div class="quiz-grid-6" id="quiz-b-btns">
+              <button class="q-opt-btn" data-qb="1">① 0.25 g</button>
+              <button class="q-opt-btn" data-qb="2">② 0.50 g</button>
+              <button class="q-opt-btn" data-qb="3">③ 0.75 g</button>
+              <button class="q-opt-btn" data-qb="4">④ 1.0 g</button>
+              <button class="q-opt-btn" data-qb="5">⑤ 1.5 g</button>
+              <button class="q-opt-btn" data-qb="6">⑥ 2.0 g</button>
+            </div>
+
+            <div class="feedback-box" id="quiz-b-fb" style="margin-top:auto;">
+              選択肢をクリックすると正誤判定と解説が表示されます。
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===== 共通フッター (42px) ===== -->
+  <footer class="app-footer">
+    <div class="footer-hint">⌨️ キーボードの ← → キーでもページを切り替えられます</div>
+    <div class="page-indicator" id="page-indicator">1 / 4</div>
+    <div class="footer-btns">
+      <button class="f-btn" id="btn-prev" disabled>◀ 前のページ</button>
+      <button class="f-btn primary" id="btn-next">次のページ ▶</button>
+    </div>
+  </footer>
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  // ===== 全体状態 =====
+  let currentPage = 1;
+  const totalPages = 4;
+
+  // Page 2 状態
+  let simV = 12.0;          // 0.0 ~ 12.0 L
+  let isPlaying = false;
+  let showGuides = true;
+
+  // Page 3 状態
+  let p3Stage = 0;
+  let p3bStep = 1;
+
+  // Page 4 状態
+  let p4bStepCount = 0;
+
+  // ===== 厳密な物理・化学モデル =====
+  const VD = 8 / 9; // ≈ 0.8889 L (点d)
+
+  function calcPhysics(V) {
+    V = Math.max(0, Math.min(12, V));
+    let P, vA, vB, ethLiqFrac, watLiqFrac, seg, segLabel, wallMoving;
+    let ethState, watState, desc1, desc2;
+
+    if (V > 6.0) {
+      P = 24.0 / V;
+      vA = V / 3.0;
+      vB = (2.0 * V) / 3.0;
+      ethLiqFrac = 0;
+      watLiqFrac = 0;
+      wallMoving = true;
+      ethState = '気体のみ（未飽和）';
+      watState = '気体のみ（未飽和）';
+      if (Math.abs(V - 12.0) < 0.02) {
+        seg = 'a'; segLabel = '点a（初期状態：12.0 L）';
+        desc1 = 'A室（エタノール 4.0 L）もB室（水蒸気 8.0 L）もすべて気体です。圧力は 2.0×10⁴ Pa。';
+        desc2 = 'スライダーを左へ動かすか「自動圧縮」を押して、ピストンを押し込んでみましょう！';
+      } else {
+        seg = 'ab'; segLabel = '区間 a〜b（両室とも未飽和）';
+        desc1 = 'A室とB室の体積が同時に減少し、ボイルの法則にしたがって両室の圧力が上昇します。';
+        desc2 = 'まだ飽和蒸気圧（水 4.0×10⁴ Pa）に達していないため、液体は生じません。';
+      }
+    } else if (Math.abs(V - 6.0) < 0.02) {
+      P = 4.0; vA = 2.0; vB = 4.0;
+      ethLiqFrac = 0; watLiqFrac = 0;
+      wallMoving = false;
+      ethState = '気体のみ（未飽和）';
+      watState = 'ちょうど飽和！';
+      seg = 'b'; segLabel = '点b（水蒸気が飽和：6.0 L）';
+      desc1 = 'B室の水蒸気が飽和蒸気圧 4.0×10⁴ Pa に達し、液体の水が生じ始めます！';
+      desc2 = 'この瞬間、A室＝2.0 L、B室＝4.0 L です（問bの重要ポイント！）。';
+    } else if (V > 2.0) {
+      P = 4.0;
+      vA = 2.0;
+      vB = V - 2.0;
+      ethLiqFrac = 0;
+      watLiqFrac = 1 - vB / 4.0;
+      wallMoving = false;
+      ethState = '気体のみ（未飽和）';
+      watState = '気液平衡（凝縮中）';
+      const isA = Math.abs(V - 4.0) < 0.08;
+      seg = isA ? 'ア' : 'bc';
+      segLabel = isA ? '点ア（区間 b〜c：4.0 L）' : '区間 b〜c（水の気液平衡）';
+      desc1 = 'B室は気液平衡で圧力 4.0×10⁴ Pa 一定！そのためA室も圧力一定となり、仕切り板がピタッと静止します！';
+      desc2 = 'A室のエタノールはまだすべて気体（2.0 Lのまま）。B室では水蒸気がどんどん液体の水に変わります。';
+    } else if (Math.abs(V - 2.0) < 0.02) {
+      P = 4.0; vA = 2.0; vB = 0.0;
+      ethLiqFrac = 0; watLiqFrac = 1.0;
+      wallMoving = true;
+      ethState = '気体のみ（未飽和）';
+      watState = 'すべて液体 (0 L)';
+      seg = 'c'; segLabel = '点c（水がすべて液体：2.0 L）';
+      desc1 = 'B室の水蒸気がすべて凝縮し、液体の水のみ（気体体積 0 L）になりました！';
+      desc2 = 'このとき容器内の気体体積 2.0 L は、すべてA室のエタノール（4.0×10⁴ Pa）の体積です。';
+    } else if (V > VD + 0.015) {
+      P = 8.0 / V;
+      vA = V;
+      vB = 0.0;
+      ethLiqFrac = 0;
+      watLiqFrac = 1.0;
+      wallMoving = true;
+      ethState = '気体のみ（未飽和）';
+      watState = 'すべて液体 (0 L)';
+      const isI = Math.abs(V - 1.3333) < 0.06;
+      seg = isI ? 'イ' : 'cd';
+      segLabel = isI ? '点イ（区間 c〜d：1.33 L）' : '区間 c〜d（A室のみ圧縮）';
+      desc1 = 'ピストンが仕切り板ごと押し込み、A室のエタノール蒸気だけがボイルの法則で圧縮されます。';
+      desc2 = '圧力は 4.0 → 9.0×10⁴ Pa へ急上昇しますが、まだエタノールの液体は生じていません。';
+    } else if (Math.abs(V - VD) <= 0.015) {
+      P = 9.0; vA = VD; vB = 0.0;
+      ethLiqFrac = 0; watLiqFrac = 1.0;
+      wallMoving = true;
+      ethState = 'ちょうど飽和！';
+      watState = 'すべて液体 (0 L)';
+      seg = 'd'; segLabel = '点d（エタノールが飽和：0.89 L）';
+      desc1 = 'A室のエタノール蒸気が飽和蒸気圧 9.0×10⁴ Pa に達し、液体のエタノールが生じ始めます！';
+      desc2 = 'ここから先、さらに押し込むと圧力は 9.0×10⁴ Pa で一定になります。';
+    } else if (V > 0.01) {
+      P = 9.0; vA = V; vB = 0.0;
+      ethLiqFrac = Math.min(1, Math.max(0, 1 - V / VD));
+      watLiqFrac = 1.0;
+      wallMoving = true;
+      ethState = '気液平衡（液体あり！）';
+      watState = 'すべて液体 (0 L)';
+      const isU = Math.abs(V - 0.45) < 0.05;
+      seg = isU ? 'ウ' : 'de';
+      segLabel = isU ? '点ウ（区間 d〜e：0.45 L）' : '区間 d〜e（エタノールの気液平衡）';
+      desc1 = 'A室は気液平衡（9.0×10⁴ Pa 一定）となり、液体のエタノールが存在します！（問aの正解ポイント）';
+      desc2 = 'B室はすべて液体の水のまま、A室ではエタノール蒸気が次々と凝縮していきます。';
+    } else {
+      P = 9.0; vA = 0.0; vB = 0.0;
+      ethLiqFrac = 1.0; watLiqFrac = 1.0;
+      wallMoving = false;
+      ethState = 'すべて液体 (0 L)';
+      watState = 'すべて液体 (0 L)';
+      seg = 'e'; segLabel = '点e（すべて液体：0.0 L）';
+      desc1 = 'A室のエタノールもすべて凝縮し、両室とも液体のみ（気体体積 0 L）になりました。';
+      desc2 = '「12Lにリセット」またはジャンプボタンで任意の点を確認できます。';
+    }
+
+    return { V, P, vA, vB, ethLiqFrac, watLiqFrac, seg, segLabel, wallMoving, ethState, watState, desc1, desc2 };
+  }
+
+  // ===== 分子アニメーション用粒子 =====
+  function createParticles(count) {
+    const arr = [];
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const spd = 1.4 + Math.random() * 1.3;
+      arr.push({
+        nx: 0.06 + Math.random() * 0.88,
+        ny: 0.1 + Math.random() * 0.8,
+        vx: Math.cos(a) * spd,
+        vy: Math.sin(a) * spd
+      });
+    }
+    return arr;
+  }
+  const ethParticles = createParticles(22);
+  const watParticles = createParticles(36);
+
+  // ===== ページ切替 =====
+  const navTabs = document.querySelectorAll('.nav-tab');
+  const pages = document.querySelectorAll('.page');
+  const btnPrev = document.getElementById('btn-prev');
+  const btnNext = document.getElementById('btn-next');
+  const pageIndicator = document.getElementById('page-indicator');
+
+  function goToPage(p) {
+    if (p < 1 || p > totalPages) return;
+    currentPage = p;
+    if (p !== 2) stopPlay();
+    pages.forEach((el, idx) => el.classList.toggle('active', idx + 1 === p));
+    navTabs.forEach(t => t.classList.toggle('active', Number(t.dataset.page) === p));
+    pageIndicator.textContent = `${p} / ${totalPages}`;
+    btnPrev.disabled = (p === 1);
+    btnNext.disabled = (p === totalPages);
+
+    requestAnimationFrame(() => {
+      resizeCanvases();
+      if (p === 1) drawP1MiniGraph();
+      if (p === 2) drawPVGraph();
+    });
+  }
+
+  navTabs.forEach(t => t.addEventListener('click', () => goToPage(Number(t.dataset.page))));
+  btnPrev.addEventListener('click', () => goToPage(currentPage - 1));
+  btnNext.addEventListener('click', () => goToPage(currentPage + 1));
+  document.getElementById('p1-go-sim').addEventListener('click', () => goToPage(2));
+
+  window.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'INPUT') return;
+    if (e.key === 'ArrowRight') goToPage(currentPage + 1);
+    if (e.key === 'ArrowLeft') goToPage(currentPage - 1);
+  });
+
+  // ===== Canvas 高DPI初期化 =====
+  function setupCanvas(id) {
+    const canvas = document.getElementById(id);
+    if (!canvas) return null;
+    const rect = canvas.parentElement.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return null;
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w: rect.width, h: rect.height };
+  }
+
+  let cP1Mini = null, cChamber = null, cPV = null;
+  function resizeCanvases() {
+    cP1Mini = setupCanvas('canvas-p1-mini');
+    cChamber = setupCanvas('canvas-chamber');
+    cPV = setupCanvas('canvas-pv');
+  }
+  window.addEventListener('resize', () => {
+    resizeCanvases();
+    if (currentPage === 1) drawP1MiniGraph();
+    if (currentPage === 2) drawPVGraph();
+  });
+
+  // ===== Page 1: ミニP-Vグラフ描画 =====
+  function drawP1MiniGraph() {
+    if (!cP1Mini) return;
+    const { ctx, w, h } = cP1Mini;
+    ctx.clearRect(0, 0, w, h);
+
+    const mL = 34, mR = 14, mT = 12, mB = 24;
+    const gw = w - mL - mR, gh = h - mT - mB;
+    if (gw <= 20 || gh <= 20) return;
+
+    const mx = (v) => mL + (v / 12) * gw;
+    const my = (p) => mT + gh - (p / 10) * gh;
+
+    // グリッド
+    ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+    [0, 2, 4, 6, 8, 10].forEach(p => {
+      ctx.beginPath(); ctx.moveTo(mL, my(p)); ctx.lineTo(mL + gw, my(p)); ctx.stroke();
+    });
+    [0, 2, 4, 6, 8, 10, 12].forEach(v => {
+      ctx.beginPath(); ctx.moveTo(mx(v), mT); ctx.lineTo(mx(v), mT + gh); ctx.stroke();
+    });
+
+    // 曲線
+    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(mx(0), my(9));
+    ctx.lineTo(mx(VD), my(9));
+    for (let v = VD; v <= 2.0; v += 0.05) ctx.lineTo(mx(v), my(8 / v));
+    ctx.lineTo(mx(2.0), my(4.0));
+    ctx.lineTo(mx(6.0), my(4.0));
+    for (let v = 6.0; v <= 12.0; v += 0.1) ctx.lineTo(mx(v), my(24 / v));
+    ctx.stroke();
+
+    // 点ア・イ・ウ
+    const pts = [
+      { v: 4.0, p: 4.0, lbl: 'ア', dx: 0, dy: 13 },
+      { v: 1.333, p: 6.0, lbl: 'イ', dx: 10, dy: 4 },
+      { v: 0.45, p: 9.0, lbl: 'ウ', dx: 0, dy: 13 }
+    ];
+    pts.forEach(pt => {
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath(); ctx.arc(mx(pt.v), my(pt.p), 3.5, 0, Math.PI * 2); ctx.fill();
+      ctx.font = 'bold 10.5px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(pt.lbl, mx(pt.v) + pt.dx, my(pt.p) + pt.dy);
+    });
+
+    // 軸
+    ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(mL, mT); ctx.lineTo(mL, mT + gh); ctx.lineTo(mL + gw, mT + gh); ctx.stroke();
+    ctx.fillStyle = '#475569'; ctx.font = 'bold 9.5px sans-serif';
+    ctx.textAlign = 'right';
+    [0, 4, 9].forEach(p => ctx.fillText(p, mL - 5, my(p) + 3));
+    ctx.textAlign = 'center';
+    [0, 2, 6, 12].forEach(v => ctx.fillText(v + 'L', mx(v), mT + gh + 14));
+  }
+
+  // ===== Page 2: UI更新＆コントロール =====
+  const vSlider = document.getElementById('v-slider');
+  const sliderVLbl = document.getElementById('slider-v-lbl');
+  const btnPlay = document.getElementById('btn-play');
+  const btnPause = document.getElementById('btn-pause');
+  const btnReset = document.getElementById('btn-reset');
+  const jumpBtns = document.querySelectorAll('#jump-grid .j-btn');
+  const chkGuides = document.getElementById('chk-guides');
+
+  function updateSimUI() {
+    const st = calcPhysics(simV);
+    vSlider.value = simV;
+    sliderVLbl.textContent = simV.toFixed(2);
+
+    document.getElementById('mon-v').textContent = st.V.toFixed(2);
+    document.getElementById('mon-p').textContent = st.P.toFixed(2);
+    document.getElementById('mon-seg').textContent = st.seg;
+    document.getElementById('mon-va').textContent = st.vA.toFixed(2);
+    document.getElementById('mon-vb').textContent = st.vB.toFixed(2);
+    document.getElementById('mon-eth-state').textContent = st.ethState;
+    document.getElementById('mon-wat-state').textContent = st.watState;
+    document.getElementById('mon-eth-liq').textContent = `液化 ${Math.round(st.ethLiqFrac * 100)}%`;
+    document.getElementById('mon-wat-liq').textContent = `液化 ${Math.round(st.watLiqFrac * 100)}%`;
+
+    const wb = document.getElementById('wall-badge');
+    if (st.V < 6.0 && st.V > 2.0) {
+      wb.textContent = '🛑 仕切り板 静止中！(P_A = 4.0×10⁴ Pa 一定)';
+      wb.className = 'pill pill-ng';
+    } else if (st.V <= 2.0 && st.V > 0.01) {
+      wb.textContent = '⬅ ピストンと密着して移動中';
+      wb.className = 'pill pill-eth';
+    } else if (st.V <= 0.01) {
+      wb.textContent = '左端に到達（すべて液体）';
+      wb.className = 'pill pill-wall';
+    } else {
+      wb.textContent = '仕切り板：自由に移動中 (P_A = P_B)';
+      wb.className = 'pill pill-wall';
+    }
+
+    document.getElementById('live-badge').textContent = st.segLabel;
+    document.getElementById('live-text-1').textContent = st.desc1;
+    document.getElementById('live-text-2').textContent = st.desc2;
+
+    jumpBtns.forEach(b => {
+      const bv = Number(b.dataset.v);
+      b.classList.toggle('active', Math.abs(bv - simV) < 0.05);
+    });
+
+    drawPVGraph();
+  }
+
+  function startPlay() {
+    if (simV <= 0.02) simV = 12.0;
+    isPlaying = true;
+    btnPlay.style.display = 'none';
+    btnPause.style.display = 'inline-block';
+  }
+
+  function stopPlay() {
+    isPlaying = false;
+    btnPlay.style.display = 'inline-block';
+    btnPause.style.display = 'none';
+  }
+
+  vSlider.addEventListener('input', (e) => {
+    stopPlay();
+    simV = Number(e.target.value);
+    updateSimUI();
+  });
+
+  btnPlay.addEventListener('click', startPlay);
+  btnPause.addEventListener('click', stopPlay);
+  btnReset.addEventListener('click', () => {
+    stopPlay();
+    simV = 12.0;
+    updateSimUI();
+  });
+
+  jumpBtns.forEach(b => b.addEventListener('click', () => {
+    stopPlay();
+    simV = Number(b.dataset.v);
+    updateSimUI();
+  }));
+
+  chkGuides.addEventListener('change', (e) => {
+    showGuides = e.target.checked;
+    drawPVGraph();
+  });
+
+  // ===== Page 2: 横長2室容器Canvas描画 =====
+  function drawChamberCanvas(timeSec) {
+    if (!cChamber) return;
+    const { ctx, w, h } = cChamber;
+    ctx.clearRect(0, 0, w, h);
+
+    const st = calcPhysics(simV);
+    const padL = 22, padR = 54, padT = 26, padB = 34;
+    const cylW = w - padL - padR; // 12.0 L 分の幅
+    const cylH = h - padT - padB;
+    const cylTop = padT;
+    const cylBot = padT + cylH;
+
+    const mapX = (vol) => padL + (vol / 12.0) * cylW;
+    const wallX = mapX(st.vA);
+    const pistX = mapX(st.V);
+    const wallThick = 8;
+    const pistThick = 12;
+
+    // シリンダー内部背景
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(padL, cylTop, cylW + 24, cylH);
+
+    // A室背景
+    if (st.vA > 0.01) {
+      ctx.fillStyle = 'rgba(255, 247, 237, 0.9)';
+      ctx.fillRect(padL, cylTop, Math.max(0, wallX - padL), cylH);
+    }
+
+    // B室背景
+    if (st.vB > 0.01) {
+      ctx.fillStyle = 'rgba(240, 249, 255, 0.9)';
+      ctx.fillRect(wallX + wallThick, cylTop, Math.max(0, pistX - (wallX + wallThick)), cylH);
+    }
+
+    // A室 液体エタノール層
+    if (st.ethLiqFrac > 0.005) {
+      const liqH = 6 + st.ethLiqFrac * 26;
+      const aW = Math.max(6, wallX - padL);
+      ctx.fillStyle = 'rgba(234, 88, 12, 0.35)';
+      ctx.fillRect(padL + 1, cylBot - liqH, aW - 1, liqH);
+      ctx.strokeStyle = '#ea580c'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(padL + 1, cylBot - liqH); ctx.lineTo(padL + aW, cylBot - liqH); ctx.stroke();
+    }
+
+    // B室 液体の水層
+    if (st.watLiqFrac > 0.005) {
+      const liqH = 6 + st.watLiqFrac * 26;
+      const bStart = wallX + wallThick;
+      const bW = Math.max(5, pistX - bStart);
+      ctx.fillStyle = 'rgba(2, 132, 199, 0.38)';
+      ctx.fillRect(bStart, cylBot - liqH, bW, liqH);
+      ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(bStart, cylBot - liqH); ctx.lineTo(bStart + bW, cylBot - liqH); ctx.stroke();
+    }
+
+    // 分子の更新＆描画
+    function drawMols(list, activeCount, x1, x2, color) {
+      const rw = x2 - x1;
+      if (rw < 6 || activeCount <= 0) return;
+      ctx.fillStyle = color;
+      for (let i = 0; i < activeCount; i++) {
+        const p = list[i];
+        p.nx += p.vx * 0.007;
+        p.ny += p.vy * 0.007;
+        if (p.nx < 0.04) { p.nx = 0.04; p.vx = Math.abs(p.vx); }
+        if (p.nx > 0.96) { p.nx = 0.96; p.vx = -Math.abs(p.vx); }
+        if (p.ny < 0.08) { p.ny = 0.08; p.vy = Math.abs(p.vy); }
+        if (p.ny > 0.85) { p.ny = 0.85; p.vy = -Math.abs(p.vy); }
+
+        const px = x1 + 3 + p.nx * (rw - 6);
+        const py = cylTop + 6 + p.ny * (cylH - 18);
+        ctx.beginPath(); ctx.arc(px, py, 3.8, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+
+    const ethActive = Math.round(ethParticles.length * (1 - st.ethLiqFrac));
+    const watActive = Math.round(watParticles.length * (1 - st.watLiqFrac));
+    drawMols(ethParticles, ethActive, padL, wallX, '#ea580c');
+    drawMols(watParticles, watActive, wallX + wallThick, pistX, '#0284c7');
+
+    // 仕切り板（濃紺）
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(wallX, cylTop + 1, wallThick, cylH - 2);
+
+    // ピストン本体＆棒
+    const pDrawX = Math.max(wallX + wallThick + (st.vB === 0 ? 3 : 0), pistX);
+    ctx.fillStyle = '#64748b';
+    ctx.fillRect(pDrawX, cylTop + 1, pistThick, cylH - 2);
+    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.5;
+    ctx.strokeRect(pDrawX, cylTop + 1, pistThick, cylH - 2);
+
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fillRect(pDrawX + pistThick, cylTop + cylH / 2 - 6, w - (pDrawX + pistThick), 12);
+    ctx.strokeRect(pDrawX + pistThick, cylTop + cylH / 2 - 6, w - (pDrawX + pistThick), 12);
+
+    // シリンダー外枠
+    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(padL + cylW + 26, cylTop);
+    ctx.lineTo(padL, cylTop);
+    ctx.lineTo(padL, cylBot);
+    ctx.lineTo(padL + cylW + 26, cylBot);
+    ctx.stroke();
+
+    // 部屋ラベル（上部）
+    ctx.font = 'bold 11.5px sans-serif';
+    ctx.textAlign = 'center';
+    if (wallX - padL > 36) {
+      ctx.fillStyle = '#c2410c';
+      ctx.fillText(`A室 (${st.vA.toFixed(1)}L)`, (padL + wallX) / 2, cylTop - 7);
+    }
+    if (pistX - (wallX + wallThick) > 42) {
+      ctx.fillStyle = '#0369a1';
+      ctx.fillText(`B室 (${st.vB.toFixed(1)}L)`, (wallX + wallThick + pistX) / 2, cylTop - 7);
+    } else if (st.vB === 0) {
+      ctx.fillStyle = '#0369a1';
+      ctx.textAlign = 'left';
+      ctx.fillText('💧B室:液体の水のみ(0L)', pDrawX + 16, cylTop - 7);
+    }
+
+    // 下部目盛り (0 ~ 12 L)
+    ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1;
+    ctx.fillStyle = '#475569'; ctx.font = 'bold 10.5px sans-serif';
+    ctx.textAlign = 'center';
+    for (let v = 0; v <= 12; v += 1) {
+      const gx = mapX(v);
+      ctx.beginPath();
+      ctx.moveTo(gx, cylBot + 2);
+      ctx.lineTo(gx, cylBot + (v % 2 === 0 ? 8 : 5));
+      ctx.stroke();
+      if (v % 2 === 0) {
+        ctx.fillText(`${v}L`, gx, cylBot + 21);
+      }
+    }
+  }
+
+  // ===== Page 2: リアルタイム連動 P-V グラフ =====
+  function drawPVGraph() {
+    if (!cPV) return;
+    const { ctx, w, h } = cPV;
+    ctx.clearRect(0, 0, w, h);
+
+    const mL = 48, mR = 18, mT = 18, mB = 34;
+    const gw = w - mL - mR, gh = h - mT - mB;
+    if (gw <= 20 || gh <= 20) return;
+
+    const mx = (v) => mL + (v / 12) * gw;
+    const my = (p) => mT + gh - (p / 10) * gh;
+
+    // グリッド
+    ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+    ctx.fillStyle = '#64748b'; ctx.font = 'bold 10.5px sans-serif';
+    ctx.textAlign = 'right';
+    for (let p = 0; p <= 10; p++) {
+      const y = my(p);
+      ctx.beginPath(); ctx.moveTo(mL, y); ctx.lineTo(mL + gw, y); ctx.stroke();
+      if (p % 2 === 0 || p === 9) ctx.fillText(`${p}`, mL - 6, y + 4);
+    }
+    ctx.textAlign = 'center';
+    for (let v = 0; v <= 12; v++) {
+      const x = mx(v);
+      ctx.beginPath(); ctx.moveTo(x, mT); ctx.lineTo(x, mT + gh); ctx.stroke();
+      if (v % 2 === 0) ctx.fillText(`${v}`, x, mT + gh + 14);
+    }
+
+    // 補助ライン（飽和蒸気圧）
+    if (showGuides) {
+      ctx.save();
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = 'rgba(2, 132, 199, 0.55)'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(mL, my(4)); ctx.lineTo(mL + gw, my(4)); ctx.stroke();
+      ctx.fillStyle = '#0284c7'; ctx.font = 'bold 10.5px sans-serif'; ctx.textAlign = 'right';
+      ctx.fillText('水の飽和蒸気圧 4.0', mL + gw - 4, my(4) - 4);
+
+      ctx.strokeStyle = 'rgba(234, 88, 12, 0.55)';
+      ctx.beginPath(); ctx.moveTo(mL, my(9)); ctx.lineTo(mL + gw, my(9)); ctx.stroke();
+      ctx.fillStyle = '#ea580c';
+      ctx.fillText('エタノール飽和蒸気圧 9.0', mL + gw - 4, my(9) - 4);
+      ctx.restore();
+    }
+
+    // 理論曲線
+    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(mx(0), my(9));
+    ctx.lineTo(mx(VD), my(9));
+    for (let v = VD; v <= 2.0; v += 0.03) ctx.lineTo(mx(v), my(8 / v));
+    ctx.lineTo(mx(2.0), my(4.0));
+    ctx.lineTo(mx(6.0), my(4.0));
+    for (let v = 6.0; v <= 12.0; v += 0.08) ctx.lineTo(mx(v), my(24 / v));
+    ctx.stroke();
+
+    // a〜e ラベル
+    if (showGuides) {
+      const abc = [
+        { v: 12, p: 2, t: 'a', dx: -6, dy: -8 },
+        { v: 6, p: 4, t: 'b', dx: 4, dy: -8 },
+        { v: 2, p: 4, t: 'c', dx: -6, dy: -8 },
+        { v: VD, p: 9, t: 'd', dx: 6, dy: -6 },
+        { v: 0, p: 9, t: 'e', dx: 8, dy: -6 }
+      ];
+      ctx.fillStyle = '#4f46e5'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+      abc.forEach(pt => {
+        ctx.beginPath(); ctx.arc(mx(pt.v), my(pt.p), 3.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillText(pt.t, mx(pt.v) + pt.dx, my(pt.p) + pt.dy);
+      });
+    }
+
+    // 問題点 ア・イ・ウ
+    const qPts = [
+      { v: 4.0, p: 4.0, t: 'ア', dx: 0, dy: 16 },
+      { v: 1.3333, p: 6.0, t: 'イ', dx: 14, dy: 4 },
+      { v: 0.45, p: 9.0, t: 'ウ', dx: 0, dy: 16 }
+    ];
+    qPts.forEach(pt => {
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath(); ctx.arc(mx(pt.v), my(pt.p), 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(pt.t, mx(pt.v) + pt.dx, my(pt.p) + pt.dy);
+    });
+
+    // 現在位置マーカー＆点線ガイド
+    const st = calcPhysics(simV);
+    const cx = mx(st.V), cy = my(st.P);
+    ctx.save();
+    ctx.setLineDash([4, 3]);
+    ctx.strokeStyle = '#4f46e5'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx, mT + gh); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(mL, cy); ctx.lineTo(cx, cy); ctx.stroke();
+    ctx.restore();
+
+    ctx.fillStyle = 'rgba(79, 70, 229, 0.25)';
+    ctx.beginPath(); ctx.arc(cx, cy, 12, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#4f46e5';
+    ctx.beginPath(); ctx.arc(cx, cy, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke();
+
+    // 軸＆軸ラベル
+    ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(mL, mT); ctx.lineTo(mL, mT + gh); ctx.lineTo(mL + gw, mT + gh); ctx.stroke();
+
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 11.5px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('容器内の気体の体積 V [L]', mL + gw / 2, h - 5);
+
+    ctx.save();
+    ctx.translate(14, mT + gh / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText('容器内の圧力 P [×10⁴ Pa]', 0, 0);
+    ctx.restore();
+  }
+
+  // ===== Page 3: サブタブ＆図解 =====
+  const subTabBtns = document.querySelectorAll('.sub-tab-btn');
+  const subViewA = document.getElementById('sub-view-a');
+  const subViewB = document.getElementById('sub-view-b');
+
+  subTabBtns.forEach(b => b.addEventListener('click', () => {
+    const sub = b.dataset.sub;
+    subTabBtns.forEach(x => x.classList.toggle('active', x.dataset.sub === sub));
+    subViewA.classList.toggle('active', sub === 'a');
+    subViewB.classList.toggle('active', sub === 'b');
+  }));
+
+  const p3StagesData = [
+    {
+      title: '① 点a〜b (12L → 6L)：両室とも気体のみ',
+      vaW: 110, vbW: 220, liqA: false, liqB: false,
+      desc: 'A室もB室も飽和蒸気圧に達していないため、液体は一切生じません。仕切り板が自由に動き、P_A = P_B を保ちながら両室の圧力が 2.0 → 4.0×10⁴ Pa へ上昇します。'
+    },
+    {
+      title: '② 点b〜c (6L → 2L)【点ア】：B室のみ気液平衡',
+      vaW: 90, vbW: 100, liqA: false, liqB: true,
+      desc: 'B室の水蒸気が飽和（4.0×10⁴ Pa 一定）となり、底に液体の水がたまります。P_A = P_B = 4.0×10⁴ Pa で一定なので、A室の体積は 2.0 L のまま変化しません！（エタノールはまだすべて気体）'
+    },
+    {
+      title: '③ 点c (2L)：B室はすべて液体の水 (0 L)',
+      vaW: 90, vbW: 0, liqA: false, liqB: true,
+      desc: 'B室の水蒸気がすべて凝縮し、気体体積が 0 L になりました。この瞬間の容器全体の気体体積 2.0 L は、すべてA室のエタノール蒸気（4.0×10⁴ Pa）の体積です。'
+    },
+    {
+      title: '④ 点c〜d (2L → 0.89L)【点イ】：A室のみ圧縮',
+      vaW: 60, vbW: 0, liqA: false, liqB: true,
+      desc: 'ピストンが仕切り板ごと押し込み、A室のエタノール蒸気だけがボイルの法則で圧縮されます。圧力は 4.0 → 9.0×10⁴ Pa に上昇しますが、点イではまだ液体エタノールは生じていません。'
+    },
+    {
+      title: '⑤ 点d〜e (0.89L → 0L)【点ウ】：A室が気液平衡！',
+      vaW: 36, vbW: 0, liqA: true, liqB: true,
+      desc: 'A室のエタノール蒸気が飽和蒸気圧 9.0×10⁴ Pa に達し、ついに液体のエタノールが生じます！したがって、点ア〜ウの中で液体エタノールが存在するのは「点ウのみ」です。'
+    }
+  ];
+
+  const p3StageItems = document.querySelectorAll('#p3-stage-list .stage-item');
+  function renderP3A() {
+    p3StageItems.forEach((el, idx) => el.classList.toggle('active', idx === p3Stage));
+    const d = p3StagesData[p3Stage];
+    document.getElementById('p3-st-title').textContent = d.title;
+    document.getElementById('p3-st-desc').textContent = d.desc;
+
+    const x0 = 40, y0 = 40, h = 110;
+    const wX = x0 + d.vaW;
+    const pX = wX + 10 + d.vbW;
+
+    document.getElementById('p3-st-svg').innerHTML = `
+      <svg viewBox="0 0 460 190" style="width:100%; height:100%;">
+        <rect x="${x0}" y="${y0}" width="360" height="${h}" fill="#ffffff"/>
+        <rect x="${x0}" y="${y0}" width="${d.vaW}" height="${h}" fill="#fff7ed"/>
+        ${d.liqA ? `<rect x="${x0}" y="${y0+h-22}" width="${d.vaW}" height="22" fill="#fdba74" stroke="#ea580c" stroke-width="1.5"/>` : ''}
+        ${d.vbW > 0 ? `<rect x="${wX+10}" y="${y0}" width="${d.vbW}" height="${h}" fill="#f0f9ff"/>` : ''}
+        ${d.liqB && d.vbW > 0 ? `<rect x="${wX+10}" y="${y0+h-22}" width="${d.vbW}" height="22" fill="#7dd3fc" stroke="#0284c7" stroke-width="1.5"/>` : ''}
+        ${d.liqB && d.vbW === 0 ? `<rect x="${wX+10}" y="${y0+h-26}" width="6" height="26" fill="#0284c7"/>` : ''}
+        <rect x="${wX}" y="${y0}" width="10" height="${h}" fill="#1e293b"/>
+        <rect x="${pX + (d.vbW===0?6:0)}" y="${y0}" width="14" height="${h}" fill="#64748b" stroke="#0f172a" stroke-width="1.5"/>
+        <rect x="${pX + (d.vbW===0?6:0) + 14}" y="${y0+h/2-7}" width="90" height="14" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/>
+        <path d="M 400 ${y0} L ${x0} ${y0} L ${x0} ${y0+h} L 400 ${y0+h}" fill="none" stroke="#0f172a" stroke-width="3"/>
+        <text x="${x0 + d.vaW/2}" y="${y0-10}" text-anchor="middle" font-size="13" font-weight="900" fill="#c2410c">A室 (エタノール)</text>
+        <text x="${d.vbW>0 ? wX+10+d.vbW/2 : pX+55}" y="${y0-10}" text-anchor="middle" font-size="13" font-weight="900" fill="#0369a1">${d.vbW>0 ? 'B室 (水)' : '💧B室:液体の水のみ'}</text>
+        ${d.liqA ? `<text x="${x0 + d.vaW/2}" y="${y0+h+22}" text-anchor="middle" font-size="12" font-weight="900" fill="#dc2626">🟠 液体エタノールあり！</text>` : ''}
+      </svg>
+    `;
+  }
+
+  p3StageItems.forEach(el => el.addEventListener('click', () => {
+    p3Stage = Number(el.dataset.st);
+    renderP3A();
+  }));
+
+  // サブビューB：問bの核心（点bと点cの上下比較）
+  const p3bBtns = document.querySelectorAll('#p3b-steps .sb-step-btn');
+  function renderP3B() {
+    p3bBtns.forEach(b => b.classList.toggle('active', Number(b.dataset.bs) === p3bStep));
+
+    const hlSub = p3bStep >= 2;
+    const hlRatio = p3bStep >= 3;
+
+    document.getElementById('p3b-svg-area').innerHTML = `
+      <svg viewBox="0 0 860 310" style="width:100%; height:100%;">
+        <!-- 上段：点b (6.0 L) -->
+        <text x="20" y="34" font-size="15" font-weight="900" fill="#0f172a">【点b】 圧力 4.0×10⁴ Pa（合計 6.0 L）</text>
+        <rect x="20" y="46" width="540" height="76" fill="#ffffff"/>
+        <rect x="20" y="46" width="160" height="76" fill="#fff7ed"/>
+        <rect x="180" y="46" width="10" height="76" fill="#1e293b"/>
+        <rect x="190" y="46" width="320" height="76" fill="${hlSub ? '#bae6fd' : '#f0f9ff'}"/>
+        <rect x="510" y="46" width="14" height="76" fill="#64748b" stroke="#0f172a" stroke-width="1.5"/>
+        <path d="M 560 46 L 20 46 L 20 122 L 560 122" fill="none" stroke="#0f172a" stroke-width="3"/>
+        <text x="100" y="80" text-anchor="middle" font-size="14" font-weight="900" fill="#c2410c">A室：エタノール</text>
+        <text x="100" y="100" text-anchor="middle" font-size="15" font-weight="900" fill="#ea580c">2.0 L</text>
+        <text x="350" y="80" text-anchor="middle" font-size="14" font-weight="900" fill="#0369a1">B室：水蒸気（ちょうど飽和）</text>
+        <text x="350" y="102" text-anchor="middle" font-size="16" font-weight="900" fill="#0284c7">${hlSub ? '6.0 − 2.0 ＝ 4.0 L ！' : '？ L'}</text>
+
+        <!-- 赤い点線ガイド（A室の幅が同じ2.0 Lであることを縦に結ぶ） -->
+        <line x1="180" y1="40" x2="180" y2="270" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="6,4"/>
+        <rect x="105" y="138" width="150" height="24" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+        <text x="180" y="155" text-anchor="middle" font-size="12" font-weight="900" fill="#dc2626">同じ 4.0×10⁴ Pa ⇒ 幅が同じ！</text>
+
+        <!-- 下段：点c (2.0 L) -->
+        <text x="20" y="182" font-size="15" font-weight="900" fill="#0f172a">【点c】 圧力 4.0×10⁴ Pa（合計 2.0 L）</text>
+        <rect x="20" y="194" width="540" height="76" fill="#ffffff"/>
+        <rect x="20" y="194" width="160" height="76" fill="#fff7ed"/>
+        <rect x="180" y="194" width="10" height="76" fill="#1e293b"/>
+        <rect x="190" y="246" width="6" height="24" fill="#0284c7"/>
+        <rect x="196" y="194" width="14" height="76" fill="#64748b" stroke="#0f172a" stroke-width="1.5"/>
+        <path d="M 560 194 L 20 194 L 20 270 L 560 270" fill="none" stroke="#0f172a" stroke-width="3"/>
+        <text x="100" y="228" text-anchor="middle" font-size="14" font-weight="900" fill="#c2410c">A室：エタノールのみ</text>
+        <text x="100" y="248" text-anchor="middle" font-size="15" font-weight="900" fill="#ea580c">2.0 L</text>
+        <text x="225" y="236" font-size="13" font-weight="900" fill="#0369a1">← B室はすべて液体の水 (0 L)</text>
+
+        <!-- 右側：まとめカード -->
+        <rect x="590" y="46" width="255" height="224" rx="12" fill="${hlRatio ? '#ecfdf5' : '#f8fafc'}" stroke="${hlRatio ? '#059669' : '#cbd5e1'}" stroke-width="2"/>
+        <text x="717" y="76" text-anchor="middle" font-size="14.5" font-weight="900" fill="#0f172a">4.0×10⁴ Pa での比較</text>
+        <text x="717" y="110" text-anchor="middle" font-size="13.5" font-weight="800" fill="#c2410c">エタノール：2.0 L</text>
+        <text x="717" y="138" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0369a1">水蒸気：${hlSub ? '4.0 L' : '？ L'}</text>
+        <line x1="615" y1="156" x2="820" y2="156" stroke="#cbd5e1" stroke-width="1.5"/>
+        <text x="717" y="184" text-anchor="middle" font-size="13" font-weight="800" fill="${hlRatio ? '#059669' : '#94a3b8'}">同温・同圧だから</text>
+        <text x="717" y="212" text-anchor="middle" font-size="16" font-weight="900" fill="${hlRatio ? '#059669' : '#94a3b8'}">体積比 ＝ 物質量比</text>
+        <text x="717" y="244" text-anchor="middle" font-size="17" font-weight="900" fill="${hlRatio ? '#065f46' : '#94a3b8'}">${hlRatio ? 'エタノール : 水 ＝ 1 : 2' : 'STEP 3 で確認'}</text>
+      </svg>
+    `;
+
+    const bBanner = document.getElementById('p3b-banner');
+    if (p3bStep === 1) {
+      bBanner.textContent = 'STEP 1：点b（6.0 L）も点c（2.0 L）も圧力は同じ 4.0×10⁴ Pa！点cでは水がすべて液体（0 L）なので、A室のエタノールの体積が 2.0 L だとわかります。';
+    } else if (p3bStep === 2) {
+      bBanner.textContent = 'STEP 2：点bでもA室は同じ 4.0×10⁴ Pa なので 2.0 L のまま！よって点bの合計 6.0 L から 2.0 L を引いた 4.0 L が、B室の水蒸気の体積です。';
+    } else {
+      bBanner.textContent = 'STEP 3：同じ温度・同じ圧力（4.0×10⁴ Pa）での気体の体積比（2.0 L : 4.0 L ＝ 1 : 2）は物質量比に等しい！よって水の物質量は 0.028 × 2 ＝ 0.056 mol（＝ 1.0 g）です！';
+    }
+  }
+
+  p3bBtns.forEach(b => b.addEventListener('click', () => {
+    p3bStep = Number(b.dataset.bs);
+    renderP3B();
+  }));
+
+  // ===== Page 4: クイズ＆ステップ解説 =====
+  document.getElementById('p4a-hint-btn').addEventListener('click', () => {
+    document.getElementById('p4a-hint-box').classList.toggle('hidden');
+  });
+
+  const qaBtns = document.querySelectorAll('#quiz-a-btns .q-opt-btn');
+  const qaFb = document.getElementById('quiz-a-fb');
+  qaBtns.forEach(b => b.addEventListener('click', () => {
+    const val = Number(b.dataset.qa);
+    qaBtns.forEach(x => x.classList.remove('correct', 'wrong'));
+    if (val === 3) {
+      b.classList.add('correct');
+      qaFb.className = 'feedback-box ok';
+      qaFb.textContent = '⭕ 正解！エタノールの飽和蒸気圧は 9.0×10⁴ Pa なので、A室内に液体のエタノールが存在するのは「点ウのみ（③）」です！';
+    } else {
+      b.classList.add('wrong');
+      qaFb.className = 'feedback-box ng';
+      qaFb.textContent = '❌ 不正解。点ア（4.0×10⁴ Pa）は水の気液平衡、点イ（6.0×10⁴ Pa）はエタノール気体のみです。エタノールの飽和蒸気圧 9.0×10⁴ Pa に達している点を探しましょう。';
+    }
+  }));
+
+  function updateP4BSteps() {
+    for (let i = 1; i <= 3; i++) {
+      document.getElementById(`p4b-s${i}`).classList.toggle('hidden', i > p4bStepCount);
+    }
+  }
+  document.getElementById('p4b-next').addEventListener('click', () => {
+    if (p4bStepCount < 3) p4bStepCount++;
+    updateP4BSteps();
+  });
+  document.getElementById('p4b-all').addEventListener('click', () => {
+    p4bStepCount = 3;
+    updateP4BSteps();
+  });
+  document.getElementById('p4b-reset').addEventListener('click', () => {
+    p4bStepCount = 0;
+    updateP4BSteps();
+  });
+
+  const qbBtns = document.querySelectorAll('#quiz-b-btns .q-opt-btn');
+  const qbFb = document.getElementById('quiz-b-fb');
+  qbBtns.forEach(b => b.addEventListener('click', () => {
+    const val = Number(b.dataset.qb);
+    qbBtns.forEach(x => x.classList.remove('correct', 'wrong'));
+    if (val === 4) {
+      b.classList.add('correct');
+      qbFb.className = 'feedback-box ok';
+      qbFb.textContent = '⭕ 正解！エタノールと水の物質量比が 1 : 2 なので、水は 0.028 × 2 ＝ 0.056 mol。質量は 0.056 × 18 ≒ 1.0 g（④）です！';
+    } else {
+      b.classList.add('wrong');
+      qbFb.className = 'feedback-box ng';
+      qbFb.textContent = '❌ 不正解。4.0×10⁴ Pa での体積比（エタノール 2.0 L : 水蒸気 4.0 L ＝ 1 : 2）から、水の物質量（mol）を求めて 18 g/mol を掛けましょう。';
+    }
+  }));
+
+  // ===== アニメーションループ =====
+  let lastTs = 0;
+  function animate(ts) {
+    const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
+    lastTs = ts;
+
+    if (currentPage === 2) {
+      if (isPlaying) {
+        simV -= dt * 1.45;
+        if (simV <= 0) {
+          simV = 0;
+          stopPlay();
+        }
+        updateSimUI();
+      }
+      drawChamberCanvas(ts / 1000);
+    }
+    requestAnimationFrame(animate);
+  }
+
+  // ===== 初期化 =====
+  window.onload = function() {
+    resizeCanvases();
+    drawP1MiniGraph();
+    updateSimUI();
+    renderP3A();
+    renderP3B();
+    updateP4BSteps();
+    requestAnimationFrame(animate);
+  };
+})();
+</script>
+</body>
+</html>
