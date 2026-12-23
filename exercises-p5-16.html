@@ -1,0 +1,2522 @@
+<!DOCTYPE html>
+<html lang="ja" data-font-size="lg">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>錯イオン3D シミュレーター（教室後方席対応・特大文字版）</title>
+<style>
+  /* ==================== 1. フォントサイズ変数（標準／拡大[初期]／特大） ==================== */
+  :root,
+  html[data-font-size="lg"] {
+    --fs-title: 22px;
+    --fs-nav: 19px;
+    --fs-h2: 27px;
+    --fs-body: 22px;
+    --fs-sub: 19px;
+    --fs-btn: 19px;
+    --fs-formula: 30px;
+    --fs-choice: 23px;
+    --fs-badge: 18px;
+  }
+  html[data-font-size="std"] {
+    --fs-title: 20px;
+    --fs-nav: 17px;
+    --fs-h2: 23px;
+    --fs-body: 19px;
+    --fs-sub: 17px;
+    --fs-btn: 17px;
+    --fs-formula: 26px;
+    --fs-choice: 20px;
+    --fs-badge: 16px;
+  }
+  html[data-font-size="xl"] {
+    --fs-title: 24px;
+    --fs-nav: 21px;
+    --fs-h2: 30px;
+    --fs-body: 25px;
+    --fs-sub: 21px;
+    --fs-btn: 21px;
+    --fs-formula: 34px;
+    --fs-choice: 26px;
+    --fs-badge: 20px;
+  }
+
+  /* 化学式の上付き・下付きを大きく太く保つ */
+  sub, sup {
+    font-size: 0.80em !important;
+    font-weight: 800 !important;
+    line-height: 0;
+    position: relative;
+    vertical-align: baseline;
+  }
+  sup { top: -0.45em; }
+  sub { bottom: -0.22em; }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background: #eef2f6;
+    color: #0f172a;
+    font-family: 'BIZ UDPGothic', 'Yu Gothic UI', 'Meiryo', 'Hiragino Kaku Gothic ProN', sans-serif;
+    font-size: var(--fs-body);
+    font-weight: 700;
+    line-height: 1.3;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app {
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ==================== 2. ヘッダー（厳密に1行・62px固定） ==================== */
+  .app-header {
+    height: 62px;
+    padding: 0 12px;
+    gap: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #0f172a;
+    color: #ffffff;
+    border-bottom: 3px solid #1d4ed8;
+    flex-shrink: 0;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: var(--fs-title);
+    font-weight: 900;
+    letter-spacing: 0.02em;
+    flex-shrink: 0;
+  }
+  .brand-pill {
+    background: #1d4ed8;
+    color: #ffffff;
+    padding: 2px 8px;
+    border-radius: 7px;
+    font-size: 16px;
+    font-weight: 900;
+    border: 2px solid #93c5fd;
+  }
+
+  .nav-tabs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+  }
+  .nav-tab {
+    background: #1e293b;
+    color: #f1f5f9;
+    border: 2.5px solid #64748b;
+    border-radius: 9px;
+    padding: 5px 12px;
+    font-family: inherit;
+    font-size: var(--fs-nav);
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+    line-height: 1.15;
+  }
+  .nav-tab:hover { background: #334155; }
+  .nav-tab.is-active {
+    background: #1d4ed8;
+    color: #ffffff;
+    border-color: #ffffff;
+    box-shadow: 0 0 0 2px #93c5fd;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    flex-wrap: nowrap;
+  }
+
+  .font-toggle-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    background: #1e293b;
+    padding: 3px;
+    border-radius: 9px;
+    border: 2px solid #64748b;
+  }
+  .font-toggle-group > button.font-size-btn {
+    background: #ffffff;
+    color: #0f172a;
+    border: 2px solid #475569;
+    border-radius: 7px;
+    padding: 4px 9px;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+    line-height: 1.1;
+  }
+  .font-toggle-group > button.font-size-btn.active,
+  .font-toggle-group > button.font-size-btn[aria-pressed="true"] {
+    background: #1d4ed8 !important;
+    color: #ffffff !important;
+    border: 2.5px solid #0f172a !important;
+    box-shadow: 0 0 0 2px #93c5fd !important;
+  }
+
+  .fs-btn {
+    background: #334155;
+    color: #ffffff;
+    border: 2.5px solid #94a3b8;
+    border-radius: 9px;
+    padding: 5px 10px;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .fs-btn:hover { background: #475569; }
+
+  /* ==================== 3. メイン領域（残り高さ100%・スクロールなし） ==================== */
+  .app-main {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    padding: 10px 12px;
+    display: flex;
+  }
+
+  .page {
+    display: none;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    gap: 12px;
+  }
+  .page.is-active {
+    display: flex;
+  }
+
+  /* カード共通 */
+  .card {
+    background: #ffffff;
+    border: 2.5px solid #334155;
+    border-radius: 12px;
+    box-shadow: 0 3px 0 rgba(15, 23, 42, 0.16);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    min-width: 0;
+    overflow: hidden;
+  }
+  .card-head {
+    background: #e2e8f0;
+    border-bottom: 2.5px solid #334155;
+    padding: 7px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .card-body {
+    flex: 1;
+    min-height: 0;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow: hidden;
+  }
+
+  /* 汎用ボタン */
+  .zoom-btn {
+    background: #0f172a;
+    color: #ffffff;
+    border: 2px solid #0f172a;
+    border-radius: 8px;
+    padding: 4px 10px;
+    font-family: inherit;
+    font-size: var(--fs-badge);
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .zoom-btn:hover { background: #1d4ed8; border-color: #1d4ed8; }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 8px;
+    font-size: var(--fs-badge);
+    font-weight: 900;
+    border: 2px solid #0f172a;
+    white-space: nowrap;
+  }
+  .badge-dark { background: #0f172a; color: #ffffff; }
+  .badge-blue { background: #dbeafe; color: #1e3a8a; border-color: #1d4ed8; }
+  .badge-amber { background: #fef3c7; color: #78350f; border-color: #b45309; }
+  .badge-green { background: #dcfce7; color: #14532d; border-color: #15803d; }
+
+  /* 視点プリセットボタン（全ページ共通・高詳細度CSS） */
+  .preset-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: nowrap;
+  }
+  .preset-group > button.preset-btn {
+    background: #ffffff;
+    color: #0f172a;
+    border: 2.5px solid #334155;
+    border-radius: 8px;
+    padding: 5px 11px;
+    font-family: inherit;
+    font-size: var(--fs-btn);
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+    line-height: 1.1;
+  }
+  .preset-group > button.preset-btn:hover {
+    background: #eff6ff;
+    border-color: #1d4ed8;
+  }
+  .preset-group > button.preset-btn.active,
+  .preset-group > button.preset-btn[aria-pressed="true"] {
+    background: #1d4ed8 !important;
+    color: #ffffff !important;
+    border: 2.5px solid #0f172a !important;
+    box-shadow: 0 2px 0 #0f172a, 0 0 0 2px #93c5fd !important;
+  }
+
+  .ctrl-btn {
+    background: #ffffff;
+    color: #0f172a;
+    border: 2.5px solid #334155;
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-family: inherit;
+    font-size: var(--fs-btn);
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+    line-height: 1.1;
+  }
+  .ctrl-btn.is-on {
+    background: #0f172a;
+    color: #ffffff;
+  }
+
+  /* 3D ビューア */
+  .canvas-wrap {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    position: relative;
+    background: radial-gradient(circle at 50% 42%, #ffffff 0%, #dbe4f0 100%);
+    overflow: hidden;
+    touch-action: none;
+    cursor: grab;
+  }
+  .canvas-wrap:active { cursor: grabbing; }
+  .canvas-wrap canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .viewer-foot {
+    background: #f1f5f9;
+    border-top: 2.5px solid #334155;
+    padding: 7px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  .viewer-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+  .legend-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: var(--fs-sub);
+    font-weight: 800;
+    color: #0f172a;
+  }
+  .swatch {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+  .dot {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 2px solid #0f172a;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  /* サブタブ */
+  .sub-tabs {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    flex: 1;
+    min-width: 0;
+  }
+  .sub-tab {
+    background: #ffffff;
+    color: #0f172a;
+    border: 2.5px solid #334155;
+    border-radius: 8px;
+    padding: 5px 12px;
+    font-family: inherit;
+    font-size: var(--fs-btn);
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .sub-tab.is-active {
+    background: #1d4ed8;
+    color: #ffffff;
+    border-color: #0f172a;
+  }
+  .sub-panel {
+    display: none;
+    flex: 1;
+    min-height: 0;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .sub-panel.is-active {
+    display: flex;
+  }
+
+  /* ==================== 4. ページ1：1.問題 ==================== */
+  #page-problem .col-left { width: 54%; }
+  #page-problem .col-right { width: 46%; }
+
+  .prompt-bar {
+    font-size: var(--fs-body);
+    font-weight: 900;
+    color: #0f172a;
+    background: #fefce8;
+    border: 2.5px solid #ca8a04;
+    border-radius: 10px;
+    padding: 8px 12px;
+    flex-shrink: 0;
+  }
+  .choice-grid {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 10px;
+  }
+  .q16-card {
+    background: #ffffff;
+    border: 2.5px solid #334155;
+    border-radius: 11px;
+    padding: 6px 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    font-family: inherit;
+    text-align: left;
+    box-shadow: 0 2px 0 rgba(15,23,42,0.12);
+    min-height: 0;
+    overflow: hidden;
+  }
+  .q16-card:hover { background: #eff6ff; border-color: #1d4ed8; }
+  .q16-card.is-correct {
+    background: #dcfce7;
+    border-color: #15803d;
+    box-shadow: 0 0 0 3px #86efac;
+  }
+  .q16-card.is-wrong {
+    background: #fee2e2;
+    border-color: #b91c1c;
+    box-shadow: 0 0 0 3px #fca5a5;
+  }
+  .q16-svg {
+    width: 112px;
+    height: 112px;
+    flex-shrink: 0;
+  }
+  .q16-label {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+  }
+  .q16-num {
+    font-size: var(--fs-h2);
+    font-weight: 900;
+    color: #0f172a;
+    line-height: 1.05;
+  }
+  .q16-name {
+    font-size: var(--fs-choice);
+    font-weight: 900;
+    color: #0f172a;
+    line-height: 1.1;
+  }
+  .q16-note {
+    font-size: var(--fs-sub);
+    font-weight: 700;
+    color: #475569;
+  }
+
+  .feedback-bar {
+    background: #f1f5f9;
+    border: 2.5px solid #475569;
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: var(--fs-body);
+    font-weight: 800;
+    color: #0f172a;
+    flex-shrink: 0;
+  }
+  .feedback-bar.ok { background: #dcfce7; border-color: #15803d; color: #14532d; }
+  .feedback-bar.ng { background: #fee2e2; border-color: #b91c1c; color: #7f1d1d; }
+
+  .exp-step-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .exp-step-btn {
+    background: #ffffff;
+    color: #0f172a;
+    border: 2.5px solid #334155;
+    border-radius: 9px;
+    padding: 7px 8px;
+    font-family: inherit;
+    font-size: var(--fs-btn);
+    font-weight: 900;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .exp-step-btn.is-active {
+    background: #0f172a;
+    color: #ffffff;
+  }
+  .exp-stage {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    background: #f8fafc;
+    border: 2.5px solid #334155;
+    border-radius: 12px;
+    padding: 12px 18px;
+  }
+  .eq-pill {
+    display: inline-block;
+    background: #e2e8f0;
+    border: 2px solid #334155;
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: var(--fs-body);
+    font-weight: 900;
+    color: #0f172a;
+    margin-top: 8px;
+  }
+
+  /* ==================== 5. ページ2：2.図鑑 ==================== */
+  #page-gallery .col-left { width: 53%; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+  #page-gallery .col-right { width: 47%; }
+
+  .ion-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 7px;
+    flex-shrink: 0;
+  }
+  .ion-btn {
+    background: #ffffff;
+    color: #0f172a;
+    border: 2.5px solid #334155;
+    border-radius: 10px;
+    padding: 8px 6px;
+    font-family: inherit;
+    font-size: var(--fs-btn);
+    font-weight: 900;
+    cursor: pointer;
+    white-space: nowrap;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    box-shadow: 0 2px 0 rgba(15,23,42,0.12);
+  }
+  .ion-btn:hover { background: #eff6ff; border-color: #1d4ed8; }
+  .ion-btn.is-active {
+    background: #1d4ed8;
+    color: #ffffff;
+    border-color: #0f172a;
+    box-shadow: 0 0 0 2px #93c5fd;
+  }
+  .ion-tag {
+    font-size: 13px;
+    font-weight: 800;
+    color: #334155;
+    background: #e2e8f0;
+    padding: 1px 6px;
+    border-radius: 5px;
+  }
+  .ion-btn.is-active .ion-tag {
+    background: #0f172a;
+    color: #ffffff;
+  }
+  .ion-ref-tile {
+    background: #fef9c3;
+    border: 2.5px solid #ca8a04;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--fs-badge);
+    font-weight: 900;
+    color: #713f12;
+    text-align: center;
+    padding: 4px;
+    line-height: 1.15;
+  }
+
+  .metric-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .metric-tile {
+    background: #f8fafc;
+    border: 2px solid #475569;
+    border-radius: 9px;
+    padding: 7px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .metric-k {
+    font-size: var(--fs-badge);
+    font-weight: 800;
+    color: #475569;
+  }
+  .metric-v {
+    font-size: var(--fs-h2);
+    font-weight: 900;
+    color: #0f172a;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .rule-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    flex: 1;
+    min-height: 0;
+  }
+  .rule-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--fs-sub);
+    font-weight: 800;
+  }
+  .rule-table th, .rule-table td {
+    border: 2px solid #334155;
+    padding: 4px 8px;
+    text-align: left;
+  }
+  .rule-table th { background: #e2e8f0; font-weight: 900; }
+
+  /* ==================== 6. ページ3：3.異性体（二画面） ==================== */
+  #page-isomer {
+    flex-direction: column;
+    gap: 8px;
+  }
+  .iso-top {
+    height: 58px;
+    background: #ffffff;
+    border: 2.5px solid #334155;
+    border-radius: 11px;
+    padding: 0 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .iso-shape-group {
+    display: inline-flex;
+    gap: 6px;
+  }
+  .iso-shape-btn {
+    background: #ffffff;
+    color: #0f172a;
+    border: 2.5px solid #334155;
+    border-radius: 8px;
+    padding: 5px 14px;
+    font-family: inherit;
+    font-size: var(--fs-btn);
+    font-weight: 900;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .iso-shape-btn.is-active {
+    background: #1d4ed8;
+    color: #ffffff;
+    border-color: #0f172a;
+  }
+  .iso-dual {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .iso-dock {
+    background: #ffffff;
+    border: 2.5px solid #334155;
+    border-radius: 11px;
+    padding: 8px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    flex-shrink: 0;
+  }
+  .iso-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: nowrap;
+    overflow: hidden;
+  }
+  .pair-btn {
+    background: #ffffff;
+    color: #0f172a;
+    border: 2.5px solid #334155;
+    border-radius: 8px;
+    padding: 5px 8px;
+    font-family: inherit;
+    font-size: var(--fs-btn);
+    font-weight: 900;
+    cursor: pointer;
+    white-space: nowrap;
+    flex: 1;
+    text-align: center;
+  }
+  .pair-btn.is-trans { border-color: #b91c1c; color: #7f1d1d; }
+  .pair-btn.is-active {
+    background: #0f172a;
+    color: #ffffff;
+    border-color: #0f172a;
+  }
+  .octa-mode-btn {
+    background: #e2e8f0;
+    color: #0f172a;
+    border: 2.5px solid #334155;
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-family: inherit;
+    font-size: var(--fs-badge);
+    font-weight: 900;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .octa-mode-btn.is-active {
+    background: #1d4ed8;
+    color: #ffffff;
+    border-color: #0f172a;
+  }
+  .iso-action-btn {
+    background: #15803d;
+    color: #ffffff;
+    border: 2.5px solid #0f172a;
+    border-radius: 9px;
+    padding: 6px 14px;
+    font-family: inherit;
+    font-size: var(--fs-btn);
+    font-weight: 900;
+    cursor: pointer;
+    white-space: nowrap;
+    box-shadow: 0 2px 0 #0f172a;
+  }
+  .iso-action-btn:hover { background: #166534; }
+  .iso-result-pill {
+    flex: 1;
+    text-align: center;
+    padding: 5px 10px;
+    border-radius: 8px;
+    border: 2.5px solid #475569;
+    background: #f1f5f9;
+    font-size: var(--fs-sub);
+    font-weight: 900;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .iso-result-pill.ok { background: #dcfce7; border-color: #15803d; color: #14532d; }
+  .iso-result-pill.ng { background: #fee2e2; border-color: #b91c1c; color: #7f1d1d; }
+
+  /* ==================== 7. ページ4：4.クイズ ==================== */
+  #page-quiz .col-left { width: 56%; }
+  #page-quiz .col-right { width: 44%; }
+
+  .quiz-jumps {
+    display: inline-flex;
+    gap: 5px;
+  }
+  .q-jump {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    border: 2.5px solid #334155;
+    background: #ffffff;
+    color: #0f172a;
+    font-family: inherit;
+    font-size: var(--fs-badge);
+    font-weight: 900;
+    cursor: pointer;
+  }
+  .q-jump.is-active { background: #1d4ed8; color: #ffffff; border-color: #0f172a; }
+  .q-jump.is-ok { background: #dcfce7; border-color: #15803d; color: #14532d; }
+  .q-jump.is-ng { background: #fee2e2; border-color: #b91c1c; color: #7f1d1d; }
+
+  .quiz-choices {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 10px;
+  }
+  .quiz-choice-btn {
+    background: #ffffff;
+    color: #0f172a;
+    border: 2.5px solid #334155;
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-family: inherit;
+    font-size: var(--fs-choice);
+    font-weight: 900;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    box-shadow: 0 3px 0 rgba(15,23,42,0.14);
+  }
+  .quiz-choice-btn:hover { background: #eff6ff; border-color: #1d4ed8; }
+  .quiz-choice-btn.is-correct { background: #dcfce7; border-color: #15803d; color: #14532d; }
+  .quiz-choice-btn.is-wrong { background: #fee2e2; border-color: #b91c1c; color: #7f1d1d; }
+
+  .quiz-mask {
+    position: absolute;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.90);
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    z-index: 5;
+    text-align: center;
+    padding: 20px;
+  }
+  .quiz-mask.is-hidden { display: none; }
+
+  /* ==================== 8. 🔍 拡大表示スポットライトモーダル ==================== */
+  #zoom-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.88);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    padding: 28px;
+    cursor: pointer;
+  }
+  #zoom-modal.is-open { display: flex; }
+  .zoom-card {
+    background: #ffffff;
+    border: 5px solid #1d4ed8;
+    border-radius: 20px;
+    padding: 36px 44px;
+    max-width: 92vw;
+    max-height: 86vh;
+    text-align: center;
+    color: #0f172a;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    align-items: center;
+    justify-content: center;
+  }
+  #zoom-title {
+    font-size: 28px;
+    font-weight: 900;
+    color: #1d4ed8;
+  }
+  #zoom-content {
+    font-size: 46px;
+    font-weight: 900;
+    line-height: 1.35;
+    color: #0f172a;
+  }
+  #zoom-sub {
+    font-size: 32px;
+    font-weight: 800;
+    color: #334155;
+  }
+  .zoom-close-hint {
+    font-size: 20px;
+    font-weight: 800;
+    color: #475569;
+    background: #f1f5f9;
+    padding: 6px 18px;
+    border-radius: 999px;
+    border: 2px solid #94a3b8;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- ==================== ヘッダー（厳密1行・62px） ==================== -->
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-pill">3D</span>
+      <span>錯イオン3D</span>
+    </div>
+
+    <nav class="nav-tabs" aria-label="学習ページ">
+      <button type="button" class="nav-tab is-active" data-page="page-problem">1.問題</button>
+      <button type="button" class="nav-tab" data-page="page-gallery">2.図鑑</button>
+      <button type="button" class="nav-tab" data-page="page-isomer">3.異性体</button>
+      <button type="button" class="nav-tab" data-page="page-quiz">4.クイズ</button>
+    </nav>
+
+    <div class="header-right">
+      <div class="font-toggle-group" role="group" aria-label="文字サイズ切替">
+        <button type="button" class="font-size-btn" data-fsize="std" aria-pressed="false">標準</button>
+        <button type="button" class="font-size-btn" data-fsize="lg" aria-pressed="false">拡大</button>
+        <button type="button" class="font-size-btn" data-fsize="xl" aria-pressed="false">特大</button>
+      </div>
+      <button type="button" id="btn-fullscreen" class="fs-btn">全画面</button>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <!-- ==================== ページ1：1.問題 ==================== -->
+    <section id="page-problem" class="page is-active" aria-label="問題解説">
+      <div class="card col-left">
+        <div class="card-head">
+          <div class="sub-tabs" role="tablist">
+            <button type="button" class="sub-tab is-active" data-p1tab="q16">問16：立体構造</button>
+            <button type="button" class="sub-tab" data-p1tab="exp">実験Ⅱ：色の変化（問15）</button>
+          </div>
+          <button type="button" class="zoom-btn" id="p1-zoom-btn">🔍 拡大</button>
+        </div>
+
+        <div class="card-body">
+          <!-- サブタブ1：問16（デフォルト） -->
+          <div id="p1-panel-q16" class="sub-panel is-active">
+            <div class="prompt-bar">
+              実験Ⅱでできた [Cu(NH<sub>3</sub>)<sub>4</sub>]<sup>2+</sup> の立体構造はどれか。（●：Cu<sup>2+</sup>　○：配位子）
+            </div>
+
+            <div class="choice-grid" id="q16-grid">
+              <button type="button" class="q16-card" data-choice="1">
+                <svg class="q16-svg" viewBox="0 0 100 100" aria-hidden="true">
+                  <line x1="18" y1="50" x2="82" y2="50" stroke="#0f172a" stroke-width="5"/>
+                  <circle cx="50" cy="50" r="14" fill="#ea580c" stroke="#0f172a" stroke-width="3"/>
+                  <circle cx="18" cy="50" r="9" fill="#ffffff" stroke="#0f172a" stroke-width="3"/>
+                  <circle cx="82" cy="50" r="9" fill="#ffffff" stroke="#0f172a" stroke-width="3"/>
+                </svg>
+                <div class="q16-label">
+                  <span class="q16-num">①</span>
+                  <span class="q16-name">直線形</span>
+                  <span class="q16-note">※例示</span>
+                </div>
+              </button>
+
+              <button type="button" class="q16-card" data-choice="2">
+                <svg class="q16-svg" viewBox="0 0 100 100" aria-hidden="true">
+                  <polygon points="50,15 17,76 83,76" fill="none" stroke="#64748b" stroke-width="2.5" stroke-dasharray="4 3"/>
+                  <line x1="50" y1="56" x2="50" y2="15" stroke="#0f172a" stroke-width="4"/>
+                  <line x1="50" y1="56" x2="17" y2="76" stroke="#0f172a" stroke-width="4"/>
+                  <line x1="50" y1="56" x2="83" y2="76" stroke="#0f172a" stroke-width="4"/>
+                  <line x1="50" y1="56" x2="54" y2="85" stroke="#0f172a" stroke-width="4"/>
+                  <circle cx="50" cy="56" r="13" fill="#ea580c" stroke="#0f172a" stroke-width="3"/>
+                  <circle cx="50" cy="15" r="8" fill="#ffffff" stroke="#0f172a" stroke-width="3"/>
+                  <circle cx="17" cy="76" r="8" fill="#ffffff" stroke="#0f172a" stroke-width="3"/>
+                  <circle cx="83" cy="76" r="8" fill="#ffffff" stroke="#0f172a" stroke-width="3"/>
+                  <circle cx="54" cy="85" r="8" fill="#ffffff" stroke="#0f172a" stroke-width="3"/>
+                </svg>
+                <div class="q16-label">
+                  <span class="q16-num">②</span>
+                  <span class="q16-name">正四面体形</span>
+                  <span class="q16-note">109.5°</span>
+                </div>
+              </button>
+
+              <button type="button" class="q16-card" data-choice="3">
+                <svg class="q16-svg" viewBox="0 0 100 100" aria-hidden="true">
+                  <polygon points="22,68 42,32 82,32 62,68" fill="rgba(29,78,216,0.1)" stroke="#1e293b" stroke-width="2.5"/>
+                  <line x1="52" y1="50" x2="22" y2="68" stroke="#0f172a" stroke-width="4"/>
+                  <line x1="52" y1="50" x2="42" y2="32" stroke="#0f172a" stroke-width="4"/>
+                  <line x1="52" y1="50" x2="82" y2="32" stroke="#0f172a" stroke-width="4"/>
+                  <line x1="52" y1="50" x2="62" y2="68" stroke="#0f172a" stroke-width="4"/>
+                  <circle cx="52" cy="50" r="13" fill="#ea580c" stroke="#0f172a" stroke-width="3"/>
+                  <circle cx="22" cy="68" r="8" fill="#ffffff" stroke="#0f172a" stroke-width="3"/>
+                  <circle cx="42" cy="32" r="8" fill="#ffffff" stroke="#0f172a" stroke-width="3"/>
+                  <circle cx="82" cy="32" r="8" fill="#ffffff" stroke="#0f172a" stroke-width="3"/>
+                  <circle cx="62" cy="68" r="8" fill="#ffffff" stroke="#0f172a" stroke-width="3"/>
+                </svg>
+                <div class="q16-label">
+                  <span class="q16-num">③</span>
+                  <span class="q16-name">正方形</span>
+                  <span class="q16-note">90°（平面）</span>
+                </div>
+              </button>
+
+              <button type="button" class="q16-card" data-choice="4">
+                <svg class="q16-svg" viewBox="0 0 100 100" aria-hidden="true">
+                  <polygon points="20,56 38,40 80,44 62,60" fill="rgba(29,78,216,0.08)" stroke="#64748b" stroke-width="2" stroke-dasharray="4 3"/>
+                  <line x1="50" y1="50" x2="50" y2="12" stroke="#0f172a" stroke-width="3.5"/>
+                  <line x1="50" y1="50" x2="50" y2="88" stroke="#0f172a" stroke-width="3.5"/>
+                  <line x1="50" y1="50" x2="20" y2="56" stroke="#0f172a" stroke-width="3.5"/>
+                  <line x1="50" y1="50" x2="80" y2="44" stroke="#0f172a" stroke-width="3.5"/>
+                  <line x1="50" y1="50" x2="38" y2="40" stroke="#0f172a" stroke-width="3.5"/>
+                  <line x1="50" y1="50" x2="62" y2="60" stroke="#0f172a" stroke-width="3.5"/>
+                  <circle cx="50" cy="50" r="12" fill="#ea580c" stroke="#0f172a" stroke-width="3"/>
+                  <circle cx="50" cy="12" r="7.5" fill="#ffffff" stroke="#0f172a" stroke-width="2.5"/>
+                  <circle cx="50" cy="88" r="7.5" fill="#ffffff" stroke="#0f172a" stroke-width="2.5"/>
+                  <circle cx="20" cy="56" r="7.5" fill="#ffffff" stroke="#0f172a" stroke-width="2.5"/>
+                  <circle cx="80" cy="44" r="7.5" fill="#ffffff" stroke="#0f172a" stroke-width="2.5"/>
+                  <circle cx="38" cy="40" r="7.5" fill="#ffffff" stroke="#0f172a" stroke-width="2.5"/>
+                  <circle cx="62" cy="60" r="7.5" fill="#ffffff" stroke="#0f172a" stroke-width="2.5"/>
+                </svg>
+                <div class="q16-label">
+                  <span class="q16-num">④</span>
+                  <span class="q16-name">正八面体形</span>
+                  <span class="q16-note">90°/180°</span>
+                </div>
+              </button>
+            </div>
+
+            <div id="q16-feedback" class="feedback-bar">
+              ①〜④を押して 3D で形を確かめよう（解答番号16）
+            </div>
+          </div>
+
+          <!-- サブタブ2：実験Ⅱ -->
+          <div id="p1-panel-exp" class="sub-panel">
+            <div class="exp-step-row">
+              <button type="button" class="exp-step-btn is-active" data-step="1">① 水溶液</button>
+              <button type="button" class="exp-step-btn" data-step="2">② NH<sub>3</sub> 少量</button>
+              <button type="button" class="exp-step-btn" data-step="3">③ NH<sub>3</sub> 過剰</button>
+            </div>
+
+            <div class="exp-stage">
+              <svg width="110" height="220" viewBox="0 0 90 180" aria-hidden="true" style="flex-shrink:0;">
+                <rect x="20" y="14" width="50" height="150" rx="25" fill="#ffffff" stroke="#0f172a" stroke-width="4.5"/>
+                <path id="exp-liquid" d="M23 76 L67 76 L67 139 A22 22 0 0 1 23 139 Z" fill="#38bdf8"/>
+                <ellipse id="exp-precip" cx="45" cy="146" rx="18" ry="10" fill="#bae6fd" stroke="#1e3a8a" stroke-width="2" style="display:none;"/>
+                <line x1="14" y1="14" x2="76" y2="14" stroke="#0f172a" stroke-width="6" stroke-linecap="round"/>
+              </svg>
+              <div style="flex:1; min-width:0;">
+                <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+                  <span id="exp-badge" class="badge badge-blue">青色</span>
+                </div>
+                <div id="exp-title" style="font-size:var(--fs-h2); font-weight:900; color:#0f172a;"></div>
+                <div id="exp-eq" class="eq-pill"></div>
+              </div>
+            </div>
+
+            <div class="feedback-bar ok">
+              問15 正解：⑥（ウ：青白 ／ エ：深青）
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card col-right">
+        <div class="card-head">
+          <span id="p1-hud-formula" style="font-size:var(--fs-formula); font-weight:900;">[Cu(NH<sub>3</sub>)<sub>4</sub>]<sup>2+</sup></span>
+          <span id="p1-hud-shape" class="badge badge-dark">正方形</span>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="canvas-problem"></canvas>
+        </div>
+        <div class="viewer-foot">
+          <div class="viewer-controls">
+            <div class="preset-group" id="preset-problem" role="group" aria-label="問題解説の視点">
+              <button type="button" class="preset-btn" data-preset="oblique" aria-pressed="false">斜め</button>
+              <button type="button" class="preset-btn" data-preset="side" aria-pressed="false">真横</button>
+              <button type="button" class="preset-btn" data-preset="top" aria-pressed="false">真上</button>
+            </div>
+            <button type="button" class="ctrl-btn" id="p1-autorot">自動回転</button>
+          </div>
+          <div class="legend-row">
+            <span class="swatch"><span class="dot" style="background:#ea580c;"></span>Cu<sup>2+</sup>（橙）</span>
+            <span class="swatch"><span class="dot" style="background:#2563eb;"></span>NH<sub>3</sub>（青）</span>
+            <span style="color:#475569;">ドラッグで回転</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ページ2：2.図鑑 ==================== -->
+    <section id="page-gallery" class="page" aria-label="錯イオン図鑑">
+      <div class="col-left">
+        <div class="ion-grid" id="ion-grid"></div>
+
+        <div class="card" style="flex:1;">
+          <div class="card-head">
+            <div class="sub-tabs" role="tablist">
+              <button type="button" class="sub-tab is-active" data-p2tab="feat">特徴・色</button>
+              <button type="button" class="sub-tab" data-p2tab="rule">名称のルール</button>
+              <button type="button" class="sub-tab" data-p2tab="eq">反応式</button>
+            </div>
+            <button type="button" class="zoom-btn" id="p2-zoom-btn">🔍 拡大</button>
+          </div>
+          <div class="card-body">
+            <div id="p2-panel-feat" class="sub-panel is-active">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+                <span id="p2-formula" style="font-size:var(--fs-formula); font-weight:900;"></span>
+                <span id="p2-src-badge" class="badge badge-blue">教科書 表4</span>
+              </div>
+              <div id="p2-name" style="font-size:var(--fs-h2); font-weight:900; color:#1e293b;"></div>
+              <div class="metric-grid" style="flex:1; align-content:center;">
+                <div class="metric-tile">
+                  <span class="metric-k">形（同一配位子）</span>
+                  <span id="p2-shape" class="metric-v"></span>
+                </div>
+                <div class="metric-tile">
+                  <span class="metric-k">配位数</span>
+                  <span id="p2-coord" class="metric-v"></span>
+                </div>
+                <div class="metric-tile">
+                  <span class="metric-k">配位子</span>
+                  <span id="p2-lig" class="metric-v"></span>
+                </div>
+                <div class="metric-tile">
+                  <span class="metric-k">溶液の色</span>
+                  <span id="p2-solcolor" class="metric-v"></span>
+                </div>
+              </div>
+              <div id="p2-note" class="feedback-bar" style="background:#f8fafc;"></div>
+            </div>
+
+            <div id="p2-panel-rule" class="sub-panel">
+              <div class="rule-grid">
+                <div>
+                  <div style="font-size:var(--fs-sub); font-weight:900; margin-bottom:4px;">配位子（表2）</div>
+                  <table class="rule-table">
+                    <tr><td>Cl<sup>−</sup></td><td>クロリド</td></tr>
+                    <tr><td>OH<sup>−</sup></td><td>ヒドロキシド</td></tr>
+                    <tr><td>CN<sup>−</sup></td><td>シアニド</td></tr>
+                    <tr><td>H<sub>2</sub>O</td><td>アクア</td></tr>
+                    <tr><td>NH<sub>3</sub></td><td>アンミン</td></tr>
+                  </table>
+                </div>
+                <div>
+                  <div style="font-size:var(--fs-sub); font-weight:900; margin-bottom:4px;">数詞（表3）</div>
+                  <table class="rule-table">
+                    <tr><td>1</td><td>モノ</td></tr>
+                    <tr><td>2</td><td>ジ</td></tr>
+                    <tr><td>3</td><td>トリ</td></tr>
+                    <tr><td>4</td><td>テトラ</td></tr>
+                    <tr><td>5</td><td>ペンタ</td></tr>
+                    <tr><td>6</td><td>ヘキサ</td></tr>
+                  </table>
+                </div>
+              </div>
+              <div class="feedback-bar" style="background:#eff6ff; border-color:#1d4ed8; color:#1e3a8a;">
+                陰イオンは末尾に「酸」（例：鉄(II)酸イオン）
+              </div>
+            </div>
+
+            <div id="p2-panel-eq" class="sub-panel" style="justify-content:center; gap:12px;">
+              <div id="p2-eq-formula" style="font-size:var(--fs-h2); font-weight:900; color:#1d4ed8;"></div>
+              <div id="p2-eq-box" class="eq-pill" style="font-size:var(--fs-choice); padding:14px 16px;"></div>
+              <div id="p2-eq-note" style="font-size:var(--fs-body); font-weight:800; color:#334155;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card col-right">
+        <div class="card-head">
+          <span id="p2-hud-formula" style="font-size:var(--fs-formula); font-weight:900;"></span>
+          <span id="p2-hud-shape" class="badge badge-dark"></span>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="canvas-gallery"></canvas>
+        </div>
+        <div class="viewer-foot">
+          <div class="viewer-controls">
+            <div class="preset-group" id="preset-gallery" role="group" aria-label="図鑑の視点">
+              <button type="button" class="preset-btn" data-preset="oblique" aria-pressed="false">斜め</button>
+              <button type="button" class="preset-btn" data-preset="side" aria-pressed="false">真横</button>
+              <button type="button" class="preset-btn" data-preset="top" aria-pressed="false">真上</button>
+            </div>
+            <button type="button" class="ctrl-btn" id="p2-autorot">自動回転</button>
+          </div>
+          <div class="legend-row" id="p2-legend"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ページ3：3.異性体 ==================== -->
+    <section id="page-isomer" class="page" aria-label="シス・トランス異性体">
+      <div class="iso-top">
+        <div class="iso-shape-group" role="group" aria-label="形を選択">
+          <button type="button" class="iso-shape-btn is-active" data-isoshape="square">四角形</button>
+          <button type="button" class="iso-shape-btn" data-isoshape="tetra">四面体</button>
+          <button type="button" class="iso-shape-btn" data-isoshape="octa">八面体</button>
+        </div>
+        <span class="badge badge-amber">異なる配位子（距離違い）のため「四角形・四面体・八面体」</span>
+        <span id="iso-verify-badge" class="badge badge-green">検証中...</span>
+      </div>
+
+      <div class="iso-dual">
+        <div class="card">
+          <div class="card-head">
+            <span style="font-size:var(--fs-h2); font-weight:900;">基準モデル（固定）</span>
+            <span id="iso-ref-chip" class="badge badge-blue">シス形（①-②）</span>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvas-iso-ref"></canvas>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <span style="font-size:var(--fs-h2); font-weight:900;">選択モデル（回転して比較）</span>
+            <span id="iso-cmp-chip" class="badge badge-green">✓ 一致！</span>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvas-iso-cmp"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="iso-dock">
+        <div class="iso-row" id="iso-pair-row"></div>
+        <div class="iso-row" style="justify-content:space-between; gap:10px;">
+          <button type="button" id="btn-iso-superpose" class="iso-action-btn">↻ 回転で重ね合わせる</button>
+          <button type="button" id="btn-iso-reset" class="ctrl-btn">↺ リセット</button>
+          <div class="preset-group" id="preset-isomer" role="group" aria-label="異性体の視点">
+            <button type="button" class="preset-btn" data-preset="oblique" aria-pressed="false">斜め</button>
+            <button type="button" class="preset-btn" data-preset="side" aria-pressed="false">真横</button>
+            <button type="button" class="preset-btn" data-preset="top" aria-pressed="false">真上</button>
+          </div>
+          <div id="iso-result" class="iso-result-pill">ボタンを押して回転で比較</div>
+          <div class="legend-row" style="flex-wrap:nowrap;">
+            <span class="swatch"><span class="dot" style="background:#2563eb;"></span>NH<sub>3</sub>(短)</span>
+            <span class="swatch"><span class="dot" style="background:#ea580c;"></span>Cl<sup>−</sup>(長)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ページ4：4.クイズ ==================== -->
+    <section id="page-quiz" class="page" aria-label="定着確認クイズ">
+      <div class="card col-left">
+        <div class="card-head">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span id="quiz-num" class="badge badge-dark">第 1 / 5 問</span>
+            <span id="quiz-score" class="badge badge-green">正解 0 / 0</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <div class="quiz-jumps" id="quiz-jumps"></div>
+            <button type="button" class="zoom-btn" id="p4-zoom-btn">🔍 拡大</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div id="quiz-qtext" style="font-size:var(--fs-h2); font-weight:900; background:#fefce8; border:2.5px solid #ca8a04; border-radius:10px; padding:12px 14px;"></div>
+
+          <div class="quiz-choices" id="quiz-choices"></div>
+
+          <div style="display:flex; align-items:center; gap:10px; flex-shrink:0;">
+            <div id="quiz-feedback" class="feedback-bar" style="flex:1;">4択から答えを選ぼう！</div>
+            <button type="button" id="btn-quiz-next" class="iso-action-btn" style="display:none; background:#1d4ed8;">次の問題へ →</button>
+            <button type="button" id="btn-quiz-reset" class="ctrl-btn" style="display:none;">最初から</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card col-right">
+        <div class="card-head">
+          <span id="p4-hud-formula" style="font-size:var(--fs-formula); font-weight:900;">？</span>
+          <span id="p4-hud-shape" class="badge badge-dark">回答後に表示</span>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="canvas-quiz"></canvas>
+          <div id="quiz-mask" class="quiz-mask">
+            <div style="font-size:74px; font-weight:900; line-height:1;">？</div>
+            <div style="font-size:var(--fs-h2); font-weight:900;">回答すると 3D で表示！</div>
+          </div>
+        </div>
+        <div class="viewer-foot">
+          <div class="viewer-controls">
+            <div class="preset-group" id="preset-quiz" role="group" aria-label="クイズの視点">
+              <button type="button" class="preset-btn" data-preset="oblique" aria-pressed="false">斜め</button>
+              <button type="button" class="preset-btn" data-preset="side" aria-pressed="false">真横</button>
+              <button type="button" class="preset-btn" data-preset="top" aria-pressed="false">真上</button>
+            </div>
+            <button type="button" class="ctrl-btn" id="p4-autorot">自動回転</button>
+          </div>
+          <div class="legend-row" id="p4-legend">ドラッグで回転</div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ==================== 🔍 拡大表示スポットライトモーダル ==================== -->
+<div id="zoom-modal" role="dialog" aria-modal="true" aria-label="拡大表示">
+  <div class="zoom-card">
+    <div id="zoom-title"></div>
+    <div id="zoom-content"></div>
+    <div id="zoom-sub"></div>
+    <div class="zoom-close-hint">クリック または Esc キーで閉じる</div>
+  </div>
+</div>
+
+<script>
+(function() {
+  "use strict";
+
+  window.currentCanvasFontScale = 1.50; // 初期値：拡大(lg)
+
+  /* ==================== 1. 高コントラスト配色（同系色ゼロ） ==================== */
+  const COLORS = {
+    Cu2:  { base: "#ea580c", light: "#fdba74", dark: "#9a3412", label: "Cu^2+", name: "Cu²⁺", desc: "橙" },
+    Fe2:  { base: "#059669", light: "#6ee7b7", dark: "#065f46", label: "Fe^2+", name: "Fe²⁺", desc: "緑" },
+    Fe3:  { base: "#d97706", light: "#fde68a", dark: "#92400e", label: "Fe^3+", name: "Fe³⁺", desc: "金" },
+    Ag1:  { base: "#475569", light: "#cbd5e1", dark: "#1e293b", label: "Ag^+",  name: "Ag⁺",  desc: "灰" },
+    Zn2:  { base: "#7c3aed", light: "#ddd6fe", dark: "#4c1d95", label: "Zn^2+", name: "Zn²⁺", desc: "紫" },
+    Al3:  { base: "#0284c7", light: "#bae6fd", dark: "#075985", label: "Al^3+", name: "Al³⁺", desc: "水色" },
+    M:    { base: "#475569", light: "#cbd5e1", dark: "#1e293b", label: "M",     name: "M",    desc: "灰" },
+
+    NH3:  { base: "#2563eb", light: "#93c5fd", dark: "#1e3a8a", label: "NH_3",  name: "NH₃",  desc: "青" },
+    CN:   { base: "#db2777", light: "#f9a8d4", dark: "#831843", label: "CN^-",  name: "CN⁻",  desc: "赤紫" },
+    OH:   { base: "#dc2626", light: "#fca5a5", dark: "#7f1d1d", label: "OH^-",  name: "OH⁻",  desc: "赤" },
+    Cl:   { base: "#ea580c", light: "#fdba74", dark: "#9a3412", label: "Cl^-",  name: "Cl⁻",  desc: "橙" }
+  };
+
+  /* ==================== 2. 視点プリセット＆共通同期ヘルパー ==================== */
+  const PRESETS = {
+    oblique: { pitch: 0.38, yaw: 0.56 },   // 22° / 32°
+    side:    { pitch: 0.0,  yaw: 0.0 },    // 真横（正方形は一列一直線）
+    top:     { pitch: Math.PI / 2 - 0.035, yaw: 0.0 } // 真上（ジンバルロック回避）
+  };
+
+  function syncPresetButtons(groupId, activeKey) {
+    const group = document.getElementById(groupId);
+    if (!group) return;
+    group.querySelectorAll("button.preset-btn").forEach((btn) => {
+      const baseText = btn.textContent.replace(/^✓\s*/, "");
+      const isAct = activeKey && btn.dataset.preset === activeKey;
+      btn.classList.toggle("active", !!isAct);
+      btn.setAttribute("aria-pressed", isAct ? "true" : "false");
+      btn.textContent = isAct ? "✓ " + baseText : baseText;
+    });
+  }
+
+  /* ==================== 3. 3D ベクトル・行列・クォータニオン数学 ==================== */
+  const vAdd = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+  const vSub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  const vScale = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
+  const vDot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const vCross = (a, b) => [
+    a[1] * b[2] - a[2] * b[1],
+    a[2] * b[0] - a[0] * b[2],
+    a[0] * b[1] - a[1] * b[0]
+  ];
+  const vLen = (a) => Math.hypot(a[0], a[1], a[2]);
+  const vNorm = (a) => {
+    const l = vLen(a) || 1;
+    return [a[0] / l, a[1] / l, a[2] / l];
+  };
+
+  const matIdent = () => [1,0,0, 0,1,0, 0,0,1];
+  function matMul(A, B) {
+    const C = new Array(9);
+    for (let r = 0; r < 3; r++) {
+      for (let c = 0; c < 3; c++) {
+        C[r*3+c] = A[r*3]*B[c] + A[r*3+1]*B[3+c] + A[r*3+2]*B[6+c];
+      }
+    }
+    return C;
+  }
+  const matVec = (M, v) => [
+    M[0]*v[0] + M[1]*v[1] + M[2]*v[2],
+    M[3]*v[0] + M[4]*v[1] + M[5]*v[2],
+    M[6]*v[0] + M[7]*v[1] + M[8]*v[2]
+  ];
+  const matDet = (M) =>
+    M[0]*(M[4]*M[8]-M[5]*M[7]) - M[1]*(M[3]*M[8]-M[5]*M[6]) + M[2]*(M[3]*M[7]-M[4]*M[6]);
+  function matRotAxis(axis, angle) {
+    const [x, y, z] = vNorm(axis);
+    const c = Math.cos(angle), s = Math.sin(angle), t = 1 - c;
+    return [
+      t*x*x + c,   t*x*y - s*z, t*x*z + s*y,
+      t*x*y + s*z, t*y*y + c,   t*y*z - s*x,
+      t*x*z - s*y, t*y*z + s*x, t*z*z + c
+    ];
+  }
+  function matFromCamera(pitch, yaw) {
+    const Rx = matRotAxis([1, 0, 0], pitch);
+    const Ry = matRotAxis([0, 1, 0], yaw);
+    return matMul(Rx, Ry);
+  }
+
+  // Shepperd 4分岐法：180°回転(trace=-1)でもNaN/ゼロ除算ゼロ
+  function mat3ToQuat(M) {
+    const m00 = M[0], m01 = M[1], m02 = M[2];
+    const m10 = M[3], m11 = M[4], m12 = M[5];
+    const m20 = M[6], m21 = M[7], m22 = M[8];
+    const tr = m00 + m11 + m22;
+    let w, x, y, z;
+    if (tr > 0) {
+      const S = Math.sqrt(tr + 1.0) * 2;
+      w = 0.25 * S; x = (m21 - m12) / S; y = (m02 - m20) / S; z = (m10 - m01) / S;
+    } else if (m00 > m11 && m00 > m22) {
+      const S = Math.sqrt(1.0 + m00 - m11 - m22) * 2;
+      w = (m21 - m12) / S; x = 0.25 * S; y = (m01 + m10) / S; z = (m02 + m20) / S;
+    } else if (m11 > m22) {
+      const S = Math.sqrt(1.0 + m11 - m00 - m22) * 2;
+      w = (m02 - m20) / S; x = (m01 + m10) / S; y = 0.25 * S; z = (m12 + m21) / S;
+    } else {
+      const S = Math.sqrt(1.0 + m22 - m00 - m11) * 2;
+      w = (m10 - m01) / S; x = (m02 + m20) / S; y = (m12 + m21) / S; z = 0.25 * S;
+    }
+    const l = Math.hypot(w, x, y, z) || 1;
+    return [w / l, x / l, y / l, z / l];
+  }
+  function quatToMat3(q) {
+    const [w, x, y, z] = q;
+    return [
+      1 - 2*(y*y + z*z), 2*(x*y - w*z),     2*(x*z + w*y),
+      2*(x*y + w*z),     1 - 2*(x*x + z*z), 2*(y*z - w*x),
+      2*(x*z - w*y),     2*(y*z + w*x),     1 - 2*(x*x + y*y)
+    ];
+  }
+  function quatSlerp(q1, q2, t) {
+    let dot = q1[0]*q2[0] + q1[1]*q2[1] + q1[2]*q2[2] + q1[3]*q2[3];
+    let b = q2.slice();
+    if (dot < 0) { dot = -dot; b = b.map(v => -v); }
+    if (dot > 0.9995) {
+      const r = q1.map((v, i) => v + t * (b[i] - v));
+      const l = Math.hypot(r[0], r[1], r[2], r[3]) || 1;
+      return r.map(v => v / l);
+    }
+    const th0 = Math.acos(Math.max(-1, Math.min(1, dot)));
+    const s0 = Math.sin(th0);
+    const a = Math.cos(th0 * t) - dot * Math.sin(th0 * t) / s0;
+    const c = Math.sin(th0 * t) / s0;
+    return q1.map((v, i) => a * v + c * b[i]);
+  }
+
+  /* ==================== 4. 分子ジオメトリ（右手系・底面水平正四面体） ==================== */
+  const D_UNIFORM = 1.48;
+  const D_SHORT = 1.22; // Page 3 NH3
+  const D_LONG  = 1.62; // Page 3 Cl-
+
+  const VERTS_LINEAR = [[-1, 0, 0], [1, 0, 0]];
+  const VERTS_SQUARE = [[1, 0, 0], [0, 0, 1], [-1, 0, 0], [0, 0, -1]];
+  const VERTS_TETRA  = (() => {
+    const h = -1 / 3;
+    const r = Math.sqrt(8) / 3;
+    return [
+      [0, 1, 0],                                              // ① 上
+      [r * Math.cos(0), h, r * Math.sin(0)],                  // ②
+      [r * Math.cos(2*Math.PI/3), h, r * Math.sin(2*Math.PI/3)], // ③
+      [r * Math.cos(4*Math.PI/3), h, r * Math.sin(4*Math.PI/3)]  // ④
+    ];
+  })();
+  const VERTS_OCTA   = [
+    [0, 1, 0],   // ① 上
+    [1, 0, 0],   // ②
+    [0, 0, 1],   // ③
+    [-1, 0, 0],  // ④
+    [0, 0, -1],  // ⑤
+    [0, -1, 0]   // ⑥ 下
+  ];
+
+  function buildUniformMol(kind, metalKey, ligKey, shapeName) {
+    let verts, faces = [], angles = [];
+    if (kind === "linear") {
+      verts = VERTS_LINEAR;
+      angles = [{ i: 0, j: 1, text: "180°" }];
+    } else if (kind === "square") {
+      verts = VERTS_SQUARE;
+      faces = [[0,1,2,3]];
+      angles = [{ i: 0, j: 1, text: "90°" }];
+    } else if (kind === "tetra") {
+      verts = VERTS_TETRA;
+      faces = [[0,1,2],[0,2,3],[0,3,1],[1,3,2]];
+      angles = [{ i: 0, j: 1, text: "109.5°" }];
+    } else {
+      verts = VERTS_OCTA;
+      faces = [[0,1,2],[0,2,3],[0,3,4],[0,4,1],[5,2,1],[5,3,2],[5,4,3],[5,1,4]];
+      angles = [{ i: 0, j: 1, text: "90°" }, { i: 0, j: 5, text: "180°" }];
+    }
+    const mc = COLORS[metalKey], lc = COLORS[ligKey];
+    return {
+      shapeName,
+      center: { pos: [0, 0, 0], r: 0.36, color: mc, label: mc.label },
+      ligands: verts.map(u => ({ pos: vScale(u, D_UNIFORM), r: 0.28, color: lc, label: lc.label })),
+      faces,
+      angles
+    };
+  }
+
+  /* ==================== 5. 化学ラベルのカスタム上付き・下付き Canvas 描画 ==================== */
+  function parseChemTokens(str) {
+    // 例: "Cu^2+" / "NH_3" / "NH_3①"
+    const tokens = [];
+    let i = 0;
+    while (i < str.length) {
+      if (str[i] === "_" || str[i] === "^") {
+        const type = str[i] === "_" ? "sub" : "sup";
+        i++;
+        let val = "";
+        while (i < str.length && /[0-9+\-A-Za-z]/.test(str[i])) {
+          val += str[i++];
+        }
+        tokens.push({ type, text: val });
+      } else {
+        let val = "";
+        while (i < str.length && str[i] !== "_" && str[i] !== "^") {
+          val += str[i++];
+        }
+        tokens.push({ type: "norm", text: val });
+      }
+    }
+    return tokens;
+  }
+
+  function drawChemLabel(ctx, text, cx, cy, basePx, fillColor, haloColor, haloWidth) {
+    const tokens = parseChemTokens(text);
+    const subPx = Math.round(basePx * 0.76);
+    ctx.textBaseline = "middle";
+    ctx.textAlign = "left";
+    let totalW = 0;
+    tokens.forEach((tk) => {
+      ctx.font = `900 ${tk.type === "norm" ? basePx : subPx}px 'BIZ UDPGothic','Yu Gothic UI','Meiryo',sans-serif`;
+      tk.w = ctx.measureText(tk.text).width;
+      totalW += tk.w;
+    });
+    let x = cx - totalW * 0.5;
+    // 白い太縁取り（halo）を先に全部描く
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = haloColor;
+    ctx.lineWidth = haloWidth;
+    tokens.forEach((tk) => {
+      const f = tk.type === "norm" ? basePx : subPx;
+      const dy = tk.type === "sup" ? -basePx * 0.30 : tk.type === "sub" ? basePx * 0.24 : 0;
+      ctx.font = `900 ${f}px 'BIZ UDPGothic','Yu Gothic UI','Meiryo',sans-serif`;
+      ctx.strokeText(tk.text, x, cy + dy);
+      x += tk.w;
+    });
+    // 前面テキスト
+    x = cx - totalW * 0.5;
+    ctx.fillStyle = fillColor;
+    tokens.forEach((tk) => {
+      const f = tk.type === "norm" ? basePx : subPx;
+      const dy = tk.type === "sup" ? -basePx * 0.30 : tk.type === "sub" ? basePx * 0.24 : 0;
+      ctx.font = `900 ${f}px 'BIZ UDPGothic','Yu Gothic UI','Meiryo',sans-serif`;
+      ctx.fillText(tk.text, x, cy + dy);
+      x += tk.w;
+    });
+  }
+
+  /* ==================== 6. 単一 Molecule3DViewer クラス ==================== */
+  class Molecule3DViewer {
+    constructor(canvas, opts) {
+      this.canvas = canvas;
+      this.ctx = canvas.getContext("2d");
+      this.opts = Object.assign({
+        presetGroupId: null,
+        onDragSync: null
+      }, opts || {});
+      this.mol = null;
+      this.pitch = PRESETS.oblique.pitch;
+      this.yaw = PRESETS.oblique.yaw;
+      this.camMat = matFromCamera(this.pitch, this.yaw);
+      this.molMat = matIdent();
+      this.width = 0;
+      this.height = 0;
+      this.dpr = window.devicePixelRatio || 1;
+      this.dragging = false;
+      this.lastX = 0;
+      this.lastY = 0;
+      this.autoRotate = false;
+      this.animId = null;
+      this.statusRing = null; // null | "ok" | "ng"
+      this._bind();
+      this.resize();
+    }
+
+    _bind() {
+      const c = this.canvas;
+      c.addEventListener("pointerdown", (e) => {
+        this.dragging = true;
+        this.lastX = e.clientX;
+        this.lastY = e.clientY;
+        if (this.autoRotate) this.setAutoRotate(false);
+        try { c.setPointerCapture(e.pointerId); } catch (_) {}
+      });
+      c.addEventListener("pointermove", (e) => {
+        if (!this.dragging) return;
+        const dx = e.clientX - this.lastX;
+        const dy = e.clientY - this.lastY;
+        this.lastX = e.clientX;
+        this.lastY = e.clientY;
+        this.yaw += dx * 0.011;
+        this.pitch = Math.max(-Math.PI/2 + 0.03, Math.min(Math.PI/2 - 0.03, this.pitch + dy * 0.011));
+        this.camMat = matFromCamera(this.pitch, this.yaw);
+        if (this.opts.presetGroupId) syncPresetButtons(this.opts.presetGroupId, null);
+        if (this.opts.onDragSync) {
+          this.opts.onDragSync(this.pitch, this.yaw);
+        } else {
+          this.render();
+        }
+      });
+      const stop = () => { this.dragging = false; };
+      c.addEventListener("pointerup", stop);
+      c.addEventListener("pointercancel", stop);
+      c.addEventListener("pointerleave", stop);
+    }
+
+    setCamera(pitch, yaw) {
+      this.pitch = pitch;
+      this.yaw = yaw;
+      this.camMat = matFromCamera(this.pitch, this.yaw);
+      this.render();
+    }
+
+    setPreset(key) {
+      const p = PRESETS[key];
+      if (!p) return;
+      if (this.autoRotate) this.setAutoRotate(false);
+      this.setCamera(p.pitch, p.yaw);
+      if (this.opts.presetGroupId) syncPresetButtons(this.opts.presetGroupId, key);
+    }
+
+    setAutoRotate(on) {
+      this.autoRotate = !!on;
+      if (this.autoRotate && !this.animId) {
+        const tick = () => {
+          if (!this.autoRotate) { this.animId = null; return; }
+          if (!this.dragging) {
+            this.yaw += 0.009;
+            this.camMat = matFromCamera(this.pitch, this.yaw);
+            if (this.opts.presetGroupId) syncPresetButtons(this.opts.presetGroupId, null);
+            this.render();
+          }
+          this.animId = requestAnimationFrame(tick);
+        };
+        this.animId = requestAnimationFrame(tick);
+      }
+    }
+
+    setMolecule(mol) {
+      this.mol = mol;
+      this.molMat = matIdent();
+      this.statusRing = null;
+      this.resize();
+      this.render();
+    }
+
+    resize() {
+      const rect = this.canvas.getBoundingClientRect();
+      if (rect.width < 10 || rect.height < 10) return;
+      this.dpr = window.devicePixelRatio || 1;
+      this.width = rect.width;
+      this.height = rect.height;
+      this.canvas.width = Math.round(rect.width * this.dpr);
+      this.canvas.height = Math.round(rect.height * this.dpr);
+      this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    }
+
+    project(p) {
+      const camDist = 5.6;
+      const fov = Math.min(this.width, this.height) * 0.88;
+      const scale = fov / (camDist - p[2]);
+      return {
+        x: this.width * 0.5 + p[0] * scale,
+        y: this.height * 0.5 - p[1] * scale,
+        z: p[2],
+        s: scale
+      };
+    }
+
+    render() {
+      if (!this.mol || this.width < 10 || this.height < 10) return;
+      const ctx = this.ctx;
+      ctx.clearRect(0, 0, this.width, this.height);
+
+      // 一致・不一致の強調枠（ページ3）
+      if (this.statusRing) {
+        ctx.save();
+        ctx.strokeStyle = this.statusRing === "ok" ? "rgba(21,128,61,0.55)" : "rgba(185,28,28,0.55)";
+        ctx.lineWidth = 8;
+        if (this.statusRing === "ng") ctx.setLineDash([14, 10]);
+        ctx.strokeRect(6, 6, this.width - 12, this.height - 12);
+        ctx.restore();
+      }
+
+      const fScale = window.currentCanvasFontScale || 1.50;
+      const totalMat = matMul(this.camMat, this.molMat);
+      const cPos = matVec(totalMat, this.mol.center.pos);
+      const lPos = this.mol.ligands.map(l => matVec(totalMat, l.pos));
+      const items = [];
+
+      // 1. 多面体ガイド面
+      if (this.mol.faces) {
+        this.mol.faces.forEach((face) => {
+          const pts3 = face.map(i => lPos[i]);
+          const zAvg = pts3.reduce((s, p) => s + p[2], 0) / pts3.length;
+          items.push({
+            z: zAvg - 3.5, order: 0,
+            draw: () => {
+              const pts2 = pts3.map(p => this.project(p));
+              ctx.beginPath();
+              pts2.forEach((pt, i) => i === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
+              ctx.closePath();
+              ctx.fillStyle = "rgba(37, 99, 235, 0.11)";
+              ctx.fill();
+              ctx.strokeStyle = "rgba(30, 58, 138, 0.45)";
+              ctx.lineWidth = 2;
+              ctx.stroke();
+            }
+          });
+        });
+      }
+
+      // 2. 結合角アーク（180°も潰れない）
+      if (this.mol.angles) {
+        this.mol.angles.forEach((ang) => {
+          const u1 = vNorm(vSub(lPos[ang.i], cPos));
+          const u2 = vNorm(vSub(lPos[ang.j], cPos));
+          const dot = Math.max(-1, Math.min(1, vDot(u1, u2)));
+          const theta = Math.acos(dot);
+          let n = vCross(u1, u2);
+          if (vLen(n) < 1e-4) {
+            n = vCross(u1, [0, 1, 0]);
+            if (vLen(n) < 1e-4) n = vCross(u1, [1, 0, 0]);
+          }
+          n = vNorm(n);
+          const perp = vNorm(vCross(n, u1));
+          const rad = 0.78;
+          const mid3 = vAdd(cPos, vScale(vAdd(vScale(u1, Math.cos(theta*0.5)), vScale(perp, Math.sin(theta*0.5))), rad + 0.18));
+          items.push({
+            z: mid3[2] - 0.8, order: 1,
+            draw: () => {
+              ctx.beginPath();
+              for (let k = 0; k <= 20; k++) {
+                const a = (theta * k) / 20;
+                const p3 = vAdd(cPos, vScale(vAdd(vScale(u1, Math.cos(a)), vScale(perp, Math.sin(a))), rad));
+                const p2 = this.project(p3);
+                if (k === 0) ctx.moveTo(p2.x, p2.y); else ctx.lineTo(p2.x, p2.y);
+              }
+              ctx.strokeStyle = "#b45309";
+              ctx.lineWidth = 3.2;
+              ctx.setLineDash([6, 4]);
+              ctx.stroke();
+              ctx.setLineDash([]);
+              const mp = this.project(mid3);
+              drawChemLabel(ctx, ang.text, mp.x, mp.y, Math.round(14 * fScale), "#92400e", "#ffffff", 7);
+            }
+          });
+        });
+      }
+
+      // 3. 配位結合ボンド（正確な3D球面クリッピング）
+      this.mol.ligands.forEach((lig, i) => {
+        const pL = lPos[i];
+        const dir = vSub(cPos, pL);
+        const len = vLen(dir);
+        if (len < 1e-4) return;
+        const u = vScale(dir, 1 / len);
+        const s3 = vAdd(pL, vScale(u, lig.r));
+        const e3 = vSub(cPos, vScale(u, this.mol.center.r));
+        const zAvg = (s3[2] + e3[2]) * 0.5;
+        items.push({
+          z: zAvg, order: 2,
+          draw: () => {
+            const p1 = this.project(s3);
+            const p2 = this.project(e3);
+            const seg = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+            if (seg < 2) return;
+            const lw = Math.max(4, Math.min(12, seg * 0.14));
+            ctx.beginPath();
+            ctx.moveTo(p1.x, p1.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.strokeStyle = "#0f172a";
+            ctx.lineWidth = lw + 2;
+            ctx.lineCap = "round";
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(p1.x, p1.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.strokeStyle = "#94a3b8";
+            ctx.lineWidth = lw * 0.55;
+            ctx.stroke();
+
+            // 中央の配位結合矢印（配位子 → 中心金属）
+            if (seg > 22) {
+              const mx = (p1.x + p2.x) * 0.5;
+              const my = (p1.y + p2.y) * 0.5;
+              const ang = Math.atan2(p2.y - p1.y, p2.x - p1.x);
+              const ah = Math.min(15, seg * 0.34);
+              ctx.beginPath();
+              ctx.moveTo(mx + Math.cos(ang)*ah*0.65, my + Math.sin(ang)*ah*0.65);
+              ctx.lineTo(mx - Math.cos(ang-0.55)*ah, my - Math.sin(ang-0.55)*ah);
+              ctx.lineTo(mx - Math.cos(ang+0.55)*ah, my - Math.sin(ang+0.55)*ah);
+              ctx.closePath();
+              ctx.fillStyle = "#ffffff";
+              ctx.fill();
+              ctx.strokeStyle = "#0f172a";
+              ctx.lineWidth = 2;
+              ctx.stroke();
+            }
+          }
+        });
+      });
+
+      // 4. 球体
+      const spheres = [
+        { pos: cPos, r: this.mol.center.r, color: this.mol.center.color, label: this.mol.center.label, isCenter: true }
+      ];
+      this.mol.ligands.forEach((lig, i) => {
+        spheres.push({ pos: lPos[i], r: lig.r, color: lig.color, label: lig.label, isCenter: false });
+      });
+
+      const labelQueue = [];
+      spheres.forEach((sp) => {
+        items.push({
+          z: sp.pos[2], order: 3,
+          draw: () => {
+            const p = this.project(sp.pos);
+            const pr = Math.max(10, sp.r * p.s);
+            const grad = ctx.createRadialGradient(p.x - pr*0.32, p.y - pr*0.34, pr*0.08, p.x, p.y, pr);
+            grad.addColorStop(0, sp.color.light);
+            grad.addColorStop(0.55, sp.color.base);
+            grad.addColorStop(1, sp.color.dark);
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, pr, 0, Math.PI * 2);
+            ctx.fillStyle = grad;
+            ctx.fill();
+            ctx.strokeStyle = "#0f172a";
+            ctx.lineWidth = sp.isCenter ? 3 : 2.5;
+            ctx.stroke();
+            labelQueue.push({ z: sp.pos[2], x: p.x, y: p.y, pr, text: sp.label, isCenter: sp.isCenter });
+          }
+        });
+      });
+
+      items.sort((a, b) => (a.z !== b.z) ? (a.z - b.z) : (a.order - b.order));
+      items.forEach(it => it.draw());
+
+      // 5. 最前面に特大白フチ付きラベルを描画
+      labelQueue.sort((a, b) => a.z - b.z);
+      labelQueue.forEach((lq) => {
+        const px = Math.round((lq.isCenter ? 16 : 14) * fScale);
+        drawChemLabel(ctx, lq.text, lq.x, lq.y, Math.min(34, Math.max(14, px)), "#0f172a", "#ffffff", Math.max(6, Math.round(px * 0.30)));
+      });
+    }
+  }
+
+  /* ==================== 7. データ定義 ==================== */
+  const EXP_STEPS = {
+    1: { badge: "青色", badgeCls: "badge-blue", title: "Cu²⁺ 水溶液", eq: "硫酸銅(II)五水和物を水に溶かす", liquid: "#38bdf8", precip: false },
+    2: { badge: "青白色の沈殿", badgeCls: "badge-amber", title: "Cu(OH)₂ の沈殿", eq: "Cu²⁺ + 2OH⁻ → Cu(OH)₂↓", liquid: "#bae6fd", precip: true },
+    3: { badge: "深青色の溶液", badgeCls: "badge-dark", title: "[Cu(NH₃)₄]²⁺ 生成", eq: "Cu(OH)₂ + 4NH₃ → [Cu(NH₃)₄]²⁺ + 2OH⁻", liquid: "#1d4ed8", precip: false }
+  };
+
+  const IONS = [
+    { id: "ag_nh3",  tag: "表4", src: "教科書 表4", formulaHTML: "[Ag(NH<sub>3</sub>)<sub>2</sub>]<sup>+</sup>", formulaPlain: "[Ag(NH₃)₂]⁺", name: "ジアンミン銀(Ⅰ)イオン", kind: "linear", metal: "Ag1", lig: "NH3", shape: "直線形", coord: "2", ligText: "NH₃（アンミン）", solColor: "無色", solDot: "#f8fafc", note: "銀の沈殿に過剰のアンモニア水を加えると溶けて生成。", eq: "Ag₂O + 4NH₃ + H₂O → 2[Ag(NH₃)₂]⁺ + 2OH⁻" },
+    { id: "cu_nh3",  tag: "表4", src: "教科書 表4", formulaHTML: "[Cu(NH<sub>3</sub>)<sub>4</sub>]<sup>2+</sup>", formulaPlain: "[Cu(NH₃)₄]²⁺", name: "テトラアンミン銅(Ⅱ)イオン", kind: "square", metal: "Cu2", lig: "NH3", shape: "正方形", coord: "4", ligText: "NH₃（アンミン）", solColor: "深青色", solDot: "#1d4ed8", note: "解答番号16の正解！4つのNH₃が同一平面に並ぶ。", eq: "Cu(OH)₂ + 4NH₃ → [Cu(NH₃)₄]²⁺ + 2OH⁻" },
+    { id: "zn_nh3",  tag: "表4", src: "教科書 表4", formulaHTML: "[Zn(NH<sub>3</sub>)<sub>4</sub>]<sup>2+</sup>", formulaPlain: "[Zn(NH₃)₄]²⁺", name: "テトラアンミン亜鉛(Ⅱ)イオン", kind: "tetra", metal: "Zn2", lig: "NH3", shape: "正四面体形", coord: "4", ligText: "NH₃（アンミン）", solColor: "無色", solDot: "#f8fafc", note: "4配位だが Cu²⁺ と違い、立体的な正四面体形をとる。", eq: "Zn(OH)₂ + 4NH₃ → [Zn(NH₃)₄]²⁺ + 2OH⁻" },
+    { id: "fe2_cn",  tag: "表4", src: "教科書 表4", formulaHTML: "[Fe(CN)<sub>6</sub>]<sup>4−</sup>", formulaPlain: "[Fe(CN)₆]⁴⁻", name: "ヘキサシアニド鉄(Ⅱ)酸イオン", kind: "octa", metal: "Fe2", lig: "CN", shape: "正八面体形", coord: "6", ligText: "CN⁻（シアニド）", solColor: "淡黄色", solDot: "#fef08a", note: "Fe³⁺ を加えると濃青色沈殿を生じる。", eq: "K₄[Fe(CN)₆] → 4K⁺ + [Fe(CN)₆]⁴⁻" },
+    { id: "fe3_cn",  tag: "表4", src: "教科書 表4", formulaHTML: "[Fe(CN)<sub>6</sub>]<sup>3−</sup>", formulaPlain: "[Fe(CN)₆]³⁻", name: "ヘキサシアニド鉄(Ⅲ)酸イオン", kind: "octa", metal: "Fe3", lig: "CN", shape: "正八面体形", coord: "6", ligText: "CN⁻（シアニド）", solColor: "黄色", solDot: "#facc15", note: "Fe²⁺ を加えると濃青色沈殿を生じる。", eq: "K₃[Fe(CN)₆] → 3K⁺ + [Fe(CN)₆]³⁻" },
+    { id: "zn_oh",   tag: "関連", src: "教科書 p.253", formulaHTML: "[Zn(OH)<sub>4</sub>]<sup>2−</sup>", formulaPlain: "[Zn(OH)₄]²⁻", name: "テトラヒドロキシド亜鉛(Ⅱ)酸イオン", kind: "tetra", metal: "Zn2", lig: "OH", shape: "正四面体形", coord: "4", ligText: "OH⁻（ヒドロキシド）", solColor: "無色", solDot: "#f8fafc", note: "両性水酸化物 Zn(OH)₂ が過剰 NaOH に溶けて生成。", eq: "Zn(OH)₂ + 2NaOH → Na₂[Zn(OH)₄]" },
+    { id: "al_oh",   tag: "関連", src: "教科書 p.252", formulaHTML: "[Al(OH)<sub>4</sub>]<sup>−</sup>", formulaPlain: "[Al(OH)₄]⁻", name: "テトラヒドロキシドアルミン酸イオン", kind: "tetra", metal: "Al3", lig: "OH", shape: "正四面体形", coord: "4", ligText: "OH⁻（ヒドロキシド）", solColor: "無色", solDot: "#f8fafc", note: "Al(OH)₃ は過剰 NaOH に溶けるが NH₃ 過剰には不溶。", eq: "Al(OH)₃ + NaOH → Na[Al(OH)₄]" }
+  ];
+
+  /* ==================== 8. SO(3) 固有回転群（D₄=8, T=12, O=24） ==================== */
+  function uniqueMats(list) {
+    const out = [];
+    for (const M of list) {
+      if (Math.abs(matDet(M) - 1) > 1e-3) continue;
+      let dup = false;
+      for (const E of out) {
+        let diff = 0;
+        for (let i = 0; i < 9; i++) diff += Math.abs(M[i] - E[i]);
+        if (diff < 1e-3) { dup = true; break; }
+      }
+      if (!dup) out.push(M);
+    }
+    return out;
+  }
+
+  function genD4() {
+    const list = [];
+    for (let k = 0; k < 4; k++) list.push(matRotAxis([0, 1, 0], k * Math.PI / 2));
+    [[1,0,0],[0,0,1],[1,0,1],[1,0,-1]].forEach(ax => list.push(matRotAxis(ax, Math.PI)));
+    return uniqueMats(list);
+  }
+  function genT() {
+    const list = [matIdent()];
+    VERTS_TETRA.forEach(v => {
+      list.push(matRotAxis(v, 2 * Math.PI / 3));
+      list.push(matRotAxis(v, -2 * Math.PI / 3));
+    });
+    [[0,1],[0,2],[0,3]].forEach(([a, b]) => {
+      list.push(matRotAxis(vAdd(VERTS_TETRA[a], VERTS_TETRA[b]), Math.PI));
+    });
+    return uniqueMats(list);
+  }
+  function genO() {
+    const list = [];
+    const perms = [[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]];
+    for (const p of perms) {
+      for (const s0 of [1,-1]) for (const s1 of [1,-1]) for (const s2 of [1,-1]) {
+        const M = [0,0,0, 0,0,0, 0,0,0];
+        M[0*3 + p[0]] = s0;
+        M[1*3 + p[1]] = s1;
+        M[2*3 + p[2]] = s2;
+        if (Math.abs(matDet(M) - 1) < 1e-3) list.push(M);
+      }
+    }
+    return uniqueMats(list);
+  }
+
+  const ISO_GROUPS = { square: genD4(), tetra: genT(), octa: genO() };
+  const CIRCLED = ["①", "②", "③", "④", "⑤", "⑥"];
+
+  function getIsoVerts(kind) {
+    return kind === "square" ? VERTS_SQUARE : kind === "tetra" ? VERTS_TETRA : VERTS_OCTA;
+  }
+
+  function findBestAlignment(kind, targetPair, refPair) {
+    const verts = getIsoVerts(kind);
+    const G = ISO_GROUPS[kind];
+    const [t0, t1] = targetPair;
+    const [r0, r1] = refPair;
+    let best = null;
+    for (const R of G) {
+      const vt0 = matVec(R, verts[t0]);
+      const vt1 = matVec(R, verts[t1]);
+      const matchDirect = vLen(vSub(vt0, verts[r0])) < 1e-3 && vLen(vSub(vt1, verts[r1])) < 1e-3;
+      const matchSwap   = vLen(vSub(vt0, verts[r1])) < 1e-3 && vLen(vSub(vt1, verts[r0])) < 1e-3;
+      if (matchDirect || matchSwap) {
+        const tr = R[0] + R[4] + R[8];
+        const angle = Math.acos(Math.max(-1, Math.min(1, (tr - 1) * 0.5)));
+        const isInPlaneY = kind === "square" && R[4] > 0.99;
+        const score = (isInPlaneY ? 0 : 100) + angle;
+        if (!best || score < best.score - 1e-5) {
+          best = { R, angle, isInPlaneY, score };
+        }
+      }
+    }
+    return best;
+  }
+
+  function buildIsoMol(kind, pair) {
+    const verts = getIsoVerts(kind);
+    const faces = kind === "square" ? [[0,1,2,3]]
+      : kind === "tetra" ? [[0,1,2],[0,2,3],[0,3,1],[1,3,2]]
+      : [[0,1,2],[0,2,3],[0,3,4],[0,4,1],[5,2,1],[5,3,2],[5,4,3],[5,1,4]];
+    const angles = kind === "square" ? [{ i: 0, j: 1, text: "90°" }]
+      : kind === "tetra" ? [{ i: 0, j: 1, text: "109.5°" }]
+      : [{ i: 0, j: 1, text: "90°" }, { i: 0, j: 5, text: "180°" }];
+    const setA = new Set(pair);
+    return {
+      shapeName: kind === "square" ? "四角形" : kind === "tetra" ? "四面体" : "八面体",
+      center: { pos: [0, 0, 0], r: 0.35, color: COLORS.M, label: "M" },
+      ligands: verts.map((u, i) => {
+        const isA = setA.has(i);
+        return {
+          pos: vScale(u, isA ? D_SHORT : D_LONG),
+          r: 0.27,
+          color: isA ? COLORS.NH3 : COLORS.Cl,
+          label: (isA ? "NH_3" : "Cl^-") + CIRCLED[i]
+        };
+      }),
+      faces,
+      angles
+    };
+  }
+
+  /* ==================== 9. ページ4：クイズデータ ==================== */
+  const QUIZ_DATA = [
+    {
+      qHTML: "[Cu(NH<sub>3</sub>)<sub>4</sub>]<sup>2+</sup> の立体構造はどれか。",
+      choices: ["直線形", "正方形", "正四面体形", "正八面体形"],
+      ans: 1,
+      mol: () => buildUniformMol("square", "Cu2", "NH3", "正方形"),
+      hudF: "[Cu(NH<sub>3</sub>)<sub>4</sub>]<sup>2+</sup>",
+      hudS: "正方形",
+      legend: [['#ea580c','Cu²⁺'],['#2563eb','NH₃']],
+      exp: "4個の NH₃ が同一平面上の正方形に並びます（90°）。"
+    },
+    {
+      qHTML: "[Ag(NH<sub>3</sub>)<sub>2</sub>]<sup>+</sup> の配位数と水溶液の色はどれか。",
+      choices: ["配位数2・無色", "配位数2・深青色", "配位数4・無色", "配位数6・黄色"],
+      ans: 0,
+      mol: () => buildUniformMol("linear", "Ag1", "NH3", "直線形"),
+      hudF: "[Ag(NH<sub>3</sub>)<sub>2</sub>]<sup>+</sup>",
+      hudS: "直線形",
+      legend: [['#475569','Ag⁺'],['#2563eb','NH₃']],
+      exp: "ジアンミン銀(I)イオンは 2配位・直線形・無色です。"
+    },
+    {
+      qHTML: "[Zn(NH<sub>3</sub>)<sub>4</sub>]<sup>2+</sup> の立体構造はどれか。",
+      choices: ["直線形", "正方形", "正四面体形", "正八面体形"],
+      ans: 2,
+      mol: () => buildUniformMol("tetra", "Zn2", "NH3", "正四面体形"),
+      hudF: "[Zn(NH<sub>3</sub>)<sub>4</sub>]<sup>2+</sup>",
+      hudS: "正四面体形",
+      legend: [['#7c3aed','Zn²⁺'],['#2563eb','NH₃']],
+      exp: "Zn²⁺ の4配位錯イオンは正四面体形（109.5°）をとります。"
+    },
+    {
+      qHTML: "[Fe(CN)<sub>6</sub>]<sup>4−</sup> の名称はどれか。",
+      choices: ["テトラシアニド鉄(II)酸イオン", "ヘキサシアニド鉄(II)酸イオン", "ヘキサシアニド鉄(III)酸イオン", "ヘキサアンミン鉄(II)イオン"],
+      ans: 1,
+      mol: () => buildUniformMol("octa", "Fe2", "CN", "正八面体形"),
+      hudF: "[Fe(CN)<sub>6</sub>]<sup>4−</sup>",
+      hudS: "正八面体形",
+      legend: [['#059669','Fe²⁺'],['#db2777','CN⁻']],
+      exp: "6個のCN⁻（ヘキサシアニド）と酸化数+2の鉄（陰イオンで「酸」）。"
+    },
+    {
+      qHTML: "異なる配位子が2個ずつ結合した四面体錯イオンのシス・トランス異性体は？",
+      choices: ["存在しない（回転で重なる）", "2種類ある", "3種類ある", "4種類ある"],
+      ans: 0,
+      mol: () => buildIsoMol("tetra", [0, 1]),
+      hudF: "MA<sub>2</sub>B<sub>2</sub>（四面体）",
+      hudS: "四面体",
+      legend: [['#475569','M'],['#2563eb','NH₃(短)'],['#ea580c','Cl⁻(長)']],
+      exp: "四面体の2頂点の位置関係はすべて等価で、回転すると完全に重なります。"
+    }
+  ];
+
+  /* ==================== 10. 初期化（1回のみ実行） ==================== */
+  function initApp() {
+    if (window.__complexIonAppInit) return;
+    window.__complexIonAppInit = true;
+
+    const vProblem = new Molecule3DViewer(document.getElementById("canvas-problem"), { presetGroupId: "preset-problem" });
+    const vGallery = new Molecule3DViewer(document.getElementById("canvas-gallery"), { presetGroupId: "preset-gallery" });
+    const vQuiz    = new Molecule3DViewer(document.getElementById("canvas-quiz"),    { presetGroupId: "preset-quiz" });
+
+    let vIsoRef, vIsoCmp;
+    const syncIsoCam = (p, y) => { vIsoRef.setCamera(p, y); vIsoCmp.setCamera(p, y); };
+    vIsoRef = new Molecule3DViewer(document.getElementById("canvas-iso-ref"), { presetGroupId: "preset-isomer", onDragSync: syncIsoCam });
+    vIsoCmp = new Molecule3DViewer(document.getElementById("canvas-iso-cmp"), { presetGroupId: "preset-isomer", onDragSync: syncIsoCam });
+
+    // 初期視点
+    vProblem.setPreset("oblique");
+    vGallery.setPreset("oblique");
+    vQuiz.setPreset("oblique");
+    syncIsoCam(PRESETS.oblique.pitch, PRESETS.oblique.yaw);
+    syncPresetButtons("preset-isomer", "oblique");
+
+    // プリセットボタン共通接続
+    function bindPresets(groupId, fn) {
+      document.getElementById(groupId).querySelectorAll("button.preset-btn").forEach((btn) => {
+        btn.addEventListener("click", () => { fn(btn.dataset.preset); syncPresetButtons(groupId, btn.dataset.preset); });
+      });
+    }
+    bindPresets("preset-problem", k => vProblem.setPreset(k));
+    bindPresets("preset-gallery", k => vGallery.setPreset(k));
+    bindPresets("preset-quiz",    k => vQuiz.setPreset(k));
+    bindPresets("preset-isomer",  k => { const p = PRESETS[k]; if (p) syncIsoCam(p.pitch, p.yaw); });
+
+    // 自動回転トグル
+    [["p1-autorot", vProblem], ["p2-autorot", vGallery], ["p4-autorot", vQuiz]].forEach(([id, v]) => {
+      const btn = document.getElementById(id);
+      btn.addEventListener("click", () => {
+        const next = !v.autoRotate;
+        v.setAutoRotate(next);
+        btn.classList.toggle("is-on", next);
+      });
+    });
+
+    function redrawAll() {
+      [vProblem, vGallery, vQuiz, vIsoRef, vIsoCmp].forEach(v => { v.resize(); v.render(); });
+    }
+    window.addEventListener("resize", () => requestAnimationFrame(redrawAll));
+
+    // 文字サイズ切替（初期値：lg = 拡大）
+    function setFontSize(key) {
+      document.documentElement.setAttribute("data-font-size", key);
+      window.currentCanvasFontScale = key === "std" ? 1.25 : key === "xl" ? 1.75 : 1.50;
+      document.querySelectorAll(".font-toggle-group > button.font-size-btn").forEach((btn) => {
+        const base = btn.textContent.replace(/^✓\s*/, "");
+        const act = btn.dataset.fsize === key;
+        btn.classList.toggle("active", act);
+        btn.setAttribute("aria-pressed", act ? "true" : "false");
+        btn.textContent = act ? "✓ " + base : base;
+      });
+      requestAnimationFrame(redrawAll);
+    }
+    document.querySelectorAll(".font-toggle-group > button.font-size-btn").forEach((btn) => {
+      btn.addEventListener("click", () => setFontSize(btn.dataset.fsize));
+    });
+    setFontSize("lg");
+
+    // 全画面ボタン
+    document.getElementById("btn-fullscreen").addEventListener("click", () => {
+      try {
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+        else document.exitFullscreen?.();
+      } catch (_) {}
+    });
+
+    // 🔍 スポットライト拡大モーダル
+    const modal = document.getElementById("zoom-modal");
+    function openZoom(title, contentHTML, subText) {
+      document.getElementById("zoom-title").textContent = title || "";
+      document.getElementById("zoom-content").innerHTML = contentHTML || "";
+      document.getElementById("zoom-sub").textContent = subText || "";
+      modal.classList.add("is-open");
+    }
+    modal.addEventListener("click", () => modal.classList.remove("is-open"));
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") modal.classList.remove("is-open");
+    });
+
+    // メインページ切替 + キーボード ← →
+    const pageIds = ["page-problem", "page-gallery", "page-isomer", "page-quiz"];
+    function showPage(id) {
+      document.querySelectorAll(".nav-tab").forEach(t => t.classList.toggle("is-active", t.dataset.page === id));
+      document.querySelectorAll(".page").forEach(p => p.classList.toggle("is-active", p.id === id));
+      requestAnimationFrame(redrawAll);
+    }
+    document.querySelectorAll(".nav-tab").forEach(t => t.addEventListener("click", () => showPage(t.dataset.page)));
+    window.addEventListener("keydown", (e) => {
+      if (modal.classList.contains("is-open")) return;
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      const cur = pageIds.findIndex(id => document.getElementById(id).classList.contains("is-active"));
+      if (cur < 0) return;
+      showPage(pageIds[e.key === "ArrowRight" ? (cur + 1) % 4 : (cur + 3) % 4]);
+    });
+
+    /* --- ページ1 --- */
+    let p1Sub = "q16";
+    document.querySelectorAll("[data-p1tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        p1Sub = btn.dataset.p1tab;
+        document.querySelectorAll("[data-p1tab]").forEach(b => b.classList.toggle("is-active", b === btn));
+        document.getElementById("p1-panel-q16").classList.toggle("is-active", p1Sub === "q16");
+        document.getElementById("p1-panel-exp").classList.toggle("is-active", p1Sub === "exp");
+      });
+    });
+
+    const Q16_MODELS = {
+      1: { mol: () => buildUniformMol("linear", "Cu2", "NH3", "直線形"), shape: "直線形", ok: false, msg: "✕ 直線形は 2配位（例：[Ag(NH₃)₂]⁺）の構造です。" },
+      2: { mol: () => buildUniformMol("tetra",  "Cu2", "NH3", "正四面体形"), shape: "正四面体形", ok: false, msg: "✕ 正四面体形は Zn²⁺ などの4配位錯イオンです。" },
+      3: { mol: () => buildUniformMol("square", "Cu2", "NH3", "正方形"), shape: "正方形", ok: true,  msg: "正解！ ③ 正方形 — 4個の NH₃ が同一平面の正方形に並びます（90°）。「真横」で確かめよう！" },
+      4: { mol: () => buildUniformMol("octa",   "Cu2", "NH3", "正八面体形"), shape: "正八面体形", ok: false, msg: "✕ 正八面体形は 6配位（例：[Fe(CN)₆]⁴⁻）の構造です。" }
+    };
+    vProblem.setMolecule(Q16_MODELS[3].mol());
+
+    document.querySelectorAll("#q16-grid .q16-card").forEach((card) => {
+      card.addEventListener("click", () => {
+        const k = Number(card.dataset.choice);
+        const d = Q16_MODELS[k];
+        vProblem.setMolecule(d.mol());
+        document.getElementById("p1-hud-shape").textContent = d.shape;
+        document.querySelectorAll("#q16-grid .q16-card").forEach(c => c.classList.remove("is-correct", "is-wrong"));
+        card.classList.add(d.ok ? "is-correct" : "is-wrong");
+        const fb = document.getElementById("q16-feedback");
+        fb.textContent = d.msg;
+        fb.className = "feedback-bar " + (d.ok ? "ok" : "ng");
+      });
+    });
+
+    let curExpStep = 1;
+    function setExpStep(n) {
+      curExpStep = n;
+      const s = EXP_STEPS[n];
+      document.querySelectorAll(".exp-step-btn").forEach(b => b.classList.toggle("is-active", Number(b.dataset.step) === n));
+      const bd = document.getElementById("exp-badge");
+      bd.textContent = s.badge; bd.className = "badge " + s.badgeCls;
+      document.getElementById("exp-title").textContent = s.title;
+      document.getElementById("exp-eq").textContent = s.eq;
+      document.getElementById("exp-liquid").setAttribute("fill", s.liquid);
+      document.getElementById("exp-precip").style.display = s.precip ? "block" : "none";
+    }
+    document.querySelectorAll(".exp-step-btn").forEach(b => b.addEventListener("click", () => setExpStep(Number(b.dataset.step))));
+    setExpStep(1);
+
+    document.getElementById("p1-zoom-btn").addEventListener("click", () => {
+      if (p1Sub === "q16") {
+        openZoom("解答番号16", "実験Ⅱでできた [Cu(NH<sub>3</sub>)<sub>4</sub>]<sup>2+</sup><br>の立体構造はどれか。", "（●：Cu²⁺　○：配位子）");
+      } else {
+        const s = EXP_STEPS[curExpStep];
+        openZoom("実験Ⅱ：" + s.title, s.eq, "溶液・沈殿の色：" + s.badge);
+      }
+    });
+
+    /* --- ページ2 --- */
+    let activeIon = IONS[1]; // 初期表示：[Cu(NH3)4]2+
+    let p2Sub = "feat";
+    const ionGrid = document.getElementById("ion-grid");
+
+    function renderIonInfo() {
+      const ion = activeIon;
+      document.getElementById("p2-formula").innerHTML = ion.formulaHTML;
+      document.getElementById("p2-src-badge").textContent = ion.src;
+      document.getElementById("p2-name").textContent = ion.name;
+      document.getElementById("p2-shape").textContent = ion.shape;
+      document.getElementById("p2-coord").textContent = ion.coord;
+      document.getElementById("p2-lig").textContent = ion.ligText;
+      document.getElementById("p2-solcolor").innerHTML = `<span class="dot" style="background:${ion.solDot};"></span>${ion.solColor}`;
+      document.getElementById("p2-note").textContent = ion.note;
+      document.getElementById("p2-eq-formula").innerHTML = `${ion.formulaHTML}　${ion.name}`;
+      document.getElementById("p2-eq-box").textContent = ion.eq;
+      document.getElementById("p2-eq-note").textContent = ion.note;
+    }
+
+    function selectIon(ion) {
+      activeIon = ion;
+      ionGrid.querySelectorAll(".ion-btn").forEach(b => b.classList.toggle("is-active", b.dataset.id === ion.id));
+      const mol = buildUniformMol(ion.kind, ion.metal, ion.lig, ion.shape);
+      vGallery.setMolecule(mol);
+      vGallery.resize();
+      vGallery.render();
+      document.getElementById("p2-hud-formula").innerHTML = ion.formulaHTML;
+      document.getElementById("p2-hud-shape").textContent = ion.shape;
+      const mc = COLORS[ion.metal], lc = COLORS[ion.lig];
+      document.getElementById("p2-legend").innerHTML =
+        `<span class="swatch"><span class="dot" style="background:${mc.base};"></span>${mc.name}（${mc.desc}）</span>
+         <span class="swatch"><span class="dot" style="background:${lc.base};"></span>${lc.name}（${lc.desc}）</span>`;
+      renderIonInfo();
+    }
+
+    IONS.forEach((ion) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "ion-btn";
+      btn.dataset.id = ion.id;
+      btn.innerHTML = `<span class="ion-tag">${ion.tag}</span><span>${ion.formulaHTML}</span>`;
+      btn.addEventListener("click", () => selectIon(ion));
+      ionGrid.appendChild(btn);
+    });
+    const refTile = document.createElement("div");
+    refTile.className = "ion-ref-tile";
+    refTile.innerHTML = "表4 ＝<br>教科書p.242";
+    ionGrid.appendChild(refTile);
+
+    document.querySelectorAll("[data-p2tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        p2Sub = btn.dataset.p2tab;
+        document.querySelectorAll("[data-p2tab]").forEach(b => b.classList.toggle("is-active", b === btn));
+        document.getElementById("p2-panel-feat").classList.toggle("is-active", p2Sub === "feat");
+        document.getElementById("p2-panel-rule").classList.toggle("is-active", p2Sub === "rule");
+        document.getElementById("p2-panel-eq").classList.toggle("is-active", p2Sub === "eq");
+      });
+    });
+
+    document.getElementById("p2-zoom-btn").addEventListener("click", () => {
+      const ion = activeIon;
+      if (p2Sub === "eq") {
+        openZoom(ion.name, ion.eq, ion.note);
+      } else {
+        openZoom(ion.src, ion.formulaHTML, `${ion.name}　／　${ion.shape}・${ion.solColor}`);
+      }
+    });
+    selectIon(activeIon);
+
+    /* --- ページ3：異性体（二画面 & SO(3)） --- */
+    let isoShape = "square";
+    let isoOctaMode = "cis";
+    let isoPair = [0, 1];
+    let isoAnim = null;
+
+    function runSelfTest() {
+      let ok = 0, total = 0;
+      ["square", "tetra", "octa"].forEach((k) => {
+        const verts = getIsoVerts(k);
+        for (let i = 0; i < verts.length; i++) {
+          for (let j = i + 1; j < verts.length; j++) {
+            total++;
+            const isTrans = k !== "tetra" && vDot(verts[i], verts[j]) < -0.9;
+            const res = findBestAlignment(k, [i, j], [0, 1]);
+            if (!!res === (k === "tetra" ? true : !isTrans)) ok++;
+          }
+        }
+      });
+      document.getElementById("iso-verify-badge").textContent = `検証 ${ok}/${total} OK`;
+    }
+    runSelfTest();
+
+    function renderIsoPairs() {
+      const row = document.getElementById("iso-pair-row");
+      row.innerHTML = "";
+      if (isoShape === "square") {
+        [
+          { p:[0,1], t:"①-② (シス)", tr:false }, { p:[1,2], t:"②-③ (シス)", tr:false },
+          { p:[2,3], t:"③-④ (シス)", tr:false }, { p:[0,3], t:"①-④ (シス)", tr:false },
+          { p:[0,2], t:"①-③ (トランス)", tr:true }, { p:[1,3], t:"②-④ (トランス)", tr:true }
+        ].forEach(c => addPairBtn(row, c.p, c.t, c.tr));
+      } else if (isoShape === "tetra") {
+        [[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]].forEach(p => addPairBtn(row, p, `${CIRCLED[p[0]]}-${CIRCLED[p[1]]}`, false));
+      } else {
+        const mCis = document.createElement("button");
+        mCis.type = "button"; mCis.className = "octa-mode-btn" + (isoOctaMode === "cis" ? " is-active" : "");
+        mCis.textContent = "シス 12種";
+        mCis.addEventListener("click", () => { isoOctaMode = "cis"; isoPair = [0,1]; updateIso(); });
+        const mTr = document.createElement("button");
+        mTr.type = "button"; mTr.className = "octa-mode-btn" + (isoOctaMode === "trans" ? " is-active" : "");
+        mTr.textContent = "トランス 3種";
+        mTr.addEventListener("click", () => { isoOctaMode = "trans"; isoPair = [0,5]; updateIso(); });
+        row.appendChild(mCis); row.appendChild(mTr);
+        if (isoOctaMode === "cis") {
+          for (let i = 0; i < 6; i++) for (let j = i + 1; j < 6; j++) {
+            if (vDot(VERTS_OCTA[i], VERTS_OCTA[j]) > -0.9) {
+              addPairBtn(row, [i, j], `${CIRCLED[i]}-${CIRCLED[j]}`, false);
+            }
+          }
+        } else {
+          [{p:[0,5],t:"①-⑥ (上下)"},{p:[1,3],t:"②-④ (左右)"},{p:[2,4],t:"③-⑤ (前後)"}]
+            .forEach(c => addPairBtn(row, c.p, c.t, true));
+        }
+      }
+    }
+
+    function addPairBtn(row, pair, label, isTrans) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "pair-btn" + (isTrans ? " is-trans" : "");
+      if (pair[0] === isoPair[0] && pair[1] === isoPair[1]) b.classList.add("is-active");
+      b.textContent = label;
+      b.addEventListener("click", () => { isoPair = pair.slice(); updateIso(); });
+      row.appendChild(b);
+    }
+
+    function updateIso() {
+      if (isoAnim) { cancelAnimationFrame(isoAnim); isoAnim = null; }
+      vIsoRef.setMolecule(buildIsoMol(isoShape, [0, 1]));
+      vIsoCmp.setMolecule(buildIsoMol(isoShape, isoPair));
+      document.getElementById("iso-ref-chip").textContent = isoShape === "tetra" ? "基準（①-②）" : "シス形（①-②）";
+      const verts = getIsoVerts(isoShape);
+      const isTrans = isoShape !== "tetra" && vDot(verts[isoPair[0]], verts[isoPair[1]]) < -0.9;
+      const chip = document.getElementById("iso-cmp-chip");
+      if (isTrans) {
+        chip.className = "badge badge-amber";
+        chip.textContent = `トランス形（${CIRCLED[isoPair[0]]}-${CIRCLED[isoPair[1]]}）`;
+      } else {
+        chip.className = "badge badge-blue";
+        chip.textContent = `選択（${CIRCLED[isoPair[0]]}-${CIRCLED[isoPair[1]]}）`;
+      }
+      const res = document.getElementById("iso-result");
+      res.className = "iso-result-pill";
+      res.textContent = "ボタンを押して回転で比較";
+      renderIsoPairs();
+    }
+
+    document.querySelectorAll(".iso-shape-btn").forEach((b) => {
+      b.addEventListener("click", () => {
+        isoShape = b.dataset.isoshape;
+        isoOctaMode = "cis";
+        isoPair = [0, 1];
+        document.querySelectorAll(".iso-shape-btn").forEach(x => x.classList.toggle("is-active", x === b));
+        updateIso();
+      });
+    });
+
+    document.getElementById("btn-iso-reset").addEventListener("click", () => {
+      updateIso();
+      syncIsoCam(PRESETS.oblique.pitch, PRESETS.oblique.yaw);
+      syncPresetButtons("preset-isomer", "oblique");
+    });
+
+    document.getElementById("btn-iso-superpose").addEventListener("click", () => {
+      if (isoAnim) { cancelAnimationFrame(isoAnim); isoAnim = null; }
+      const align = findBestAlignment(isoShape, isoPair, [0, 1]);
+      const res = document.getElementById("iso-result");
+      const chip = document.getElementById("iso-cmp-chip");
+      if (!align) {
+        vIsoCmp.statusRing = "ng";
+        vIsoCmp.render();
+        chip.className = "badge"; chip.style.background = "#fee2e2"; chip.style.color = "#7f1d1d"; chip.style.borderColor = "#b91c1c";
+        chip.textContent = "✕ 不一致（トランス形）";
+        res.className = "iso-result-pill ng";
+        res.textContent = "✕ どの向きに回しても重なりません";
+        return;
+      }
+      chip.style.cssText = "";
+      const deg = Math.round((align.angle * 180) / Math.PI);
+      const q0 = mat3ToQuat(matIdent());
+      const q1 = mat3ToQuat(align.R);
+      const start = performance.now();
+      const dur = 800;
+      const step = (now) => {
+        const t = Math.min(1, (now - start) / dur);
+        const ease = t < 0.5 ? 2*t*t : 1 - Math.pow(-2*t + 2, 2)/2;
+        vIsoCmp.molMat = quatToMat3(quatSlerp(q0, q1, ease));
+        vIsoCmp.render();
+        if (t < 1) {
+          isoAnim = requestAnimationFrame(step);
+        } else {
+          isoAnim = null;
+          vIsoCmp.statusRing = "ok";
+          vIsoCmp.render();
+          chip.className = "badge badge-green";
+          chip.textContent = "✓ 一致！";
+          res.className = "iso-result-pill ok";
+          res.textContent = align.isInPlaneY ? `✓ y軸まわりに ${deg}° 回転で完全一致！` : `✓ ${deg}° 回転で完全一致！`;
+        }
+      };
+      isoAnim = requestAnimationFrame(step);
+    });
+    updateIso();
+
+    /* --- ページ4：クイズ --- */
+    let qIdx = 0;
+    const qState = QUIZ_DATA.map(() => ({ picked: null, ok: null }));
+
+    function renderQuiz() {
+      const q = QUIZ_DATA[qIdx];
+      const st = qState[qIdx];
+      const doneCount = qState.filter(x => x.picked !== null).length;
+      const okCount = qState.filter(x => x.ok === true).length;
+
+      document.getElementById("quiz-num").textContent = `第 ${qIdx + 1} / ${QUIZ_DATA.length} 問`;
+      document.getElementById("quiz-score").textContent = `正解 ${okCount} / ${doneCount}`;
+
+      const jumps = document.getElementById("quiz-jumps");
+      jumps.innerHTML = "";
+      QUIZ_DATA.forEach((_, i) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "q-jump";
+        if (i === qIdx) b.classList.add("is-active");
+        else if (qState[i].ok === true) b.classList.add("is-ok");
+        else if (qState[i].ok === false) b.classList.add("is-ng");
+        b.textContent = String(i + 1);
+        b.addEventListener("click", () => { qIdx = i; renderQuiz(); });
+        jumps.appendChild(b);
+      });
+
+      document.getElementById("quiz-qtext").innerHTML = q.qHTML;
+      const box = document.getElementById("quiz-choices");
+      box.innerHTML = "";
+      q.choices.forEach((lbl, i) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "quiz-choice-btn";
+        b.textContent = `${CIRCLED[i]} ${lbl}`;
+        if (st.picked !== null) {
+          if (i === q.ans) b.classList.add("is-correct");
+          else if (i === st.picked) b.classList.add("is-wrong");
+        }
+        b.addEventListener("click", () => {
+          if (st.picked !== null) return;
+          st.picked = i;
+          st.ok = i === q.ans;
+          renderQuiz();
+        });
+        box.appendChild(b);
+      });
+
+      const fb = document.getElementById("quiz-feedback");
+      const mask = document.getElementById("quiz-mask");
+      const btnNext = document.getElementById("btn-quiz-next");
+      const btnReset = document.getElementById("btn-quiz-reset");
+
+      if (st.picked === null) {
+        fb.className = "feedback-bar";
+        fb.textContent = "4択から答えを選ぼう！";
+        mask.classList.remove("is-hidden");
+        document.getElementById("p4-hud-formula").textContent = "？";
+        document.getElementById("p4-hud-shape").textContent = "回答後に表示";
+        document.getElementById("p4-legend").textContent = "ドラッグで回転";
+        btnNext.style.display = "none";
+        btnReset.style.display = "none";
+      } else {
+        fb.className = "feedback-bar " + (st.ok ? "ok" : "ng");
+        fb.textContent = (st.ok ? "✓ 正解！ " : "✕ 不正解。 ") + q.exp;
+        mask.classList.add("is-hidden");
+        vQuiz.setMolecule(q.mol());
+        document.getElementById("p4-hud-formula").innerHTML = q.hudF;
+        document.getElementById("p4-hud-shape").textContent = q.hudS;
+        document.getElementById("p4-legend").innerHTML = q.legend
+          .map(([c, t]) => `<span class="swatch"><span class="dot" style="background:${c};"></span>${t}</span>`).join("");
+        btnNext.style.display = qIdx < QUIZ_DATA.length - 1 ? "inline-block" : "none";
+        btnReset.style.display = doneCount === QUIZ_DATA.length ? "inline-block" : "none";
+      }
+    }
+    document.getElementById("btn-quiz-next").addEventListener("click", () => { if (qIdx < QUIZ_DATA.length - 1) { qIdx++; renderQuiz(); } });
+    document.getElementById("btn-quiz-reset").addEventListener("click", () => { qState.forEach(s => { s.picked = null; s.ok = null; }); qIdx = 0; renderQuiz(); });
+    document.getElementById("p4-zoom-btn").addEventListener("click", () => {
+      const q = QUIZ_DATA[qIdx];
+      const st = qState[qIdx];
+      openZoom(`第 ${qIdx + 1} 問`, q.qHTML, st.picked !== null ? q.exp : "4択から答えを選ぼう！");
+    });
+    renderQuiz();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initApp);
+  } else {
+    initApp();
+  }
+})();
+</script>
+</body>
+</html>
