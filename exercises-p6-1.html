@@ -1,0 +1,2475 @@
+<!DOCTYPE html>
+<html lang="ja" data-font-size="lg">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第6回 問1｜非共有電子対シミュレーター（思考過程・教室後方席対応版）</title>
+<style>
+  /* ==================== 1. フォントサイズ変数（標準／拡大[初期]／特大） ==================== */
+  :root,
+  html[data-font-size="lg"] {
+    --fs-title: 21px;
+    --fs-nav: 18px;
+    --fs-h2: 24px;
+    --fs-body: 19px;
+    --fs-sub: 17px;
+    --fs-btn: 17px;
+    --fs-formula: 27px;
+    --fs-badge: 16px;
+  }
+  html[data-font-size="std"] {
+    --fs-title: 19px;
+    --fs-nav: 16px;
+    --fs-h2: 21px;
+    --fs-body: 17px;
+    --fs-sub: 15px;
+    --fs-btn: 15px;
+    --fs-formula: 24px;
+    --fs-badge: 14px;
+  }
+  html[data-font-size="xl"] {
+    --fs-title: 23px;
+    --fs-nav: 20px;
+    --fs-h2: 27px;
+    --fs-body: 21px;
+    --fs-sub: 18px;
+    --fs-btn: 19px;
+    --fs-formula: 30px;
+    --fs-badge: 18px;
+  }
+
+  sub, sup {
+    font-size: 0.78em !important;
+    font-weight: 800 !important;
+    line-height: 0;
+    position: relative;
+    vertical-align: baseline;
+  }
+  sup { top: -0.45em; }
+  sub { bottom: -0.22em; }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background: #eef2f6;
+    color: #0f172a;
+    font-family: 'BIZ UDPGothic', 'Yu Gothic UI', 'Meiryo', 'Hiragino Kaku Gothic ProN', sans-serif;
+    font-size: var(--fs-body);
+    font-weight: 700;
+    line-height: 1.32;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app {
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ==================== 2. ヘッダー（1行・62px固定） ==================== */
+  .app-header {
+    height: 62px;
+    padding: 0 12px;
+    gap: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #0f172a;
+    color: #ffffff;
+    border-bottom: 3px solid #2563eb;
+    flex-shrink: 0;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: var(--fs-title);
+    font-weight: 900;
+    flex-shrink: 0;
+  }
+  .brand-pill {
+    background: #2563eb;
+    color: #ffffff;
+    padding: 2px 8px;
+    border-radius: 7px;
+    font-size: 15px;
+    font-weight: 900;
+    border: 2px solid #93c5fd;
+  }
+
+  .nav-tabs {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+  }
+  .nav-tab {
+    background: #1e293b;
+    color: #f1f5f9;
+    border: 2px solid #64748b;
+    border-radius: 9px;
+    padding: 5px 11px;
+    font-family: inherit;
+    font-size: var(--fs-nav);
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+    line-height: 1.15;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .nav-tab:hover { background: #334155; }
+  .nav-tab.is-active {
+    background: #2563eb;
+    border-color: #93c5fd;
+    color: #ffffff;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .font-toggle-group {
+    display: inline-flex;
+    background: #1e293b;
+    border: 2px solid #475569;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .font-size-btn {
+    border: none;
+    background: transparent;
+    color: #cbd5e1;
+    padding: 4px 8px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .font-size-btn[aria-pressed="true"] {
+    background: #38bdf8;
+    color: #0f172a;
+  }
+  .fs-btn {
+    background: #334155;
+    color: #ffffff;
+    border: 2px solid #64748b;
+    border-radius: 8px;
+    padding: 4px 10px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .fs-btn:hover { background: #475569; }
+
+  /* ==================== 3. メイン領域 ==================== */
+  .app-main {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    padding: 10px 12px;
+    display: flex;
+  }
+
+  .page {
+    display: none;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    gap: 12px;
+  }
+  .page.is-active {
+    display: flex;
+  }
+
+  .card {
+    background: #ffffff;
+    border: 2.5px solid #334155;
+    border-radius: 12px;
+    box-shadow: 0 3px 0 rgba(15, 23, 42, 0.14);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    min-width: 0;
+    overflow: hidden;
+  }
+  .card-head {
+    background: #e2e8f0;
+    border-bottom: 2.5px solid #334155;
+    padding: 7px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+  }
+  .card-title {
+    font-size: var(--fs-h2);
+    font-weight: 900;
+    color: #0f172a;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-body {
+    flex: 1;
+    min-height: 0;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow-y: auto;
+  }
+
+  /* 汎用ボタン・バッジ */
+  .btn {
+    appearance: none;
+    border: 2px solid #334155;
+    background: #f8fafc;
+    color: #0f172a;
+    border-radius: 8px;
+    padding: 5px 12px;
+    font-family: inherit;
+    font-size: var(--fs-btn);
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.12s, transform 0.08s;
+  }
+  .btn:hover { background: #e2e8f0; }
+  .btn:active { transform: translateY(1px); }
+  .btn-primary {
+    background: #2563eb;
+    border-color: #1e3a8a;
+    color: #ffffff;
+  }
+  .btn-primary:hover { background: #1d4ed8; }
+  .btn-amber {
+    background: #f59e0b;
+    border-color: #92400e;
+    color: #0f172a;
+  }
+  .btn-amber:hover { background: #d97706; color: #fff; }
+  .btn-danger {
+    background: #fee2e2;
+    border-color: #dc2626;
+    color: #991b1b;
+  }
+  .btn-danger.is-on, .btn-danger:hover {
+    background: #dc2626;
+    color: #ffffff;
+  }
+  .btn-green {
+    background: #dcfce7;
+    border-color: #15803d;
+    color: #14532d;
+  }
+  .btn-green.is-on, .btn-green:hover {
+    background: #16a34a;
+    color: #ffffff;
+  }
+  .btn-dark {
+    background: #0f172a;
+    border-color: #0f172a;
+    color: #ffffff;
+  }
+  .btn-dark:hover { background: #1e293b; }
+  .btn.is-active {
+    background: #1d4ed8;
+    border-color: #1e3a8a;
+    color: #ffffff;
+  }
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 9px;
+    border-radius: 7px;
+    font-size: var(--fs-badge);
+    font-weight: 900;
+    border: 2px solid #0f172a;
+    white-space: nowrap;
+  }
+  .badge-dark { background: #0f172a; color: #ffffff; }
+  .badge-blue { background: #dbeafe; color: #1e3a8a; border-color: #2563eb; }
+  .badge-orange { background: #ffedd5; color: #9a3412; border-color: #ea580c; }
+  .badge-amber { background: #fef3c7; color: #78350f; border-color: #b45309; }
+  .badge-green { background: #dcfce7; color: #14532d; border-color: #15803d; }
+  .badge-red { background: #fee2e2; color: #991b1b; border-color: #dc2626; }
+
+  .rule-box {
+    background: #fffbeb;
+    border: 2.5px solid #d97706;
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: var(--fs-sub);
+    color: #78350f;
+  }
+  .rule-box strong { color: #9a3412; }
+
+  /* ==================== 4. ページ1：周期表 ==================== */
+  .pt-left { flex: 1.65; }
+  .pt-right { flex: 1; }
+
+  .pt-rhythm {
+    display: grid;
+    grid-template-columns: 52px repeat(8, minmax(0, 1fr));
+    gap: 5px;
+    align-items: center;
+    margin-bottom: 4px;
+    flex-shrink: 0;
+  }
+  .pt-rhythm-head {
+    text-align: center;
+    font-size: var(--fs-badge);
+    font-weight: 900;
+    padding: 4px 2px;
+    border-radius: 7px;
+    background: #e2e8f0;
+    color: #0f172a;
+    border: 2px solid #94a3b8;
+  }
+  .pt-rhythm-val {
+    text-align: center;
+    font-size: var(--fs-sub);
+    font-weight: 900;
+    padding: 3px 2px;
+    border-radius: 7px;
+    border: 2px solid transparent;
+    white-space: nowrap;
+  }
+  .pt-grid {
+    display: grid;
+    grid-template-columns: 52px repeat(8, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    flex: 1;
+    min-height: 280px;
+  }
+  .pt-period-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f1f5f9;
+    border: 2px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: var(--fs-badge);
+    font-weight: 900;
+    color: #334155;
+    writing-mode: horizontal-tb;
+    text-align: center;
+  }
+  .el-cell {
+    position: relative;
+    border: 2.5px solid #94a3b8;
+    border-radius: 10px;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px 2px 6px;
+    cursor: pointer;
+    transition: transform 0.1s, border-color 0.12s, box-shadow 0.12s;
+    min-height: 76px;
+  }
+  .el-cell:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 3px 8px rgba(15, 23, 42, 0.15);
+  }
+  .el-cell.is-selected {
+    border-color: #0f172a !important;
+    box-shadow: 0 0 0 3px #f59e0b !important;
+    transform: translateY(-2px);
+  }
+  .el-cell.is-in-q1 {
+    border-color: #2563eb;
+    background: #eff6ff;
+  }
+  .el-cell.is-special2 {
+    border-color: #d97706;
+    background: #fffbeb;
+  }
+  .el-cell.is-dimmed {
+    opacity: 0.35;
+  }
+  .el-cell.is-noble {
+    background: #f1f5f9;
+    border-color: #64748b;
+  }
+  .el-cell.is-metal {
+    background: #f8fafc;
+  }
+  .el-num {
+    position: absolute;
+    top: 3px;
+    left: 6px;
+    font-size: 12px;
+    color: #64748b;
+    font-weight: 800;
+  }
+  .el-tag2 {
+    position: absolute;
+    top: 2px;
+    right: 4px;
+    font-size: 11px;
+    background: #f59e0b;
+    color: #0f172a;
+    padding: 1px 4px;
+    border-radius: 4px;
+    font-weight: 900;
+    line-height: 1.2;
+  }
+  .el-sym {
+    font-size: 28px;
+    font-weight: 900;
+    line-height: 1.05;
+    color: #0f172a;
+  }
+  .el-meta {
+    font-size: 13px;
+    font-weight: 900;
+    margin-top: 2px;
+    padding: 1px 6px;
+    border-radius: 99px;
+    background: #e2e8f0;
+    color: #1e293b;
+    white-space: nowrap;
+  }
+  .el-cell.is-in-q1 .el-meta {
+    background: #2563eb;
+    color: #ffffff;
+  }
+  .el-cell.is-special2 .el-meta {
+    background: #d97706;
+    color: #ffffff;
+  }
+  .pt-empty { border: none; background: transparent; }
+
+  /* 修正済み：原子図と凡例を縦に並べ、文字が切れないよう折り返し対応 */
+  .atom-preview-svg-box {
+    background: #f8fafc;
+    border: 2px solid #cbd5e1;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 6px 10px 8px;
+    flex-shrink: 0;
+  }
+  .atom-legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 12px;
+    font-size: 13px;
+    font-weight: 900;
+    color: #475569;
+    text-align: center;
+    line-height: 1.3;
+    width: 100%;
+  }
+
+  .quick-atoms {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .kv-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .kv-item {
+    background: #f1f5f9;
+    border: 2px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 6px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .kv-label { font-size: 13px; color: #475569; font-weight: 800; }
+  .kv-val { font-size: var(--fs-body); color: #0f172a; font-weight: 900; }
+
+  /* ==================== 5. ページ2：一斉変換 ==================== */
+  .step-bar {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .conv-table {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 0;
+  }
+  .conv-header, .conv-row {
+    display: grid;
+    grid-template-columns: 1.05fr 0.85fr 1.15fr 1.45fr 0.95fr 0.65fr;
+    gap: 6px;
+    align-items: stretch;
+  }
+  .conv-header > div {
+    background: #0f172a;
+    color: #ffffff;
+    border-radius: 8px;
+    padding: 5px 8px;
+    font-size: var(--fs-badge);
+    font-weight: 900;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .conv-row {
+    flex: 1;
+    min-height: 76px;
+  }
+  .conv-row.is-winner .conv-cell {
+    border-color: #16a34a;
+    background: #f0fdf4;
+  }
+  .conv-cell {
+    background: #ffffff;
+    border: 2px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 4px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-width: 0;
+    position: relative;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .conv-cell.is-masked {
+    background: #e2e8f0;
+    border-style: dashed;
+    border-color: #64748b;
+    cursor: pointer;
+    color: #334155;
+  }
+  .conv-cell.is-masked:hover {
+    background: #dbeafe;
+    border-color: #2563eb;
+    color: #1e3a8a;
+  }
+  .conv-cell .mask-q {
+    font-size: var(--fs-sub);
+    font-weight: 900;
+  }
+  .conv-name {
+    font-size: var(--fs-sub);
+    font-weight: 900;
+    color: #0f172a;
+    line-height: 1.2;
+  }
+  .conv-formula {
+    font-size: var(--fs-formula);
+    font-weight: 900;
+    color: #1e3a8a;
+    line-height: 1.1;
+  }
+  .conv-val-mini {
+    font-size: 13px;
+    color: #475569;
+    font-weight: 800;
+    margin-top: 2px;
+  }
+  .conv-svg-wrap {
+    width: 100%;
+    height: 78px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .conv-svg-wrap svg {
+    width: 100%;
+    height: 100%;
+  }
+  .conv-count-num {
+    font-size: 25px;
+    font-weight: 900;
+    color: #1d4ed8;
+    line-height: 1.1;
+  }
+  .conv-row.is-winner .conv-count-num {
+    color: #15803d;
+  }
+  .conv-count-sub {
+    font-size: 13px;
+    color: #475569;
+    font-weight: 800;
+  }
+
+  /* ==================== 6. ページ3：変換ラボ ==================== */
+  .lab-left { flex: 1.55; }
+  .lab-right { flex: 1; }
+
+  .lab-mol-pills {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  /* 修正済み：上部バッジ・下部説明文を通常フローにしてSVGとの重なりを完全防止 */
+  .lab-stage {
+    flex: 1;
+    min-height: 270px;
+    background: #f8fafc;
+    border: 2.5px solid #94a3b8;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: space-between;
+    overflow: hidden;
+    padding: 8px 10px;
+    gap: 6px;
+  }
+  .lab-stage.is-trap {
+    background: #fef2f2;
+    border-color: #dc2626;
+  }
+  .lab-stage-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .lab-stage-main {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .lab-svg {
+    width: 100%;
+    max-width: 600px;
+    height: 100%;
+    max-height: 260px;
+  }
+  .lab-name-hero {
+    font-size: 46px;
+    font-weight: 900;
+    color: #0f172a;
+    letter-spacing: 0.04em;
+    text-align: center;
+  }
+  .lab-sub-banner {
+    flex-shrink: 0;
+    text-align: center;
+    font-size: var(--fs-sub);
+    font-weight: 900;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.94);
+    border: 2px solid #cbd5e1;
+    color: #0f172a;
+    line-height: 1.3;
+  }
+  .lab-sub-banner.is-warn {
+    background: #fee2e2;
+    border-color: #dc2626;
+    color: #991b1b;
+  }
+  .lab-sub-banner.is-ok {
+    background: #dcfce7;
+    border-color: #16a34a;
+    color: #14532d;
+  }
+  .lab-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+  }
+  .lab-steps-row {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  .step-chip {
+    border: 2px solid #94a3b8;
+    background: #f1f5f9;
+    color: #334155;
+    border-radius: 8px;
+    padding: 5px 4px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 900;
+    cursor: pointer;
+    text-align: center;
+    line-height: 1.15;
+  }
+  .step-chip.is-active {
+    background: #2563eb;
+    border-color: #1e3a8a;
+    color: #ffffff;
+  }
+  .step-chip.is-done {
+    background: #dbeafe;
+    border-color: #2563eb;
+    color: #1e3a8a;
+  }
+
+  .check-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--fs-badge);
+  }
+  .check-table th, .check-table td {
+    border: 2px solid #cbd5e1;
+    padding: 5px 6px;
+    text-align: center;
+  }
+  .check-table th {
+    background: #e2e8f0;
+    color: #0f172a;
+    font-weight: 900;
+  }
+  .check-table tr.is-ok td { background: #f0fdf4; }
+  .check-table tr.is-need td { background: #fffbeb; }
+  .check-table tr.is-active td { outline: 2.5px solid #2563eb; outline-offset: -2px; }
+
+  .thought-box {
+    background: #eff6ff;
+    border: 2.5px solid #2563eb;
+    border-radius: 10px;
+    padding: 8px 11px;
+    font-size: var(--fs-sub);
+    color: #1e3a8a;
+  }
+  .thought-box .t-head {
+    font-size: var(--fs-badge);
+    font-weight: 900;
+    color: #1d4ed8;
+    margin-bottom: 3px;
+  }
+
+  .trap-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  /* SVGアニメーション用 */
+  .clickable-atom {
+    cursor: pointer;
+  }
+  .clickable-atom:hover .atom-circle {
+    stroke: #2563eb;
+    stroke-width: 4;
+  }
+  @keyframes pulseRing {
+    0%, 100% { stroke-opacity: 0.4; }
+    50% { stroke-opacity: 1; }
+  }
+  .pulse-slot {
+    animation: pulseRing 1.3s ease-in-out infinite;
+  }
+
+  /* ==================== 7. ページ4：比較グラフ ==================== */
+  .chart-left { flex: 1.45; }
+  .chart-right { flex: 1; }
+
+  .chart-svg-wrap {
+    flex: 1;
+    min-height: 290px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f8fafc;
+    border: 2px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 6px;
+  }
+  .chart-svg-wrap svg {
+    width: 100%;
+    height: 100%;
+  }
+  .insight-card {
+    background: #f8fafc;
+    border: 2px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 8px 11px;
+    font-size: var(--fs-sub);
+  }
+  .insight-card h3 {
+    font-size: var(--fs-body);
+    margin-bottom: 4px;
+    color: #0f172a;
+  }
+
+  /* ==================== 8. ページ5：類題クイズ ==================== */
+  .quiz-left { flex: 1.35; }
+  .quiz-right { flex: 1; }
+
+  .quiz-choices {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .quiz-choice-btn {
+    padding: 10px 4px;
+    font-size: 20px;
+    font-weight: 900;
+    border: 2.5px solid #334155;
+    background: #ffffff;
+    border-radius: 10px;
+    cursor: pointer;
+    font-family: inherit;
+    color: #0f172a;
+  }
+  .quiz-choice-btn:hover:not(:disabled) {
+    background: #dbeafe;
+    border-color: #2563eb;
+  }
+  .quiz-choice-btn.is-correct {
+    background: #16a34a;
+    border-color: #14532d;
+    color: #ffffff;
+  }
+  .quiz-choice-btn.is-wrong {
+    background: #fee2e2;
+    border-color: #dc2626;
+    color: #991b1b;
+  }
+  .quiz-hint-box {
+    background: #f8fafc;
+    border: 2px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 8px 10px;
+    min-height: 150px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .diag-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--fs-badge);
+  }
+  .diag-table th, .diag-table td {
+    border: 2px solid #cbd5e1;
+    padding: 6px 5px;
+    text-align: center;
+  }
+  .diag-table th { background: #e2e8f0; font-weight: 900; }
+
+  .legend-dot {
+    display: inline-block;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    vertical-align: middle;
+    margin-right: 4px;
+    border: 1.5px solid #0f172a;
+  }
+
+  @media (max-width: 1180px) {
+    .app-header { height: auto; min-height: 58px; padding: 6px 10px; flex-wrap: wrap; }
+    .nav-tab { padding: 4px 8px; font-size: 15px; }
+    .el-sym { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ==================== ヘッダー ==================== -->
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-pill">第6回 問1</span>
+      <span>非共有電子対</span>
+    </div>
+
+    <nav class="nav-tabs" aria-label="学習ページ">
+      <button type="button" class="nav-tab is-active" data-page="page-pt">1.周期表</button>
+      <button type="button" class="nav-tab" data-page="page-overview">2.一斉変換</button>
+      <button type="button" class="nav-tab" data-page="page-lab">3.変換ラボ</button>
+      <button type="button" class="nav-tab" data-page="page-chart">4.グラフ</button>
+      <button type="button" class="nav-tab" data-page="page-quiz">5.類題</button>
+    </nav>
+
+    <div class="header-right">
+      <div class="font-toggle-group" role="group" aria-label="文字サイズ切替">
+        <button type="button" class="font-size-btn" data-fsize="std" aria-pressed="false">標準</button>
+        <button type="button" class="font-size-btn" data-fsize="lg" aria-pressed="true">拡大</button>
+        <button type="button" class="font-size-btn" data-fsize="xl" aria-pressed="false">特大</button>
+      </div>
+      <button type="button" id="btn-fullscreen" class="fs-btn">全画面</button>
+    </div>
+  </header>
+
+  <!-- ==================== メイン ==================== -->
+  <main class="app-main">
+
+    <!-- ======== ページ1：周期表で原子価＆電子数を復習 ======== -->
+    <section id="page-pt" class="page is-active" aria-label="周期表で原子価の復習">
+      <div class="card pt-left">
+        <div class="card-head">
+          <div class="card-title">周期表で「原子価（腕の本数）」と「価電子」を復習</div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" id="pt-mode-valence" class="btn is-active">腕の数（原子価）</button>
+            <button type="button" id="pt-mode-dot" class="btn">最外殻電子数</button>
+            <button type="button" id="pt-filter-q1" class="btn btn-amber">問1の原子を強調: ON</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div id="pt-rhythm" class="pt-rhythm"></div>
+          <div id="pt-grid" class="pt-grid"></div>
+          <div style="font-size:13px; color:#475569; font-weight:700; flex-shrink:0;">
+            ※ 青枠＝問1に登場する原子（H, C, N, O, F, S, Cl）／金枠＝<strong>2個で安定（H, He）</strong>。金属元素やBは通常オクテット以外をとるため、原子価は結合の目安です。
+          </div>
+        </div>
+      </div>
+
+      <div class="card pt-right">
+        <div class="card-head">
+          <div class="card-title">選択した原子：<span id="pt-sel-title">O（酸素）</span></div>
+          <span class="badge badge-blue" id="pt-sel-group">16族・第2周期</span>
+        </div>
+        <div class="card-body">
+          <div class="atom-preview-svg-box">
+            <svg id="pt-atom-svg" viewBox="36 0 188 180" width="156" height="148" aria-label="原子の電子ドット図"></svg>
+            <div class="atom-legend">
+              <span><span class="legend-dot" style="background:#ea580c; border-color:#7c2d12;"></span>オレンジ＝腕（不対電子）</span>
+              <span><span class="legend-dot" style="background:#2563eb; border-color:#0f172a;"></span>青＝もともとペア（非共有候補）</span>
+            </div>
+          </div>
+
+          <div class="kv-grid" id="pt-kv-grid"></div>
+
+          <div class="rule-box">
+            <strong>思考の3ステップ：</strong><br>
+            ① 周期表の <strong>1-2-3-4-3-2-1-0</strong> で腕の本数を出す → 構造式が組める<br>
+            ② 結合 <strong>1本 ＝ 電子 2個</strong> に書き換える<br>
+            ③ <strong>H・Heは2個</strong>、それ以外は<strong>8個</strong>になるまで非共有電子対を足す
+          </div>
+
+          <div>
+            <div style="font-size:14px; color:#334155; font-weight:900; margin-bottom:4px;">問1の原子＆Heへジャンプ：</div>
+            <div class="quick-atoms" id="pt-quick-atoms"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======== ページ2：5分子一斉変換 ======== -->
+    <section id="page-overview" class="page" aria-label="5分子一斉変換">
+      <div class="card" style="flex:1;">
+        <div class="card-head">
+          <div class="step-bar">
+            <button type="button" class="btn ov-step-btn" data-ovstep="1">① 物質名</button>
+            <button type="button" class="btn ov-step-btn" data-ovstep="2">② 分子式</button>
+            <button type="button" class="btn ov-step-btn" data-ovstep="3">③ 構造式</button>
+            <button type="button" class="btn ov-step-btn" data-ovstep="4">④ 1本→2個</button>
+            <button type="button" class="btn ov-step-btn is-active" data-ovstep="5">⑤ 8個で完成・数える</button>
+            <button type="button" id="ov-next-btn" class="btn btn-primary">次へ →</button>
+          </div>
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <button type="button" id="ov-mask-btn" class="btn btn-amber">？で隠す(予想): OFF</button>
+            <button type="button" id="ov-ans-btn" class="btn btn-green">正解 ② を強調</button>
+          </div>
+        </div>
+        <div class="card-body" style="padding:8px 10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; font-size:var(--fs-badge); color:#334155; flex-shrink:0; flex-wrap:wrap; gap:6px;">
+            <span><strong>問題（解答番号1）：</strong>非共有電子対の数が最も多い分子を選べ。</span>
+            <span>
+              <span class="legend-dot" style="background:#ea580c;"></span>共有電子対（結合由来）
+              &nbsp;&nbsp;
+              <span class="legend-dot" style="background:#2563eb;"></span>非共有電子対（余り）
+            </span>
+          </div>
+          <div class="conv-table" id="conv-table"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======== ページ3：1分子変換ラボ ======== -->
+    <section id="page-lab" class="page" aria-label="1分子ずつの変換ラボ">
+      <div class="card lab-left">
+        <div class="card-head">
+          <div class="lab-mol-pills" id="lab-mol-pills"></div>
+          <div style="display:flex; gap:5px;">
+            <button type="button" id="lab-auto-btn" class="btn btn-amber">▶ 自動再生</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="lab-steps-row" id="lab-steps-row"></div>
+
+          <div class="lab-stage" id="lab-stage">
+            <div class="lab-stage-banner">
+              <span class="badge badge-dark" id="lab-step-badge">STEP 1 / 6</span>
+              <span class="badge badge-blue" id="lab-mol-badge">① 二酸化炭素</span>
+            </div>
+            <div id="lab-stage-content" class="lab-stage-main"></div>
+            <div id="lab-sub-banner" class="lab-sub-banner">まずは物質名だけ。頭の中で分子式を思い浮かべよう！</div>
+          </div>
+
+          <div class="lab-controls">
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" id="lab-prev-btn" class="btn">← 前のステップ</button>
+              <button type="button" id="lab-next-btn" class="btn btn-primary">次のステップ →</button>
+              <button type="button" id="lab-fill-btn" class="btn btn-green" style="display:none;">すべて8個(Hは2個)に埋める</button>
+              <button type="button" id="lab-recount-btn" class="btn btn-primary" style="display:none;">もう一度カウント</button>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button type="button" id="lab-reset-btn" class="btn">最初から</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card lab-right">
+        <div class="card-head">
+          <div class="card-title">思考過程モニター</div>
+          <span class="badge badge-orange" id="lab-count-pill">共有: 0 / 非共有: 0</span>
+        </div>
+        <div class="card-body">
+          <div class="thought-box">
+            <div class="t-head" id="lab-thought-head">いまの思考ポイント</div>
+            <div id="lab-thought-text"></div>
+          </div>
+
+          <div>
+            <div style="font-size:var(--fs-badge); font-weight:900; color:#334155; margin-bottom:4px;">原子ごとの電子数チェック（目標：Hは2個、他は8個）</div>
+            <table class="check-table" id="lab-check-table"></table>
+          </div>
+
+          <div class="rule-box" id="lab-shortcut-box" style="padding:7px 10px;">
+            <strong>高速チェック（検算）：</strong> H以外の原子は <strong>非共有電子対 ＝ 4 − 腕の本数</strong>
+          </div>
+
+          <div>
+            <div style="font-size:var(--fs-badge); font-weight:900; color:#991b1b; margin-bottom:4px;">⚠️ よくある誤答のワナを再現</div>
+            <div class="trap-group" id="lab-trap-group"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======== ページ4：比較グラフ ======== -->
+    <section id="page-chart" class="page" aria-label="電子対の使い道比較グラフ">
+      <div class="card chart-left">
+        <div class="card-head">
+          <div class="card-title">電子対の「使い道」積み上げ比較</div>
+          <div style="display:flex; gap:5px; flex-wrap:wrap;">
+            <button type="button" id="chart-sort-orig" class="btn is-active">①〜⑤の順</button>
+            <button type="button" id="chart-sort-lp" class="btn">非共有の多い順</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div style="font-size:var(--fs-badge); color:#334155; display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;">
+            <span>棒をクリックすると右側に構造と内訳を表示</span>
+            <span>
+              <span class="legend-dot" style="background:#2563eb;"></span>非共有電子対（余り）
+              &nbsp;
+              <span class="legend-dot" style="background:#ea580c;"></span>共有電子対（結合に使用）
+            </span>
+          </div>
+          <div class="chart-svg-wrap">
+            <svg id="chart-svg" viewBox="0 0 640 340" aria-label="電子対の積み上げ棒グラフ"></svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="card chart-right">
+        <div class="card-head">
+          <div class="card-title" id="chart-detail-title">② 塩素（Cl<sub>2</sub>）</div>
+          <span class="badge badge-green" id="chart-detail-badge">最多：6組</span>
+        </div>
+        <div class="card-body">
+          <div style="background:#f8fafc; border:2px solid #cbd5e1; border-radius:10px; height:145px; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+            <svg id="chart-detail-svg" viewBox="0 0 460 200" style="width:100%; height:100%;"></svg>
+          </div>
+          <div class="insight-card" id="chart-detail-stats"></div>
+          <div class="rule-box">
+            <strong>なぜ「見た目シンプルな Cl<sub>2</sub>」が最多？</strong><br>
+            ・<strong>総電子対が多い</strong> CO<sub>2</sub>（8組）は、二重結合×2で<strong>共有に4組</strong>使ってしまう。<br>
+            ・<strong>多重結合（＝, ≡）があるほど</strong>結合に電子が取られ、余りの非共有電子対は減る！<br>
+            ・Cl<sub>2</sub> は単結合で<strong>共有が1組だけ</strong>。残り3組×2原子＝<strong>6組</strong>がすべて非共有電子対として残る。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======== ページ5：類題クイズ（検証用ログ付き） ======== -->
+    <section id="page-quiz" class="page" aria-label="類題ミニ変換クイズ">
+      <div class="card quiz-left">
+        <div class="card-head">
+          <div class="card-title">類題ミニ変換クイズ（定着確認）</div>
+          <div id="quiz-q-pills" style="display:flex; gap:5px; flex-wrap:wrap;"></div>
+        </div>
+        <div class="card-body">
+          <div style="background:#eff6ff; border:2.5px solid #2563eb; border-radius:12px; padding:10px 14px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+            <div>
+              <div style="font-size:var(--fs-badge); color:#1d4ed8;">この分子の<strong>非共有電子対</strong>は何組？</div>
+              <div id="quiz-mol-name" style="font-size:36px; font-weight:900; color:#0f172a; line-height:1.15;">水</div>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-amber" id="q-hint-1">ヒント① 分子式</button>
+              <button type="button" class="btn btn-amber" id="q-hint-2">ヒント② 構造式</button>
+              <button type="button" class="btn btn-amber" id="q-hint-3">ヒント③ 腕→2個</button>
+            </div>
+          </div>
+
+          <div class="quiz-hint-box" id="quiz-hint-box"></div>
+
+          <div>
+            <div style="font-size:var(--fs-badge); font-weight:900; color:#334155; margin-bottom:5px;">答えを選んでください（非共有電子対の数）：</div>
+            <div class="quiz-choices" id="quiz-choices"></div>
+          </div>
+
+          <div id="quiz-feedback" style="min-height:46px; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 10px; border-radius:10px; font-size:var(--fs-sub); font-weight:900;"></div>
+        </div>
+      </div>
+
+      <div class="card quiz-right">
+        <div class="card-head">
+          <div class="card-title">検証用・理解度チェック表</div>
+          <button type="button" class="btn" id="quiz-reset-btn">記録リセット</button>
+        </div>
+        <div class="card-body">
+          <div style="font-size:var(--fs-badge); color:#475569;">
+            「どの変換段階でヒントを使ったか」を自動で記録します。授業後の振り返り・検証に使えます。
+          </div>
+          <table class="diag-table" id="quiz-diag-table"></table>
+          <div class="rule-box" id="quiz-summary-box">
+            まだ解答していません。左の5問に挑戦しましょう！
+          </div>
+          <div class="insight-card" style="font-size:15px;">
+            <strong>つまずきポイントの目安：</strong><br>
+            ・ヒント①（分子式）で解決 → <strong>物質名と化学式の紐付け</strong>を強化<br>
+            ・ヒント②（構造式）で解決 → <strong>周期表の原子価（腕の数）</strong>を復習<br>
+            ・ヒント③（1本→2個）で解決 → <strong>8個ルールと数え上げ</strong>をラボで確認
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  /* ==========================================================================
+     1. データ定義：周期表（第1〜3周期・典型元素）
+     ========================================================================== */
+  const GROUPS = [
+    { g: 1,  col: 0, label: '1族',  ve: 1, val: 1, color: '#e2e8f0' },
+    { g: 2,  col: 1, label: '2族',  ve: 2, val: 2, color: '#e2e8f0' },
+    { g: 13, col: 2, label: '13族', ve: 3, val: 3, color: '#fef3c7' },
+    { g: 14, col: 3, label: '14族', ve: 4, val: 4, color: '#dbeafe' },
+    { g: 15, col: 4, label: '15族', ve: 5, val: 3, color: '#e0e7ff' },
+    { g: 16, col: 5, label: '16族', ve: 6, val: 2, color: '#fce7f3' },
+    { g: 17, col: 6, label: '17族', ve: 7, val: 1, color: '#dcfce7' },
+    { g: 18, col: 7, label: '18族', ve: 0, val: 0, color: '#f1f5f9' }
+  ];
+
+  const ELEMENTS = [
+    { p:1, col:0, sym:'H',  name:'水素',         z:1,  outer:1, ve:1, val:1, target:2, unpaired:1, pairs:0, inQ1:true,  special2:true,  memo:'例外！電子2個（He型）で安定。腕は1本、非共有電子対は0組。' },
+    { p:1, col:7, sym:'He', name:'ヘリウム',     z:2,  outer:2, ve:0, val:0, target:2, unpaired:0, pairs:1, inQ1:false, special2:true,  noble:true, memo:'例外！最外殻電子2個で閉殻（安定）。価電子は0個、腕は0本。' },
+    { p:2, col:0, sym:'Li', name:'リチウム',     z:3,  outer:1, ve:1, val:1, target:8, unpaired:1, pairs:0, inQ1:false, metal:true,  memo:'金属元素。通常は電子1個を放出してLi⁺になる。' },
+    { p:2, col:1, sym:'Be', name:'ベリリウム',   z:4,  outer:2, ve:2, val:2, target:8, unpaired:2, pairs:0, inQ1:false, metal:true,  memo:'2族。価電子2個で結合の目安は2本。' },
+    { p:2, col:2, sym:'B',  name:'ホウ素',       z:5,  outer:3, ve:3, val:3, target:8, unpaired:3, pairs:0, inQ1:false, metal:true,  memo:'13族。価電子3個で結合の目安は3本。' },
+    { p:2, col:3, sym:'C',  name:'炭素',         z:6,  outer:4, ve:4, val:4, target:8, unpaired:4, pairs:0, inQ1:true,  memo:'問1のCO₂・HCNに登場！不対電子4個＝腕4本。非共有電子対は0組になりやすい。' },
+    { p:2, col:4, sym:'N',  name:'窒素',         z:7,  outer:5, ve:5, val:3, target:8, unpaired:3, pairs:1, inQ1:true,  memo:'問1のHCNに登場！腕3本を使うと非共有電子対が1組残る。' },
+    { p:2, col:5, sym:'O',  name:'酸素',         z:8,  outer:6, ve:6, val:2, target:8, unpaired:2, pairs:2, inQ1:true,  memo:'問1のCO₂に登場！腕2本を使うと非共有電子対が2組残る。' },
+    { p:2, col:6, sym:'F',  name:'フッ素',       z:9,  outer:7, ve:7, val:1, target:8, unpaired:1, pairs:3, inQ1:true,  memo:'問1のHFに登場！17族ハロゲンは腕1本で、非共有電子対が3組も残る！' },
+    { p:2, col:7, sym:'Ne', name:'ネオン',       z:10, outer:8, ve:0, val:0, target:8, unpaired:0, pairs:4, inQ1:false, noble:true,  memo:'希ガス。最外殻電子8個で安定。価電子0個、腕0本。' },
+    { p:3, col:0, sym:'Na', name:'ナトリウム',   z:11, outer:1, ve:1, val:1, target:8, unpaired:1, pairs:0, inQ1:false, metal:true,  memo:'金属元素。通常は電子1個を放出してNa⁺になる。' },
+    { p:3, col:1, sym:'Mg', name:'マグネシウム', z:12, outer:2, ve:2, val:2, target:8, unpaired:2, pairs:0, inQ1:false, metal:true,  memo:'金属元素。通常は電子2個を放出してMg²⁺になる。' },
+    { p:3, col:2, sym:'Al', name:'アルミニウム', z:13, outer:3, ve:3, val:3, target:8, unpaired:3, pairs:0, inQ1:false, metal:true,  memo:'金属元素。通常は電子3個を放出してAl³⁺になる。' },
+    { p:3, col:3, sym:'Si', name:'ケイ素',       z:14, outer:4, ve:4, val:4, target:8, unpaired:4, pairs:0, inQ1:false, memo:'炭素(C)と同じ14族！腕4本。' },
+    { p:3, col:4, sym:'P',  name:'リン',         z:15, outer:5, ve:5, val:3, target:8, unpaired:3, pairs:1, inQ1:false, memo:'窒素(N)と同じ15族！腕3本・非共有1組（代表例PH₃）。' },
+    { p:3, col:5, sym:'S',  name:'硫黄',         z:16, outer:6, ve:6, val:2, target:8, unpaired:2, pairs:2, inQ1:true,  memo:'問1のH₂Sに登場！酸素(O)と同じ16族なので腕2本・非共有2組。' },
+    { p:3, col:6, sym:'Cl', name:'塩素',         z:17, outer:7, ve:7, val:1, target:8, unpaired:1, pairs:3, inQ1:true,  memo:'問1のCl₂に登場！Fと同じ17族なので腕1本・非共有3組（×2原子で6組！）。' },
+    { p:3, col:7, sym:'Ar', name:'アルゴン',     z:18, outer:8, ve:0, val:0, target:8, unpaired:0, pairs:4, inQ1:false, noble:true,  memo:'希ガス。最外殻電子8個で安定。価電子0個、腕0本。' }
+  ];
+
+  /* ==========================================================================
+     2. データ定義：分子（問1の5分子 ＋ 類題5分子）
+     ========================================================================== */
+  const Q1_MOLECULES = [
+    {
+      id: 'CO2', choice: '①', name: '二酸化炭素', formulaHTML: 'CO<sub>2</sub>',
+      valMini: 'O(2) - C(4) - O(2)',
+      structText: 'O=C=O',
+      compactVB: '46 50 368 120',
+      sharedPairs: 4, lonePairs: 4, winner: false,
+      note: '※中央のCは腕4本すべてを共有に使い、非共有0組。両端のOが2組ずつ！',
+      breakdownText: '左の O：2組 ＋ 中央の C：0組 ＋ 右の O：2組 ＝ 合計 4組（電子 8個）',
+      atoms: [
+        { sym:'O', x:106, y:110, sepX:80,  val:2, target:8, sharedE:4, lp:['NW','SW'], armDirs:['E','E'] },
+        { sym:'C', x:230, y:110, sepX:230, val:4, target:8, sharedE:8, lp:[],          armDirs:['W','W','E','E'] },
+        { sym:'O', x:354, y:110, sepX:380, val:2, target:8, sharedE:4, lp:['NE','SE'], armDirs:['W','W'] }
+      ],
+      bonds: [
+        { a:0, b:1, order:2 },
+        { a:1, b:2, order:2 }
+      ],
+      traps: [
+        { id:'arm', label:'腕不足(O-C-O)', msg:'⚠️ 誤答例：単結合 O−C−O だと、Oはあと1本、Cはあと2本腕が余ってしまいます！二重結合 O=C=O にする必要があります。', trapOrders:[1,1] },
+        { id:'oneSide', label:'片方のOだけ数える', msg:'⚠️ 誤答例：左のOだけ見て「2組」で終えてしまうミス！右のOにも2組あるため 2×2＝4組です。' },
+        { id:'dotCount', label:'個数(8個)と混同', msg:'⚠️ 誤答例：非共有電子の「個数」8個を答えてしまうミス。「対（ペア）」は2個で1組なので 8÷2＝4組です。' }
+      ]
+    },
+    {
+      id: 'Cl2', choice: '②', name: '塩素', formulaHTML: 'Cl<sub>2</sub>',
+      valMini: 'Cl(1) - Cl(1)',
+      structText: 'Cl-Cl',
+      compactVB: '105 45 250 130',
+      sharedPairs: 1, lonePairs: 6, winner: true,
+      note: '★正解②！共有に使ったのは1組だけ。残り3組×2＝6組でダントツ最多！',
+      breakdownText: '左の Cl：3組 ＋ 右の Cl：3組 ＝ 合計 6組（電子 12個）',
+      atoms: [
+        { sym:'Cl', x:172, y:110, sepX:140, val:1, target:8, sharedE:2, lp:['N','W','S'], armDirs:['E'] },
+        { sym:'Cl', x:288, y:110, sepX:320, val:1, target:8, sharedE:2, lp:['N','E','S'], armDirs:['W'] }
+      ],
+      bonds: [
+        { a:0, b:1, order:1 }
+      ],
+      traps: [
+        { id:'oneSide', label:'片方のClだけ数える', msg:'⚠️ 誤答例：Cl原子1個あたりの「3組」だけ数えてしまうミス！Clが2個あるので 3×2＝6組が正解です。' },
+        { id:'dotCount', label:'個数(12個)と混同', msg:'⚠️ 誤答例：青い電子ドットは全部で12個ですが、聞かれているのは「対（組）」なので 6組 です。' }
+      ]
+    },
+    {
+      id: 'H2S', choice: '③', name: '硫化水素', formulaHTML: 'H<sub>2</sub>S',
+      valMini: 'H(1) - S(2) - H(1)',
+      structText: 'H-S-H',
+      compactVB: '88 46 284 128',
+      sharedPairs: 2, lonePairs: 2, winner: false,
+      note: '※Hは2個で安定（非共有0）。SはOと同じ16族で非共有2組（実際は折れ線形）。',
+      breakdownText: '左の H：0組 ＋ 中央の S：2組 ＋ 右の H：0組 ＝ 合計 2組（電子 4個）',
+      atoms: [
+        { sym:'H', x:124, y:110, sepX:94,  val:1, target:2, sharedE:2, lp:[],          armDirs:['E'] },
+        { sym:'S', x:230, y:110, sepX:230, val:2, target:8, sharedE:4, lp:['N','S'],    armDirs:['W','E'] },
+        { sym:'H', x:336, y:110, sepX:366, val:1, target:2, sharedE:2, lp:[],          armDirs:['W'] }
+      ],
+      bonds: [
+        { a:0, b:1, order:1 },
+        { a:1, b:2, order:1 }
+      ],
+      traps: [
+        { id:'hOctet', label:'Hに8個足すミス', msg:'⚠️ 誤答例：水素(H)は K殻なので「2個」で完成！8個にしようとして非共有電子対を足してはいけません。' },
+        { id:'dotCount', label:'個数(4個)と混同', msg:'⚠️ 誤答例：非共有電子は4個ありますが、「対（ペア）」なので 2組 です。' }
+      ]
+    },
+    {
+      id: 'HF', choice: '④', name: 'フッ化水素', formulaHTML: 'HF',
+      valMini: 'H(1) - F(1)',
+      structText: 'H-F',
+      compactVB: '138 45 215 130',
+      sharedPairs: 1, lonePairs: 3, winner: false,
+      note: '※FはClと同じ17族なので3組。ただし相手がH（0組）なので合計3組止まり！',
+      breakdownText: '左の H：0組 ＋ 右の F：3組 ＝ 合計 3組（電子 6個）',
+      atoms: [
+        { sym:'H', x:175, y:110, sepX:142, val:1, target:2, sharedE:2, lp:[],          armDirs:['E'] },
+        { sym:'F', x:285, y:110, sepX:318, val:1, target:8, sharedE:2, lp:['N','E','S'], armDirs:['W'] }
+      ],
+      bonds: [
+        { a:0, b:1, order:1 }
+      ],
+      traps: [
+        { id:'hOctet', label:'Hに8個足すミス', msg:'⚠️ 誤答例：Cl₂と同じ「6組」と勘違いしないように！Hは2個で安定するので非共有電子対はつきません。' },
+        { id:'dotCount', label:'個数(6個)と混同', msg:'⚠️ 誤答例：Fの周りの非共有電子は6個ですが、「対（ペア）」なので 3組 です。' }
+      ]
+    },
+    {
+      id: 'HCN', choice: '⑤', name: 'シアン化水素', formulaHTML: 'HCN',
+      valMini: 'H(1) - C(4) ≡ N(3)',
+      structText: 'H-C≡N',
+      compactVB: '66 60 338 100',
+      sharedPairs: 4, lonePairs: 1, winner: false,
+      note: '※三重結合C≡Nで電子を大量共有！余った非共有電子対はNの1組だけ。',
+      breakdownText: 'H：0組 ＋ C：0組 ＋ N：1組 ＝ 合計 1組（電子 2個）',
+      atoms: [
+        { sym:'H', x:102, y:110, sepX:76,  val:1, target:2, sharedE:2, lp:[],    armDirs:['E'] },
+        { sym:'C', x:208, y:110, sepX:204, val:4, target:8, sharedE:8, lp:[],    armDirs:['W','E','E','E'] },
+        { sym:'N', x:336, y:110, sepX:356, val:3, target:8, sharedE:6, lp:['E'], armDirs:['W','W','W'] }
+      ],
+      bonds: [
+        { a:0, b:1, order:1 },
+        { a:1, b:2, order:3 }
+      ],
+      traps: [
+        { id:'arm', label:'腕不足(H-C-N)', msg:'⚠️ 誤答例：単結合 H−C−N だと、CもNも腕が2本ずつ余ります！CとNの間を三重結合 H−C≡N にしましょう。', trapOrders:[1,1] },
+        { id:'dotCount', label:'三重結合を誤カウント', msg:'⚠️ 誤答例：C≡Nの6個（3組）は「共有電子対」です。非共有電子対は右端のNの 1組 だけ！' }
+      ]
+    }
+  ];
+
+  const QUIZ_MOLECULES = [
+    {
+      id: 'H2O', name: '水', formulaHTML: 'H<sub>2</sub>O', structText: 'H-O-H',
+      sharedPairs: 2, lonePairs: 2,
+      explain: 'Oは16族なので腕2本・非共有2組。Hは2個で安定（非共有0組）→ 計2組！（実際は折れ線形）',
+      atoms: [
+        { sym:'H', x:124, y:110, val:1, target:2, sharedE:2, lp:[] },
+        { sym:'O', x:230, y:110, val:2, target:8, sharedE:4, lp:['N','S'] },
+        { sym:'H', x:336, y:110, val:1, target:2, sharedE:2, lp:[] }
+      ],
+      bonds: [{ a:0, b:1, order:1 }, { a:1, b:2, order:1 }]
+    },
+    {
+      id: 'NH3', name: 'アンモニア', formulaHTML: 'NH<sub>3</sub>', structText: 'Nを中心にHが3つ',
+      sharedPairs: 3, lonePairs: 1,
+      explain: 'Nは15族なので腕3本・共有6個 → あと2個(1組)足して8個！計1組。（実際は三角錐形）',
+      atoms: [
+        { sym:'H', x:126, y:96,  val:1, target:2, sharedE:2, lp:[] },
+        { sym:'N', x:230, y:96,  val:3, target:8, sharedE:6, lp:['N'] },
+        { sym:'H', x:334, y:96,  val:1, target:2, sharedE:2, lp:[] },
+        { sym:'H', x:230, y:184, val:1, target:2, sharedE:2, lp:[] }
+      ],
+      bonds: [{ a:0, b:1, order:1 }, { a:1, b:2, order:1 }, { a:1, b:3, order:1 }]
+    },
+    {
+      id: 'N2', name: '窒素', formulaHTML: 'N<sub>2</sub>', structText: 'N≡N',
+      sharedPairs: 3, lonePairs: 2,
+      explain: 'Nは腕3本なので三重結合N≡N（共有6個）。各Nに1組ずつ足して8個 → 1×2＝計2組！',
+      atoms: [
+        { sym:'N', x:164, y:110, val:3, target:8, sharedE:6, lp:['W'] },
+        { sym:'N', x:296, y:110, val:3, target:8, sharedE:6, lp:['E'] }
+      ],
+      bonds: [{ a:0, b:1, order:3 }]
+    },
+    {
+      id: 'HCl', name: '塩化水素', formulaHTML: 'HCl', structText: 'H-Cl',
+      sharedPairs: 1, lonePairs: 3,
+      explain: 'Clは17族なので腕1本・非共有3組。Hは2個で安定（0組）→ 計3組！',
+      atoms: [
+        { sym:'H',  x:174, y:110, val:1, target:2, sharedE:2, lp:[] },
+        { sym:'Cl', x:286, y:110, val:1, target:8, sharedE:2, lp:['N','E','S'] }
+      ],
+      bonds: [{ a:0, b:1, order:1 }]
+    },
+    {
+      id: 'CH4', name: 'メタン', formulaHTML: 'CH<sub>4</sub>', structText: 'Cを中心にHが4つ',
+      sharedPairs: 4, lonePairs: 0,
+      explain: 'Cは腕4本すべてをHとの単結合に使い8個達成！Hも2個で安定 → 非共有は 0組！（実際は正四面体形）',
+      atoms: [
+        { sym:'C', x:230, y:110, val:4, target:8, sharedE:8, lp:[] },
+        { sym:'H', x:134, y:110, val:1, target:2, sharedE:2, lp:[] },
+        { sym:'H', x:326, y:110, val:1, target:2, sharedE:2, lp:[] },
+        { sym:'H', x:230, y:28,  val:1, target:2, sharedE:2, lp:[] },
+        { sym:'H', x:230, y:192, val:1, target:2, sharedE:2, lp:[] }
+      ],
+      bonds: [{ a:0, b:1, order:1 }, { a:0, b:2, order:1 }, { a:0, b:3, order:1 }, { a:0, b:4, order:1 }]
+    }
+  ];
+
+  /* ==========================================================================
+     3. 共通SVGレンダラー（構造式・結合→電子2個・非共有電子対・カウント）
+     ========================================================================== */
+  const DIR_VEC = {
+    N:  { dx: 0,     dy: -1,    tx: 1,     ty: 0 },
+    S:  { dx: 0,     dy:  1,    tx: 1,     ty: 0 },
+    W:  { dx: -1,    dy:  0,    tx: 0,     ty: 1 },
+    E:  { dx:  1,    dy:  0,    tx: 0,     ty: 1 },
+    NW: { dx: -0.75, dy: -0.66, tx: -0.66, ty: 0.75 },
+    SW: { dx: -0.75, dy:  0.66, tx:  0.66, ty: 0.75 },
+    NE: { dx:  0.75, dy: -0.66, tx:  0.66, ty: 0.75 },
+    SE: { dx:  0.75, dy:  0.66, tx: -0.66, ty: 0.75 }
+  };
+
+  function renderMoleculeSVG(mol, opts) {
+    const o = Object.assign({
+      mode: 'complete',      // 'separated' | 'struct' | 'bondsToE' | 'addLP' | 'complete' | 'count'
+      trapOrders: null,      // [1,1] など腕不足警告用
+      trapType: null,        // 'arm' | 'oneSide' | 'dotCount' | 'hOctet'
+      compact: false,
+      addedLP: null,         // 原子ごとの追加済み非共有電子対数
+      activeAtom: -1,        // チョーク楕円で囲む原子index
+      countLimit: 99,        // Step6の順カウント上限
+      clickable: false
+    }, opts);
+
+    const atomR = o.compact ? 25 : 23;
+    const dotR  = o.compact ? 5.8 : 5.2;
+    const lpDist = o.compact ? 43 : 41;
+    const pairHalf = 8.5;
+    const fontSize = o.compact ? 27 : 26;
+
+    const parts = [];
+
+    // 1) Step5 チョーク楕円（選択原子の8個 / 2個をひとまとめに囲む）
+    if (o.activeAtom >= 0 && mol.atoms[o.activeAtom]) {
+      const a = mol.atoms[o.activeAtom];
+      let minX = a.x - 32, maxX = a.x + 32, minY = a.y - 32, maxY = a.y + 32;
+      mol.bonds.forEach(bd => {
+        if (bd.a === o.activeAtom || bd.b === o.activeAtom) {
+          const other = mol.atoms[bd.a === o.activeAtom ? bd.b : bd.a];
+          const mx = (a.x + other.x) / 2;
+          const my = (a.y + other.y) / 2;
+          minX = Math.min(minX, mx - 20);
+          maxX = Math.max(maxX, mx + 20);
+          minY = Math.min(minY, my - 22);
+          maxY = Math.max(maxY, my + 22);
+        }
+      });
+      const shownLP = o.addedLP ? o.addedLP[o.activeAtom] : a.lp.length;
+      for (let i = 0; i < shownLP; i++) {
+        const dv = DIR_VEC[a.lp[i]];
+        const lx = a.x + dv.dx * lpDist;
+        const ly = a.y + dv.dy * lpDist;
+        minX = Math.min(minX, lx - 18);
+        maxX = Math.max(maxX, lx + 18);
+        minY = Math.min(minY, ly - 18);
+        maxY = Math.max(maxY, ly + 18);
+      }
+      const ex = (minX + maxX) / 2;
+      const ey = (minY + maxY) / 2;
+      const rx = (maxX - minX) / 2 + 4;
+      const ry = (maxY - minY) / 2 + 4;
+      const curE = a.sharedE + shownLP * 2;
+      const isOk = curE === a.target;
+      parts.push(`<ellipse cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}"
+        fill="${isOk ? 'rgba(22,163,74,0.10)' : 'rgba(245,158,11,0.12)'}"
+        stroke="${isOk ? '#16a34a' : '#d97706'}" stroke-width="3" stroke-dasharray="7 4"/>`);
+    }
+
+    // 2) Step2：原子バラバラ＋原子価の腕
+    if (o.mode === 'separated') {
+      mol.atoms.forEach(a => {
+        const ax = a.sepX || a.x;
+        const ay = a.y;
+        const dirCount = {};
+        (a.armDirs || []).forEach(d => { dirCount[d] = (dirCount[d] || 0) + 1; });
+        Object.keys(dirCount).forEach(d => {
+          const n = dirCount[d];
+          const dv = DIR_VEC[d];
+          for (let i = 0; i < n; i++) {
+            const off = (i - (n - 1) / 2) * 11;
+            const x1 = ax + dv.dx * (atomR + 2) + dv.tx * off;
+            const y1 = ay + dv.dy * (atomR + 2) + dv.ty * off;
+            const x2 = ax + dv.dx * (atomR + 29) + dv.tx * off;
+            const y2 = ay + dv.dy * (atomR + 29) + dv.ty * off;
+            parts.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#ea580c" stroke-width="4.5" stroke-linecap="round"/>`);
+            parts.push(`<circle cx="${x2}" cy="${y2}" r="4.5" fill="#fff7ed" stroke="#ea580c" stroke-width="2.5"/>`);
+          }
+        });
+        parts.push(`<circle cx="${ax}" cy="${ay}" r="${atomR}" fill="#ffffff" stroke="#0f172a" stroke-width="3"/>`);
+        parts.push(`<text x="${ax}" y="${ay}" text-anchor="middle" dominant-baseline="central" font-size="${fontSize}" font-weight="900" fill="#0f172a">${a.sym}</text>`);
+        parts.push(`<rect x="${ax-30}" y="${ay+34}" width="60" height="24" rx="12" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>`);
+        parts.push(`<text x="${ax}" y="${ay+46}" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="900" fill="#9a3412">腕 ${a.val}本</text>`);
+      });
+      return parts.join('');
+    }
+
+    // 3) 結合線（struct）または 共有電子ドット（bondsToE / addLP / complete / count）
+    const sharedOpacity = (o.mode === 'count') ? 0.25 : 1;
+    mol.bonds.forEach((bd, idx) => {
+      const a1 = mol.atoms[bd.a];
+      const a2 = mol.atoms[bd.b];
+      const order = o.trapOrders ? o.trapOrders[idx] : bd.order;
+      const dx = a2.x - a1.x;
+      const dy = a2.y - a1.y;
+      const len = Math.hypot(dx, dy) || 1;
+      const ux = dx / len, uy = dy / len;
+      const px = -uy, py = ux;
+      const mx = (a1.x + a2.x) / 2;
+      const my = (a1.y + a2.y) / 2;
+
+      if (o.mode === 'struct') {
+        const startOff = atomR + 4;
+        const endOff = len - atomR - 4;
+        const offsets = order === 1 ? [0] : order === 2 ? [-7.5, 7.5] : [-12, 0, 12];
+        const sw = order === 3 ? 3.8 : 4.5;
+        offsets.forEach(off => {
+          const x1 = a1.x + ux * startOff + px * off;
+          const y1 = a1.y + uy * startOff + py * off;
+          const x2 = a1.x + ux * endOff   + px * off;
+          const y2 = a1.y + uy * endOff   + py * off;
+          parts.push(`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${o.trapOrders ? '#dc2626' : '#0f172a'}" stroke-width="${sw}" stroke-linecap="round"/>`);
+        });
+      } else {
+        if (o.mode === 'bondsToE') {
+          const offsets = order === 1 ? [0] : order === 2 ? [-9.5, 9.5] : [-15, 0, 15];
+          offsets.forEach(off => {
+            parts.push(`<line x1="${(a1.x+ux*(atomR+5)+px*off).toFixed(1)}" y1="${(a1.y+uy*(atomR+5)+py*off).toFixed(1)}"
+              x2="${(a2.x-ux*(atomR+5)+px*off).toFixed(1)}" y2="${(a2.y-uy*(atomR+5)+py*off).toFixed(1)}"
+              stroke="#fed7aa" stroke-width="5" stroke-dasharray="4 4" stroke-linecap="round"/>`);
+          });
+        }
+        parts.push(`<g opacity="${sharedOpacity}">`);
+        if (order === 1) {
+          const d1x = mx + px * pairHalf, d1y = my + py * pairHalf;
+          const d2x = mx - px * pairHalf, d2y = my - py * pairHalf;
+          parts.push(`<circle cx="${d1x.toFixed(1)}" cy="${d1y.toFixed(1)}" r="${dotR}" fill="#ea580c" stroke="#7c2d12" stroke-width="1.5"/>`);
+          parts.push(`<circle cx="${d2x.toFixed(1)}" cy="${d2y.toFixed(1)}" r="${dotR}" fill="#ea580c" stroke="#7c2d12" stroke-width="1.5"/>`);
+        } else {
+          const pOffs = order === 2 ? [-9.5, 9.5] : [-15, 0, 15];
+          const uOffs = [-10.5, 10.5];
+          pOffs.forEach(po => {
+            uOffs.forEach(uo => {
+              const ex = mx + ux * uo + px * po;
+              const ey = my + uy * uo + py * po;
+              parts.push(`<circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="${dotR}" fill="#ea580c" stroke="#7c2d12" stroke-width="1.5"/>`);
+            });
+          });
+        }
+        if (o.mode === 'bondsToE' && !o.compact) {
+          const lbl = `${order}本→${order*2}個`;
+          const ly = my + (order === 3 ? -36 : -30);
+          parts.push(`<rect x="${mx-34}" y="${ly-12}" width="68" height="22" rx="11" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>`);
+          parts.push(`<text x="${mx}" y="${ly-1}" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="900" fill="#9a3412">${lbl}</text>`);
+        }
+        parts.push(`</g>`);
+      }
+    });
+
+    // 腕不足の誤答警告（赤の空いた腕）
+    if (o.mode === 'struct' && o.trapOrders) {
+      mol.atoms.forEach((a, i) => {
+        let used = 0;
+        mol.bonds.forEach((bd, bi) => { if (bd.a === i || bd.b === i) used += o.trapOrders[bi]; });
+        const miss = a.val - used;
+        if (miss > 0) {
+          const dirs = miss === 1 ? ['N'] : ['N', 'S'];
+          dirs.forEach(d => {
+            const dv = DIR_VEC[d];
+            const x1 = a.x + dv.dx * (atomR + 2);
+            const y1 = a.y + dv.dy * (atomR + 2);
+            const x2 = a.x + dv.dx * (atomR + 24);
+            const y2 = a.y + dv.dy * (atomR + 24);
+            parts.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#dc2626" stroke-width="4" stroke-dasharray="4 3"/>`);
+            parts.push(`<text x="${a.x + dv.dx*(atomR+36)}" y="${a.y + dv.dy*(atomR+36)}" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="900" fill="#dc2626">余り</text>`);
+          });
+        }
+      });
+    }
+
+    // 4) 非共有電子対
+    if (o.mode === 'addLP' || o.mode === 'complete' || o.mode === 'count') {
+      let lpCounter = 0;
+      let dotCounter = 0;
+      mol.atoms.forEach((a, ai) => {
+        const added = o.addedLP ? o.addedLP[ai] : a.lp.length;
+        const dimAtom = (o.trapType === 'oneSide' && ai === 1);
+
+        a.lp.forEach((dir, li) => {
+          const dv = DIR_VEC[dir];
+          const cx = a.x + dv.dx * lpDist;
+          const cy = a.y + dv.dy * lpDist;
+          const d1x = cx + dv.tx * pairHalf, d1y = cy + dv.ty * pairHalf;
+          const d2x = cx - dv.tx * pairHalf, d2y = cy - dv.ty * pairHalf;
+
+          if (li < added) {
+            lpCounter++;
+            const showHighlight = (o.mode !== 'count') || (lpCounter <= o.countLimit);
+            const capsuleColor = dimAtom ? '#94a3b8' : (o.trapType === 'dotCount' ? '#dc2626' : '#2563eb');
+            const capsuleFill  = dimAtom ? '#f1f5f9' : (o.trapType === 'dotCount' ? '#fee2e2' : '#dbeafe');
+            const opacity = dimAtom ? 0.32 : (showHighlight ? 1 : 0.22);
+
+            parts.push(`<g opacity="${opacity}">`);
+            parts.push(`<line x1="${d1x.toFixed(1)}" y1="${d1y.toFixed(1)}" x2="${d2x.toFixed(1)}" y2="${d2y.toFixed(1)}" stroke="${capsuleColor}" stroke-width="${o.compact ? 23 : 22}" stroke-linecap="round"/>`);
+            parts.push(`<line x1="${d1x.toFixed(1)}" y1="${d1y.toFixed(1)}" x2="${d2x.toFixed(1)}" y2="${d2y.toFixed(1)}" stroke="${capsuleFill}" stroke-width="${o.compact ? 19 : 18}" stroke-linecap="round"/>`);
+            parts.push(`<circle cx="${d1x.toFixed(1)}" cy="${d1y.toFixed(1)}" r="${dotR}" fill="${capsuleColor}" stroke="#0f172a" stroke-width="1"/>`);
+            parts.push(`<circle cx="${d2x.toFixed(1)}" cy="${d2y.toFixed(1)}" r="${dotR}" fill="${capsuleColor}" stroke="#0f172a" stroke-width="1"/>`);
+
+            if (o.mode === 'count' && showHighlight && !dimAtom) {
+              if (o.trapType === 'dotCount') {
+                dotCounter++;
+                const b1x = d1x + dv.dx * 21, b1y = d1y + dv.dy * 21;
+                const b2x = d2x + dv.dx * 21, b2y = d2y + dv.dy * 21;
+                parts.push(`<circle cx="${b1x.toFixed(1)}" cy="${b1y.toFixed(1)}" r="9" fill="#dc2626"/>`);
+                parts.push(`<text x="${b1x.toFixed(1)}" y="${b1y.toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="900" fill="#fff">${dotCounter}</text>`);
+                dotCounter++;
+                parts.push(`<circle cx="${b2x.toFixed(1)}" cy="${b2y.toFixed(1)}" r="9" fill="#dc2626"/>`);
+                parts.push(`<text x="${b2x.toFixed(1)}" y="${b2y.toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="900" fill="#fff">${dotCounter}</text>`);
+              } else {
+                const bx = cx + dv.dx * 20;
+                const by = cy + dv.dy * 20;
+                parts.push(`<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="11" fill="#1d4ed8" stroke="#ffffff" stroke-width="2"/>`);
+                parts.push(`<text x="${bx.toFixed(1)}" y="${by.toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="900" fill="#ffffff">${lpCounter}</text>`);
+              }
+            }
+            parts.push(`</g>`);
+          } else {
+            parts.push(`<g class="pulse-slot">`);
+            parts.push(`<line x1="${d1x.toFixed(1)}" y1="${d1y.toFixed(1)}" x2="${d2x.toFixed(1)}" y2="${d2y.toFixed(1)}" stroke="#60a5fa" stroke-width="20" stroke-linecap="round" opacity="0.25"/>`);
+            parts.push(`<circle cx="${d1x.toFixed(1)}" cy="${d1y.toFixed(1)}" r="4.5" fill="none" stroke="#2563eb" stroke-width="2" stroke-dasharray="2.5 2"/>`);
+            parts.push(`<circle cx="${d2x.toFixed(1)}" cy="${d2y.toFixed(1)}" r="4.5" fill="none" stroke="#2563eb" stroke-width="2" stroke-dasharray="2.5 2"/>`);
+            parts.push(`</g>`);
+          }
+        });
+
+        // Hに8個足してしまうワナデモ
+        if (o.trapType === 'hOctet' && a.sym === 'H') {
+          ['N','S'].forEach(d => {
+            const dv = DIR_VEC[d];
+            const cx = a.x + dv.dx * 39;
+            const cy = a.y + dv.dy * 39;
+            parts.push(`<line x1="${cx-8}" y1="${cy}" x2="${cx+8}" y2="${cy}" stroke="#dc2626" stroke-width="20" stroke-linecap="round" opacity="0.25"/>`);
+            parts.push(`<text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="900" fill="#dc2626">×不要</text>`);
+          });
+        }
+      });
+    }
+
+    // 5) 原子シンボル
+    mol.atoms.forEach((a, ai) => {
+      const r = a.sym === 'H' ? atomR - 3 : atomR;
+      const curAdded = (o.mode === 'addLP' && o.addedLP) ? o.addedLP[ai] : (o.mode === 'bondsToE' || o.mode === 'struct' ? 0 : a.lp.length);
+      const curE = a.sharedE + curAdded * 2;
+      const needsMore = (o.mode === 'addLP' && curE < a.target);
+      const strokeCol = (o.mode === 'addLP' && curE === a.target) ? '#16a34a' : (needsMore ? '#2563eb' : (o.trapOrders ? '#dc2626' : '#0f172a'));
+      const cls = o.clickable ? 'clickable-atom' : '';
+
+      parts.push(`<g class="${cls}" data-atom-idx="${ai}">`);
+      parts.push(`<circle class="atom-circle" cx="${a.x}" cy="${a.y}" r="${r}" fill="${needsMore ? '#eff6ff' : '#ffffff'}" stroke="${strokeCol}" stroke-width="${o.compact ? 2.5 : 3}"/>`);
+      parts.push(`<text x="${a.x}" y="${a.y}" text-anchor="middle" dominant-baseline="central" font-size="${a.sym === 'Cl' ? fontSize - 2 : fontSize}" font-weight="900" fill="#0f172a">${a.sym}</text>`);
+      if ((o.mode === 'bondsToE' || o.mode === 'addLP') && !o.compact) {
+        let by;
+        if (a.lp.includes('S') && (mol.id === 'H2S' || mol.id === 'Cl2' || mol.id === 'HF')) {
+          by = a.y - 68;
+        } else if (a.lp.includes('SW') || a.lp.includes('SE')) {
+          by = a.y + 62; // CO2 の斜め非共有電子対カプセルとの重なりを回避
+        } else {
+          by = (a.lp.includes('S') || a.y < 100) ? a.y - r - 20 : a.y + r + 15;
+        }
+        const ok = curE === a.target;
+        const bx = a.x;
+        parts.push(`<rect x="${bx-31}" y="${by-11}" width="62" height="22" rx="11" fill="${ok ? '#dcfce7' : '#fef3c7'}" stroke="${ok ? '#16a34a' : '#d97706'}" stroke-width="2"/>`);
+        parts.push(`<text x="${bx}" y="${by}" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="900" fill="${ok ? '#14532d' : '#92400e'}">${curE}/${a.target}個</text>`);
+      }
+      parts.push(`</g>`);
+    });
+
+    return parts.join('');
+  }
+
+  /* ==========================================================================
+     4. ページ切替・文字サイズ・全画面
+     ========================================================================== */
+  const pageIds = ['page-pt', 'page-overview', 'page-lab', 'page-chart', 'page-quiz'];
+  function showPage(id) {
+    pageIds.forEach(pid => {
+      document.getElementById(pid).classList.toggle('is-active', pid === id);
+    });
+    document.querySelectorAll('.nav-tab').forEach(btn => {
+      btn.classList.toggle('is-active', btn.dataset.page === id);
+    });
+  }
+  document.querySelectorAll('.nav-tab').forEach(btn => {
+    btn.addEventListener('click', () => showPage(btn.dataset.page));
+  });
+  window.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+    const cur = pageIds.findIndex(pid => document.getElementById(pid).classList.contains('is-active'));
+    if (cur < 0) return;
+    const next = e.key === 'ArrowRight' ? (cur + 1) % pageIds.length : (cur + pageIds.length - 1) % pageIds.length;
+    showPage(pageIds[next]);
+  });
+
+  document.querySelectorAll('.font-size-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const sz = btn.dataset.fsize;
+      document.documentElement.dataset.fontSize = sz;
+      document.querySelectorAll('.font-size-btn').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+    });
+  });
+
+  document.getElementById('btn-fullscreen').addEventListener('click', () => {
+    try {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen();
+      } else {
+        document.exitFullscreen();
+      }
+    } catch (err) { /* 非対応環境では何もしない */ }
+  });
+
+  /* ==========================================================================
+     5. ページ1：周期表レンダリング
+     ========================================================================== */
+  let ptMode = 'valence';
+  let ptHighlightQ1 = true;
+  let ptSelected = 'O';
+
+  function renderPeriodicTable() {
+    const rhythm = document.getElementById('pt-rhythm');
+    const rColors = ['#cbd5e1','#cbd5e1','#fde68a','#bfdbfe','#c7d2fe','#fbcfe8','#bbf7d0','#e2e8f0'];
+    rhythm.innerHTML =
+      `<div class="pt-rhythm-head" style="background:#0f172a;color:#fff;border-color:#0f172a;">族＼腕</div>` +
+      GROUPS.map((g, i) => `
+        <div style="display:flex;flex-direction:column;gap:2px;">
+          <div class="pt-rhythm-head">${g.label}</div>
+          <div class="pt-rhythm-val" style="background:${rColors[i]};border-color:#64748b;">
+            ${ptMode === 'valence' ? `腕 ${g.val}` : (g.g === 18 ? '価0(閉殻)' : `価 ${g.ve}`)}
+          </div>
+        </div>`).join('');
+
+    const grid = document.getElementById('pt-grid');
+    let html = '';
+    for (let p = 1; p <= 3; p++) {
+      html += `<div class="pt-period-label">第${p}周期</div>`;
+      for (let c = 0; c < 8; c++) {
+        const el = ELEMENTS.find(x => x.p === p && x.col === c);
+        if (!el) {
+          html += `<div class="pt-empty"></div>`;
+          continue;
+        }
+        const cls = ['el-cell'];
+        if (el.sym === ptSelected) cls.push('is-selected');
+        if (el.special2) cls.push('is-special2');
+        else if (el.inQ1) cls.push('is-in-q1');
+        else if (el.noble) cls.push('is-noble');
+        else if (el.metal) cls.push('is-metal');
+        if (ptHighlightQ1 && !el.inQ1 && el.sym !== 'He') cls.push('is-dimmed');
+
+        const metaText = ptMode === 'valence'
+          ? `腕 ${el.val}本`
+          : (el.noble ? `外${el.outer}(安定)` : `価電子 ${el.ve}`);
+
+        html += `
+          <button type="button" class="${cls.join(' ')}" data-el="${el.sym}">
+            <span class="el-num">${el.z}</span>
+            ${el.special2 ? `<span class="el-tag2">2個安定</span>` : ''}
+            <span class="el-sym">${el.sym}</span>
+            <span class="el-meta">${metaText}</span>
+          </button>`;
+      }
+    }
+    grid.innerHTML = html;
+    grid.querySelectorAll('.el-cell').forEach(btn => {
+      btn.addEventListener('click', () => {
+        ptSelected = btn.dataset.el;
+        renderPeriodicTable();
+        renderPtDetail();
+      });
+    });
+  }
+
+  function renderPtDetail() {
+    const el = ELEMENTS.find(x => x.sym === ptSelected) || ELEMENTS[0];
+    document.getElementById('pt-sel-title').textContent = `${el.sym}（${el.name}）`;
+    document.getElementById('pt-sel-group').textContent = `${GROUPS[el.col].label}・第${el.p}周期`;
+
+    const dirs = ['N', 'E', 'S', 'W'];
+    const parts = [];
+    let pLeft = el.pairs;
+    let uLeft = el.unpaired;
+    dirs.forEach(d => {
+      const dv = DIR_VEC[d];
+      if (pLeft > 0) {
+        pLeft--;
+        const cx = 130 + dv.dx * 48, cy = 90 + dv.dy * 48;
+        const d1x = cx + dv.tx * 9, d1y = cy + dv.ty * 9;
+        const d2x = cx - dv.tx * 9, d2y = cy - dv.ty * 9;
+        parts.push(`<line x1="${d1x}" y1="${d1y}" x2="${d2x}" y2="${d2y}" stroke="#2563eb" stroke-width="22" stroke-linecap="round"/>`);
+        parts.push(`<line x1="${d1x}" y1="${d1y}" x2="${d2x}" y2="${d2y}" stroke="#dbeafe" stroke-width="18" stroke-linecap="round"/>`);
+        parts.push(`<circle cx="${d1x}" cy="${d1y}" r="5.5" fill="#2563eb"/>`);
+        parts.push(`<circle cx="${d2x}" cy="${d2y}" r="5.5" fill="#2563eb"/>`);
+      } else if (uLeft > 0) {
+        uLeft--;
+        const ex = 130 + dv.dx * 44, ey = 90 + dv.dy * 44;
+        const ax = 130 + dv.dx * 78, ay = 90 + dv.dy * 78;
+        parts.push(`<line x1="${ex}" y1="${ey}" x2="${ax}" y2="${ay}" stroke="#ea580c" stroke-width="4.5" stroke-linecap="round"/>`);
+        parts.push(`<circle cx="${ax}" cy="${ay}" r="4.5" fill="#fff7ed" stroke="#ea580c" stroke-width="2.5"/>`);
+        parts.push(`<circle cx="${ex}" cy="${ey}" r="6" fill="#ea580c" stroke="#7c2d12" stroke-width="1.5"/>`);
+      }
+    });
+    parts.push(`<circle cx="130" cy="90" r="29" fill="#ffffff" stroke="${el.special2 ? '#d97706' : '#0f172a'}" stroke-width="3.5"/>`);
+    parts.push(`<text x="130" y="90" text-anchor="middle" dominant-baseline="central" font-size="32" font-weight="900" fill="#0f172a">${el.sym}</text>`);
+    document.getElementById('pt-atom-svg').innerHTML = parts.join('');
+
+    const pairLabel = el.noble ? '最外殻の電子対（閉殻）' : '非共有電子対の目安';
+    const pairVal   = el.noble ? `${el.pairs} 組（安定）` : `${el.pairs} 組`;
+
+    document.getElementById('pt-kv-grid').innerHTML = `
+      <div class="kv-item"><span class="kv-label">最外殻電子 ／ 価電子</span><span class="kv-val">${el.outer}個 ／ ${el.ve}個</span></div>
+      <div class="kv-item"><span class="kv-label">原子価（腕の本数）</span><span class="kv-val" style="color:#ea580c;">${el.val} 本</span></div>
+      <div class="kv-item"><span class="kv-label">安定になる電子数</span><span class="kv-val" style="color:${el.special2 ? '#b45309' : '#1d4ed8'};">${el.target} 個（${el.target/2}組）</span></div>
+      <div class="kv-item"><span class="kv-label">${pairLabel}</span><span class="kv-val" style="color:#2563eb;">${pairVal}</span></div>
+      <div class="kv-item" style="grid-column:1/-1; background:#ffffff;">
+        <span class="kv-label">ポイント</span>
+        <span style="font-size:15px; font-weight:800; color:#1e293b;">${el.memo}</span>
+      </div>`;
+
+    const quick = ['H','He','C','N','O','F','S','Cl'];
+    document.getElementById('pt-quick-atoms').innerHTML = quick.map(s =>
+      `<button type="button" class="btn ${s === ptSelected ? 'is-active' : ''}" data-qel="${s}" style="padding:4px 10px;">${s}</button>`
+    ).join('');
+    document.querySelectorAll('[data-qel]').forEach(b => {
+      b.addEventListener('click', () => {
+        ptSelected = b.dataset.qel;
+        renderPeriodicTable();
+        renderPtDetail();
+      });
+    });
+  }
+
+  document.getElementById('pt-mode-valence').addEventListener('click', () => {
+    ptMode = 'valence';
+    document.getElementById('pt-mode-valence').classList.add('is-active');
+    document.getElementById('pt-mode-dot').classList.remove('is-active');
+    renderPeriodicTable();
+  });
+  document.getElementById('pt-mode-dot').addEventListener('click', () => {
+    ptMode = 'outer';
+    document.getElementById('pt-mode-dot').classList.add('is-active');
+    document.getElementById('pt-mode-valence').classList.remove('is-active');
+    renderPeriodicTable();
+  });
+  document.getElementById('pt-filter-q1').addEventListener('click', (e) => {
+    ptHighlightQ1 = !ptHighlightQ1;
+    e.currentTarget.textContent = `問1の原子を強調: ${ptHighlightQ1 ? 'ON' : 'OFF'}`;
+    renderPeriodicTable();
+  });
+
+  /* ==========================================================================
+     6. ページ2：5分子一斉変換
+     ========================================================================== */
+  let ovStep = 5;
+  let ovMask = false;
+  let ovShowAns = false;
+  const ovRevealed = new Set();
+
+  function renderOverview() {
+    document.querySelectorAll('.ov-step-btn').forEach(b => {
+      b.classList.toggle('is-active', Number(b.dataset.ovstep) === ovStep);
+    });
+    const tbl = document.getElementById('conv-table');
+    let html = `
+      <div class="conv-header">
+        <div>① 物質名</div>
+        <div>② 分子式(腕)</div>
+        <div>③ 構造式</div>
+        <div>④⑤ 電子式</div>
+        <div>非共有電子対</div>
+        <div>分解</div>
+      </div>`;
+
+    Q1_MOLECULES.forEach((mol, idx) => {
+      const win = ovShowAns && mol.winner;
+      const cellOpen = (colStep, colKey) => !ovMask || ovStep >= colStep || ovRevealed.has(`${idx}-${colKey}`);
+
+      const eMode = ovStep === 4 ? 'bondsToE' : 'complete';
+      const svgStruct = renderMoleculeSVG(mol, { mode:'struct', compact:true });
+      const svgElec   = renderMoleculeSVG(mol, { mode:eMode, compact:true });
+
+      const c2Html = ovStep < 2
+        ? `<div class="conv-cell is-masked" data-rev="${idx}-c2"><span class="mask-q">②で表示</span></div>`
+        : (!cellOpen(2,'c2')
+            ? `<div class="conv-cell is-masked" data-rev="${idx}-c2"><span class="mask-q">？ 分子式</span></div>`
+            : `<div class="conv-cell"><span class="conv-formula">${mol.formulaHTML}</span><span class="conv-val-mini">${mol.valMini}</span></div>`);
+
+      const c3Html = ovStep < 3
+        ? `<div class="conv-cell is-masked" data-rev="${idx}-c3"><span class="mask-q">③で表示</span></div>`
+        : (!cellOpen(3,'c3')
+            ? `<div class="conv-cell is-masked" data-rev="${idx}-c3"><span class="mask-q">？ 構造式</span></div>`
+            : `<div class="conv-cell"><div class="conv-svg-wrap"><svg viewBox="${mol.compactVB}">${svgStruct}</svg></div></div>`);
+
+      const c4Html = ovStep < 4
+        ? `<div class="conv-cell is-masked" data-rev="${idx}-c4"><span class="mask-q">④⑤で表示</span></div>`
+        : (!cellOpen(4,'c4')
+            ? `<div class="conv-cell is-masked" data-rev="${idx}-c4"><span class="mask-q">？ 電子式</span></div>`
+            : `<div class="conv-cell"><div class="conv-svg-wrap"><svg viewBox="${mol.compactVB}">${svgElec}</svg></div></div>`);
+
+      const c5Html = ovStep < 5
+        ? `<div class="conv-cell is-masked" data-rev="${idx}-c5"><span class="mask-q">⑤で数える</span></div>`
+        : (!cellOpen(5,'c5')
+            ? `<div class="conv-cell is-masked" data-rev="${idx}-c5"><span class="mask-q">？ 組</span></div>`
+            : `<div class="conv-cell">
+                 <span class="conv-count-num">${mol.lonePairs} 組${win ? ' ★最多!' : ''}</span>
+                 <span class="conv-count-sub">共有 ${mol.sharedPairs}組</span>
+               </div>`);
+
+      html += `
+        <div class="conv-row ${win ? 'is-winner' : ''}">
+          <div class="conv-cell" style="background:${win ? '#dcfce7' : '#f8fafc'};">
+            <span class="conv-name">${mol.choice} ${mol.name}</span>
+          </div>
+          ${c2Html}
+          ${c3Html}
+          ${c4Html}
+          ${c5Html}
+          <div class="conv-cell">
+            <button type="button" class="btn btn-primary" data-jump-lab="${idx}" style="padding:5px 8px; font-size:14px;">ラボ →</button>
+          </div>
+        </div>`;
+    });
+
+    tbl.innerHTML = html;
+
+    tbl.querySelectorAll('[data-rev]').forEach(el => {
+      el.addEventListener('click', () => {
+        if (ovMask) {
+          ovRevealed.add(el.dataset.rev);
+          renderOverview();
+        }
+      });
+    });
+    tbl.querySelectorAll('[data-jump-lab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        labMolIdx = Number(btn.dataset.jumpLab);
+        resetLabState();
+        renderLab();
+        showPage('page-lab');
+      });
+    });
+  }
+
+  document.querySelectorAll('.ov-step-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      ovStep = Number(btn.dataset.ovstep);
+      renderOverview();
+    });
+  });
+  document.getElementById('ov-next-btn').addEventListener('click', () => {
+    ovStep = ovStep >= 5 ? 1 : ovStep + 1;
+    renderOverview();
+  });
+  document.getElementById('ov-mask-btn').addEventListener('click', (e) => {
+    ovMask = !ovMask;
+    ovRevealed.clear();
+    e.currentTarget.textContent = `？で隠す(予想): ${ovMask ? 'ON' : 'OFF'}`;
+    if (ovMask) ovStep = 1;
+    renderOverview();
+  });
+  document.getElementById('ov-ans-btn').addEventListener('click', (e) => {
+    ovShowAns = !ovShowAns;
+    e.currentTarget.classList.toggle('is-on', ovShowAns);
+    if (ovShowAns) { ovStep = 5; ovMask = false; document.getElementById('ov-mask-btn').textContent = '？で隠す(予想): OFF'; }
+    renderOverview();
+  });
+
+  /* ==========================================================================
+     7. ページ3：1分子ずつの変換ラボ
+     ========================================================================== */
+  let labMolIdx = 0;
+  let labStep = 1;
+  let labAddedLP = [];
+  let labActiveAtom = -1;
+  let labTrap = null;
+  let labCountLimit = 0;
+  let labTimer = null;
+
+  const LAB_STEP_NAMES = [
+    '1.物質名', '2.分子式+腕', '3.構造式', '4.腕→電子2個', '5.8個にする', '6.数える'
+  ];
+
+  function resetLabState() {
+    stopLabAuto();
+    const mol = Q1_MOLECULES[labMolIdx];
+    labStep = 1;
+    labAddedLP = mol.atoms.map(() => 0);
+    labActiveAtom = -1;
+    labTrap = null;
+    labCountLimit = 0;
+  }
+
+  function stopLabAuto() {
+    if (labTimer) { clearInterval(labTimer); labTimer = null; }
+    document.getElementById('lab-auto-btn').textContent = '▶ 自動再生';
+  }
+
+  function startCountUp() {
+    stopLabAuto();
+    const mol = Q1_MOLECULES[labMolIdx];
+    labCountLimit = 0;
+    renderLab();
+    if (mol.lonePairs === 0) return;
+    labTimer = setInterval(() => {
+      labCountLimit++;
+      renderLab();
+      if (labCountLimit >= mol.lonePairs) {
+        clearInterval(labTimer);
+        labTimer = null;
+      }
+    }, 520);
+  }
+
+  function renderLab() {
+    const mol = Q1_MOLECULES[labMolIdx];
+
+    document.getElementById('lab-mol-pills').innerHTML = Q1_MOLECULES.map((m, i) =>
+      `<button type="button" class="btn ${i === labMolIdx ? 'is-active' : ''}" data-lmol="${i}" style="padding:4px 10px;">${m.choice} ${m.formulaHTML}</button>`
+    ).join('');
+    document.querySelectorAll('[data-lmol]').forEach(b => {
+      b.addEventListener('click', () => {
+        labMolIdx = Number(b.dataset.lmol);
+        resetLabState();
+        renderLab();
+      });
+    });
+
+    document.getElementById('lab-steps-row').innerHTML = LAB_STEP_NAMES.map((name, i) => {
+      const s = i + 1;
+      const cls = ['step-chip'];
+      if (s === labStep) cls.push('is-active');
+      else if (s < labStep) cls.push('is-done');
+      return `<button type="button" class="${cls.join(' ')}" data-lstep="${s}">${name}</button>`;
+    }).join('');
+    document.querySelectorAll('[data-lstep]').forEach(b => {
+      b.addEventListener('click', () => {
+        stopLabAuto();
+        labTrap = null;
+        labStep = Number(b.dataset.lstep);
+        if (labStep < 5) { labAddedLP = mol.atoms.map(() => 0); labActiveAtom = -1; }
+        if (labStep === 6) { labAddedLP = mol.atoms.map(a => a.lp.length); startCountUp(); return; }
+        renderLab();
+      });
+    });
+
+    document.getElementById('lab-step-badge').textContent = `STEP ${labStep} / 6`;
+    document.getElementById('lab-mol-badge').textContent = `${mol.choice} ${mol.name}`;
+
+    const stage = document.getElementById('lab-stage');
+    const content = document.getElementById('lab-stage-content');
+    const subBanner = document.getElementById('lab-sub-banner');
+    stage.classList.toggle('is-trap', Boolean(labTrap));
+
+    document.getElementById('lab-prev-btn').disabled = labStep <= 1;
+    document.getElementById('lab-next-btn').disabled = labStep >= 6;
+    document.getElementById('lab-fill-btn').style.display = (labStep === 5) ? '' : 'none';
+    document.getElementById('lab-recount-btn').style.display = (labStep === 6) ? '' : 'none';
+
+    let thoughtTitle = '', thoughtBody = '', bannerText = '', bannerCls = 'lab-sub-banner';
+    const currentAdded = labStep === 6 ? mol.atoms.map(a => a.lp.length) : labAddedLP;
+    const totalLPShown = currentAdded.reduce((s, n) => s + n, 0);
+
+    if (labStep === 1) {
+      content.innerHTML = `<div class="lab-name-hero">${mol.name}</div><div style="font-size:20px;color:#475569;margin-top:8px;">分子式は何かな？ 原子価は何本かな？</div>`;
+      thoughtTitle = 'STEP 1：物質名から分子式を思い浮かべる';
+      thoughtBody = `「<strong>${mol.name}</strong>」に含まれる元素と個数を思い出そう。準備できたら「次のステップ」へ！`;
+      bannerText = 'まずは名前だけを見て、構成原子をイメージしよう！';
+    } else if (labStep === 2) {
+      const svg = renderMoleculeSVG(mol, { mode:'separated' });
+      content.innerHTML = `<div class="conv-formula" style="font-size:32px; flex-shrink:0;">${mol.formulaHTML}</div><svg class="lab-svg" viewBox="0 36 460 144">${svg}</svg>`;
+      thoughtTitle = 'STEP 2：周期表の原子価（腕の本数）を確認';
+      thoughtBody = `分子式 <strong>${mol.formulaHTML}</strong> をバラバラにしました。すべての腕が<strong>余りなくペアで手をつなぐ</strong>と構造式になります！`;
+      bannerText = `腕の合計が合うように結合を作ろう（${mol.valMini}）`;
+    } else if (labStep === 3) {
+      const trapOrders = (labTrap && labTrap.id === 'arm') ? labTrap.trapOrders : null;
+      const svg = renderMoleculeSVG(mol, { mode:'struct', trapOrders });
+      content.innerHTML = `<svg class="lab-svg" viewBox="0 0 460 220">${svg}</svg>`;
+      thoughtTitle = 'STEP 3：腕をつないで構造式が完成！';
+      thoughtBody = trapOrders
+        ? labTrap.msg
+        : `構造式は <strong>${mol.structText}</strong> です。すべての原子で「原子価の本数＝結合の数」が一致しています！`;
+      bannerText = trapOrders ? labTrap.msg : `✓ 腕の数チェック OK！（${mol.structText}）`;
+      bannerCls = trapOrders ? 'lab-sub-banner is-warn' : 'lab-sub-banner is-ok';
+    } else if (labStep === 4) {
+      const svg = renderMoleculeSVG(mol, { mode:'bondsToE' });
+      content.innerHTML = `<svg class="lab-svg" viewBox="0 0 460 220">${svg}</svg>`;
+      thoughtTitle = 'STEP 4：1本の結合を「電子2個」に書き換える！';
+      thoughtBody = `価標 <strong>1本 ＝ 共有電子2個（オレンジ）</strong> に置き換えました。二重結合なら4個、三重結合なら6個です！右の表で「あと何個足りないか」を確認しよう。`;
+      bannerText = `共有電子対は ${mol.sharedPairs}組（電子 ${mol.sharedPairs*2}個）。次は足りない電子を足します！`;
+    } else if (labStep === 5) {
+      const allDone = mol.atoms.every((a, i) => (a.sharedE + labAddedLP[i] * 2) === a.target);
+      const svg = renderMoleculeSVG(mol, {
+        mode: 'addLP',
+        addedLP: labAddedLP,
+        activeAtom: labActiveAtom,
+        trapType: labTrap ? labTrap.id : null,
+        clickable: true
+      });
+      content.innerHTML = `<svg id="lab-interactive-svg" class="lab-svg" viewBox="0 0 460 220">${svg}</svg>`;
+      const svgel = document.getElementById('lab-interactive-svg');
+      svgel.querySelectorAll('.clickable-atom').forEach(g => {
+        g.addEventListener('click', () => {
+          const ai = Number(g.dataset.atomIdx);
+          const a = mol.atoms[ai];
+          labTrap = null;
+          labActiveAtom = ai;
+          if (labAddedLP[ai] < a.lp.length) labAddedLP[ai]++;
+          renderLab();
+        });
+      });
+
+      thoughtTitle = 'STEP 5：H以外は8個（Hは2個）になるまで電子対を足す！';
+      thoughtBody = labTrap
+        ? labTrap.msg
+        : (allDone
+            ? `🎉 すべての原子が安定な電子数になりました！<strong>電子式が完成</strong>です。「次のステップ」で非共有電子対を数えよう！`
+            : `<strong>青い破線の枠を持つ原子をクリック</strong>して、足りない非共有電子対（＋2個ずつ）を入れよう！「すべて埋める」ボタンも使えます。`);
+      bannerText = labTrap ? labTrap.msg : (allDone ? '✓ 電子式 完成！ Hは2個、H以外は8個を達成しました。' : '原子をクリックして非共有電子対（＋2個）を追加しよう！');
+      bannerCls = labTrap ? 'lab-sub-banner is-warn' : (allDone ? 'lab-sub-banner is-ok' : 'lab-sub-banner');
+    } else {
+      const svg = renderMoleculeSVG(mol, {
+        mode: 'count',
+        addedLP: mol.atoms.map(a => a.lp.length),
+        countLimit: labCountLimit,
+        trapType: labTrap ? labTrap.id : null
+      });
+      content.innerHTML = `<svg class="lab-svg" viewBox="0 0 460 220">${svg}</svg>`;
+      thoughtTitle = 'STEP 6：非共有電子対を1組ずつカウント！';
+      thoughtBody = labTrap ? labTrap.msg : `<strong>${mol.breakdownText}</strong><br>${mol.note}`;
+      bannerText = labTrap ? labTrap.msg : `${mol.breakdownText}`;
+      bannerCls = labTrap ? 'lab-sub-banner is-warn' : 'lab-sub-banner is-ok';
+    }
+
+    subBanner.className = bannerCls;
+    subBanner.textContent = bannerText;
+    document.getElementById('lab-thought-head').textContent = thoughtTitle;
+    document.getElementById('lab-thought-text').innerHTML = thoughtBody;
+    document.getElementById('lab-count-pill').textContent =
+      `共有: ${labStep >= 4 ? mol.sharedPairs : 0}組 ／ 非共有: ${labStep >= 5 ? totalLPShown : 0}組`;
+
+    const tbl = document.getElementById('lab-check-table');
+    let rows = `<thead><tr><th>原子</th><th>腕(共有e⁻)</th><th>目標</th><th>あと必要</th><th>非共有</th></tr></thead><tbody>`;
+    mol.atoms.forEach((a, i) => {
+      const shE = labStep >= 4 ? a.sharedE : 0;
+      const lpCnt = labStep >= 5 ? currentAdded[i] : 0;
+      const curE = shE + lpCnt * 2;
+      const need = Math.max(0, a.target - curE);
+      const isOk = labStep >= 4 && need === 0;
+      const rCls = (i === labActiveAtom ? 'is-active ' : '') + (isOk ? 'is-ok' : (labStep >= 4 ? 'is-need' : ''));
+      rows += `<tr class="${rCls}">
+        <td><strong>${a.sym}</strong></td>
+        <td>${a.val}本 (${labStep >= 4 ? a.sharedE : '-'}個)</td>
+        <td>${a.target}個</td>
+        <td><strong>${labStep >= 4 ? (need === 0 ? 'OK!' : `${need}個`) : '-'}</strong></td>
+        <td style="color:#1d4ed8;"><strong>${labStep >= 5 ? `${lpCnt}組` : '-'}</strong></td>
+      </tr>`;
+    });
+    rows += `</tbody>`;
+    tbl.innerHTML = rows;
+
+    const shortcutParts = mol.atoms
+      .filter(a => a.sym !== 'H')
+      .map(a => `${a.sym}: 4−${a.val}=<strong>${4 - a.val}組</strong>`);
+    document.getElementById('lab-shortcut-box').innerHTML =
+      `<strong>検算ショートカット（4 − 腕の数）：</strong> ${shortcutParts.join(' ／ ')}`;
+
+    const trapGrp = document.getElementById('lab-trap-group');
+    trapGrp.innerHTML = mol.traps.map(t => {
+      const isOn = labTrap && labTrap.id === t.id;
+      return `<button type="button" class="btn btn-danger ${isOn ? 'is-on' : ''}" data-trap="${t.id}" style="font-size:14px; padding:4px 9px;">${t.label}</button>`;
+    }).join('');
+    trapGrp.querySelectorAll('[data-trap]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        stopLabAuto();
+        const tid = btn.dataset.trap;
+        if (labTrap && labTrap.id === tid) {
+          labTrap = null;
+        } else {
+          const found = mol.traps.find(x => x.id === tid);
+          labTrap = found;
+          if (tid === 'arm') labStep = 3;
+          else if (tid === 'hOctet') { labStep = 5; labAddedLP = mol.atoms.map(a => a.lp.length); }
+          else { labStep = 6; labAddedLP = mol.atoms.map(a => a.lp.length); labCountLimit = 99; }
+        }
+        renderLab();
+      });
+    });
+  }
+
+  document.getElementById('lab-prev-btn').addEventListener('click', () => {
+    stopLabAuto(); labTrap = null;
+    if (labStep > 1) { labStep--; renderLab(); }
+  });
+  document.getElementById('lab-next-btn').addEventListener('click', () => {
+    stopLabAuto(); labTrap = null;
+    if (labStep < 6) {
+      labStep++;
+      if (labStep === 6) {
+        const mol = Q1_MOLECULES[labMolIdx];
+        labAddedLP = mol.atoms.map(a => a.lp.length);
+        startCountUp();
+        return;
+      }
+      renderLab();
+    }
+  });
+  document.getElementById('lab-fill-btn').addEventListener('click', () => {
+    const mol = Q1_MOLECULES[labMolIdx];
+    labTrap = null;
+    labAddedLP = mol.atoms.map(a => a.lp.length);
+    labActiveAtom = -1;
+    renderLab();
+  });
+  document.getElementById('lab-recount-btn').addEventListener('click', () => {
+    labTrap = null;
+    startCountUp();
+  });
+  document.getElementById('lab-reset-btn').addEventListener('click', () => {
+    resetLabState();
+    renderLab();
+  });
+  document.getElementById('lab-auto-btn').addEventListener('click', () => {
+    if (labTimer) { stopLabAuto(); return; }
+    resetLabState();
+    document.getElementById('lab-auto-btn').textContent = '■ 停止';
+    renderLab();
+    labTimer = setInterval(() => {
+      const mol = Q1_MOLECULES[labMolIdx];
+      if (labStep === 5 && labAddedLP.some((n, i) => n < mol.atoms[i].lp.length)) {
+        labAddedLP = mol.atoms.map(a => a.lp.length);
+        renderLab();
+        return;
+      }
+      if (labStep < 6) {
+        labStep++;
+        if (labStep === 6) { labCountLimit = 99; }
+        renderLab();
+      } else {
+        stopLabAuto();
+      }
+    }, 1500);
+  });
+
+  /* ==========================================================================
+     8. ページ4：積み上げ棒グラフ
+     ========================================================================== */
+  let chartSort = 'orig';
+  let chartSelectedId = 'Cl2';
+
+  function renderChart() {
+    const items = [...Q1_MOLECULES];
+    if (chartSort === 'lp') {
+      items.sort((a, b) => b.lonePairs - a.lonePairs || a.sharedPairs - b.sharedPairs);
+    }
+
+    const svg = document.getElementById('chart-svg');
+    const maxY = 9;
+    const x0 = 64, y0 = 280, w = 550, h = 235;
+    const parts = [];
+
+    for (let v = 0; v <= 8; v += 2) {
+      const yy = y0 - (v / maxY) * h;
+      parts.push(`<line x1="${x0}" y1="${yy}" x2="${x0+w}" y2="${yy}" stroke="${v === 0 ? '#0f172a' : '#cbd5e1'}" stroke-width="${v === 0 ? 3 : 1.5}" stroke-dasharray="${v === 0 ? '' : '4 4'}"/>`);
+      parts.push(`<text x="${x0-12}" y="${yy}" text-anchor="end" dominant-baseline="central" font-size="16" font-weight="900" fill="#334155">${v}組</text>`);
+    }
+
+    const barW = 72;
+    const gap = w / items.length;
+    items.forEach((m, i) => {
+      const bx = x0 + i * gap + (gap - barW) / 2;
+      const lpH = (m.lonePairs / maxY) * h;
+      const shH = (m.sharedPairs / maxY) * h;
+      const isSel = m.id === chartSelectedId;
+
+      parts.push(`<g class="clickable-bar" data-cid="${m.id}" style="cursor:pointer;">`);
+      if (isSel) {
+        parts.push(`<rect x="${bx-7}" y="${y0 - lpH - shH - 12}" width="${barW+14}" height="${lpH + shH + 16}" rx="10" fill="rgba(245,158,11,0.16)" stroke="#d97706" stroke-width="3"/>`);
+      }
+      parts.push(`<rect x="${bx}" y="${y0 - lpH}" width="${barW}" height="${lpH}" fill="${m.winner ? '#16a34a' : '#2563eb'}" stroke="#0f172a" stroke-width="2"/>`);
+      if (m.lonePairs >= 1) {
+        parts.push(`<text x="${bx+barW/2}" y="${y0 - lpH/2}" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="900" fill="#ffffff">${m.lonePairs}組</text>`);
+      }
+      parts.push(`<rect x="${bx}" y="${y0 - lpH - shH}" width="${barW}" height="${shH}" fill="#ea580c" stroke="#0f172a" stroke-width="2"/>`);
+      parts.push(`<text x="${bx+barW/2}" y="${y0 - lpH - shH/2}" text-anchor="middle" dominant-baseline="central" font-size="16" font-weight="900" fill="#ffffff">${m.sharedPairs}組</text>`);
+      const tot = m.lonePairs + m.sharedPairs;
+      parts.push(`<text x="${bx+barW/2}" y="${y0 - lpH - shH - 16}" text-anchor="middle" font-size="15" font-weight="900" fill="#0f172a">計${tot}組</text>`);
+      parts.push(`<text x="${bx+barW/2}" y="${y0 + 22}" text-anchor="middle" font-size="18" font-weight="900" fill="#0f172a">${m.choice} ${m.id.replace(/2/g,'₂')}</text>`);
+      parts.push(`<text x="${bx+barW/2}" y="${y0 + 44}" text-anchor="middle" font-size="13" font-weight="800" fill="#475569">${m.name}</text>`);
+      parts.push(`</g>`);
+    });
+    svg.innerHTML = parts.join('');
+    svg.querySelectorAll('[data-cid]').forEach(g => {
+      g.addEventListener('click', () => {
+        chartSelectedId = g.dataset.cid;
+        renderChart();
+      });
+    });
+
+    const sel = Q1_MOLECULES.find(m => m.id === chartSelectedId) || Q1_MOLECULES[1];
+    document.getElementById('chart-detail-title').innerHTML = `${sel.choice} ${sel.name}（${sel.formulaHTML}）`;
+    const badge = document.getElementById('chart-detail-badge');
+    badge.textContent = sel.winner ? `最多：${sel.lonePairs}組！` : `非共有：${sel.lonePairs}組`;
+    badge.className = sel.winner ? 'badge badge-green' : 'badge badge-blue';
+
+    document.getElementById('chart-detail-svg').innerHTML = renderMoleculeSVG(sel, { mode:'complete', compact:true });
+    document.getElementById('chart-detail-stats').innerHTML = `
+      <h3>${sel.structText} の内訳</h3>
+      ・総価電子対：<strong>${sel.sharedPairs + sel.lonePairs} 組</strong>（電子 ${(sel.sharedPairs + sel.lonePairs)*2} 個）<br>
+      ・共有電子対：<strong style="color:#ea580c;">${sel.sharedPairs} 組</strong> ／ 非共有電子対：<strong style="color:${sel.winner ? '#15803d' : '#1d4ed8'};">${sel.lonePairs} 組</strong><br>
+      <span style="font-size:15px; color:#475569;">${sel.note}</span>`;
+  }
+
+  document.getElementById('chart-sort-orig').addEventListener('click', () => {
+    chartSort = 'orig';
+    document.getElementById('chart-sort-orig').classList.add('is-active');
+    document.getElementById('chart-sort-lp').classList.remove('is-active');
+    renderChart();
+  });
+  document.getElementById('chart-sort-lp').addEventListener('click', () => {
+    chartSort = 'lp';
+    document.getElementById('chart-sort-lp').classList.add('is-active');
+    document.getElementById('chart-sort-orig').classList.remove('is-active');
+    renderChart();
+  });
+
+  /* ==========================================================================
+     9. ページ5：類題クイズ（検証用ログ付き）
+     ========================================================================== */
+  let qIdx = 0;
+  const qRecords = QUIZ_MOLECULES.map(() => ({ hintMax: 0, wrong: 0, solved: false }));
+
+  function renderQuiz() {
+    const q = QUIZ_MOLECULES[qIdx];
+    const rec = qRecords[qIdx];
+
+    document.getElementById('quiz-q-pills').innerHTML = QUIZ_MOLECULES.map((item, i) => {
+      const r = qRecords[i];
+      const cls = ['btn'];
+      if (i === qIdx) cls.push('is-active');
+      else if (r.solved) cls.push('btn-green');
+      return `<button type="button" class="${cls.join(' ')}" data-qi="${i}" style="padding:4px 9px; font-size:15px;">Q${i+1}${r.solved ? '✓' : ''}</button>`;
+    }).join('');
+    document.querySelectorAll('[data-qi]').forEach(b => {
+      b.addEventListener('click', () => { qIdx = Number(b.dataset.qi); renderQuiz(); });
+    });
+
+    document.getElementById('quiz-mol-name').textContent = `Q${qIdx+1}. ${q.name}`;
+
+    const hBox = document.getElementById('quiz-hint-box');
+    if (rec.solved) {
+      hBox.innerHTML = `<div style="font-size:15px;font-weight:900;color:#14532d;">完成した電子式（${q.formulaHTML}：${q.structText}）</div>
+        <svg viewBox="0 0 460 220" style="width:100%;max-width:440px;height:145px;">${renderMoleculeSVG(q, { mode:'count', countLimit:99 })}</svg>`;
+    } else if (rec.hintMax === 0) {
+      hBox.innerHTML = `<span style="color:#64748b;font-size:17px;">まずはノーヒントで挑戦！（迷ったら上のヒントボタンを押してください）</span>`;
+    } else if (rec.hintMax === 1) {
+      hBox.innerHTML = `<div class="conv-formula" style="font-size:40px;">${q.formulaHTML}</div><div style="font-size:15px;color:#475569;">ヒント①：原子価（腕の数）を使って構造式を組んでみよう！</div>`;
+    } else if (rec.hintMax === 2) {
+      hBox.innerHTML = `<div style="font-size:15px;color:#475569;">ヒント②：構造式（${q.structText}）</div>
+        <svg viewBox="0 0 460 220" style="width:100%;max-width:440px;height:135px;">${renderMoleculeSVG(q, { mode:'struct' })}</svg>`;
+    } else {
+      hBox.innerHTML = `<div style="font-size:15px;color:#9a3412;">ヒント③：1本の結合を電子2個に書き換え！ あと何個足せば8個(Hは2個)？</div>
+        <svg viewBox="0 0 460 220" style="width:100%;max-width:440px;height:135px;">${renderMoleculeSVG(q, { mode:'bondsToE' })}</svg>`;
+    }
+
+    const ch = document.getElementById('quiz-choices');
+    ch.innerHTML = [0,1,2,3,4,5,6].map(n => {
+      let cls = 'quiz-choice-btn';
+      if (rec.solved && n === q.lonePairs) cls += ' is-correct';
+      return `<button type="button" class="${cls}" data-qn="${n}" ${rec.solved ? 'disabled' : ''}>${n}組</button>`;
+    }).join('');
+    ch.querySelectorAll('[data-qn]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const pick = Number(btn.dataset.qn);
+        if (pick === q.lonePairs) {
+          rec.solved = true;
+          renderQuiz();
+        } else {
+          rec.wrong++;
+          btn.classList.add('is-wrong');
+          btn.disabled = true;
+          const fb = document.getElementById('quiz-feedback');
+          fb.style.background = '#fee2e2';
+          fb.style.color = '#991b1b';
+          fb.style.border = '2px solid #dc2626';
+          fb.textContent = `惜しい！「${pick}組」ではありません。必要ならヒントを使って確認しよう。`;
+          renderQuizDiag();
+        }
+      });
+    });
+
+    const fb = document.getElementById('quiz-feedback');
+    if (rec.solved) {
+      fb.style.background = '#dcfce7';
+      fb.style.color = '#14532d';
+      fb.style.border = '2px solid #16a34a';
+      const nextBtn = qIdx < QUIZ_MOLECULES.length - 1
+        ? `<button type="button" class="btn btn-primary" id="q-next-btn">次の問題 →</button>`
+        : `<span class="badge badge-green">全5問完了！</span>`;
+      fb.innerHTML = `<span>◎ 正解（${q.lonePairs}組）！ ${q.explain}</span>${nextBtn}`;
+      const nb = document.getElementById('q-next-btn');
+      if (nb) nb.addEventListener('click', () => { qIdx++; renderQuiz(); });
+    } else if (rec.wrong === 0) {
+      fb.style.background = 'transparent';
+      fb.style.border = 'none';
+      fb.textContent = '';
+    }
+
+    renderQuizDiag();
+  }
+
+  function renderQuizDiag() {
+    const hLabels = ['ノーヒント', '①分子式', '②構造式', '③腕→2個'];
+    let html = `<thead><tr><th>問題</th><th>分子</th><th>結果</th><th>使用ヒント</th><th>誤答</th></tr></thead><tbody>`;
+    let solvedCount = 0, noHintCount = 0;
+    QUIZ_MOLECULES.forEach((q, i) => {
+      const r = qRecords[i];
+      if (r.solved) { solvedCount++; if (r.hintMax === 0 && r.wrong === 0) noHintCount++; }
+      html += `<tr style="background:${r.solved ? '#f0fdf4' : '#ffffff'};">
+        <td><strong>Q${i+1}</strong></td>
+        <td>${q.name}</td>
+        <td>${r.solved ? '<strong style="color:#15803d;">◎正解</strong>' : '未解答'}</td>
+        <td>${hLabels[r.hintMax]}</td>
+        <td>${r.wrong}回</td>
+      </tr>`;
+    });
+    html += `</tbody>`;
+    document.getElementById('quiz-diag-table').innerHTML = html;
+
+    const sumBox = document.getElementById('quiz-summary-box');
+    if (solvedCount === 0) {
+      sumBox.innerHTML = 'まだ解答していません。左の5問に挑戦しましょう！';
+    } else {
+      sumBox.innerHTML = `<strong>進捗：${solvedCount} / ${QUIZ_MOLECULES.length} 問正解</strong>（完全ノーヒント一発正解：<strong>${noHintCount} 問</strong>）`;
+    }
+  }
+
+  [1, 2, 3].forEach(lv => {
+    document.getElementById(`q-hint-${lv}`).addEventListener('click', () => {
+      const r = qRecords[qIdx];
+      if (lv > r.hintMax) r.hintMax = lv;
+      renderQuiz();
+    });
+  });
+  document.getElementById('quiz-reset-btn').addEventListener('click', () => {
+    qRecords.forEach(r => { r.hintMax = 0; r.wrong = 0; r.solved = false; });
+    qIdx = 0;
+    renderQuiz();
+  });
+
+  /* ==========================================================================
+     10. 初期化
+     ========================================================================== */
+  renderPeriodicTable();
+  renderPtDetail();
+  renderOverview();
+  resetLabState();
+  renderLab();
+  renderChart();
+  renderQuiz();
+})();
+</script>
+</body>
+</html>
